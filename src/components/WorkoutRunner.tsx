@@ -1,3 +1,4 @@
+import {useTracking,Results} from "../performance/Devices";
 import { readiness, target, movement, cues } from "../v5/intelligence";
 import { todayCheck } from "../v5/Insight";
 import { todayISO } from "../services/domain";
@@ -206,6 +207,10 @@ export function WorkoutRunner({
     }));
   }, [exercises.map((e) => e.exercise_id).join("|")]);
   const current = exercises[draft.index];
+  const ownSession = session.athlete_id
+    ? [profile.id, profile.remote_id].includes(session.athlete_id)
+    : !!session.athlete_email && session.athlete_email.toLowerCase()===profile.email?.toLowerCase();
+  const tracking = useTracking(session.id,current?.name || session.title,draft.restEnd,ownSession);
   const rows = current
     ? draft.rows[current.exercise_id] || planned(current)
     : [];
@@ -563,6 +568,7 @@ export function WorkoutRunner({
         });
       native?.postMessage({ endLive: true });
       onFinish({
+        ...tracking.finish(session.title,draft.startedAt,volume),
         exportText: workoutText(
           session,
           exercises.map((e) => ({
@@ -625,6 +631,7 @@ export function WorkoutRunner({
         </div>
         <MusicButton />
       </div>
+      {tracking.panel}
       <div className="sessionProgressBar">
         <i
           style={{
@@ -1116,6 +1123,7 @@ export function WorkoutSummary({
   return (
     <section className="panel workoutSummary">
       {(window as any).webkit?.messageHandlers?.bootcamp &&
+        !summary.watchManaged &&
         summary.sets > 0 &&
         summary.finish - summary.start <= 21600000 && (
           <button
@@ -1171,6 +1179,7 @@ export function WorkoutSummary({
         <p>Skipped or unfinished: {summary.skipped.join(", ")}</p>
       )}
       {summary.notes && <blockquote>{summary.notes}</blockquote>}
+      <Results summary={summary}/>
       <WorkoutExport text={summary.exportText} />
       <div className="row actions">
         <button className="primary" onClick={onDone}>

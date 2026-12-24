@@ -1,0 +1,133 @@
+.five.d52 {
+  gap: 12px;
+  text-align: left;
+  margin: 12px 0;
+  min-width: 0;
+}
+.d52 h3,
+.d52 .start52,
+.d52 .line52,
+.d52 label.toggle52 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.d52 .line52 {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.d52 .line52 strong {
+  font-size: 0.83rem;
+}
+.d52 .pair52,
+.d52 .metrics52 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.d52 .metrics52 {
+  grid-template-columns: repeat(auto-fit, minmax(67px, 1fr));
+}
+.d52 .pair52 button,
+.d52 .metrics52 div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: var(--panel2);
+  border-radius: 14px;
+  padding: 11px 3px;
+  min-width: 0;
+}
+.d52 .pair52 button[aria-pressed="true"],
+.d52 button.start52 {
+  background: #95122c;
+  color: white;
+  justify-content: center;
+}
+.d52 .metrics52 b {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.d52 small,
+.d52 p {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  opacity: 0.87;
+}
+.d52 label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.d52 label small {
+  font-weight: 400;
+}
+.d52 input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #95122c;
+  flex: none;
+}
+.d52 summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 650;
+}
+.d52 svg[viewBox="0 0 300 66"] {
+  width: 100%;
+  max-height: 105px;
+  color: #ce3c62;
+  background: var(--panel2);
+  border-radius: 12px;
+}
+.d52 button,
+.d52 a {
+  min-height: 42px;
+}
+.d52 a {
+  display: block;
+  color: inherit;
+  text-decoration: underline;
+}
+.d52 .line52 button {
+  padding: 7px 12px;
+}
+.d52.session52 {
+  margin: 0;
+  gap: 8px;
+  padding: 10px;
+}
+.five.d52 .pair52 button small,
+.five.d52 .pulse52 small {
+  color: inherit;
+  opacity: 0.95;
+}
+.five.d52.session52 {
+  padding: 4px;
+  gap: 4px;
+}
+.five.d52 button.pulse52 {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  min-height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.pulse52 svg {
+  color: #cd405f;
+}
+.d52 .pulse52 small {
+  font-size: 0.76rem;
+}
+.five.d52 .line52,
+.five.d52.session52 > small {
+  padding: 3px 6px;
+}
+.five.d52 .pair52 button strong {
+  font-size: 0.95rem;
+}

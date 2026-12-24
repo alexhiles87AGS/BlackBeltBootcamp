@@ -17,3 +17,4 @@ native/*.xcodeproj/
 native/*/Assets.xcassets/
 native/*/Info.plist
 native/Phone/Bootcamp.entitlements
+native/Watch/BootcampWatch.entitlements

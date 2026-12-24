@@ -14,6 +14,7 @@ struct TrainingView: UIViewRepresentable {
     func makeCoordinator() -> Bridge { Bridge() }
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        config.userContentController.addUserScript(WKUserScript(source: "window.bootcamp52 = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(context.coordinator, name: "bootcamp")
         config.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "bootcampMusic")
         let view = WKWebView(frame: .zero, configuration: config)
@@ -25,8 +26,9 @@ struct TrainingView: UIViewRepresentable {
     func updateUIView(_ view: WKWebView, context: Context) {}
 }
 
-@MainActor final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, @preconcurrency WCSessionDelegate {
+@MainActor final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, WCSessionDelegate {
     private let health = HKHealthStore()
+    private let sensors = Sensors()
     private var writing = false
     override init() {
         super.init()
@@ -35,9 +37,17 @@ struct TrainingView: UIViewRepresentable {
             WCSession.default.activate()
         }
     }
-    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {}
-    func sessionDidBecomeInactive(_ session: WCSession) {}
-    func sessionDidDeactivate(_ session: WCSession) { session.activate() }
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        Task { @MainActor in self.sensors.publish() }
+    }
+    nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
+    nonisolated func sessionDidDeactivate(_ session: WCSession) { session.activate() }
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String:Any]) {
+        guard let key = message["key"] as? String, let time = message["at"] as? Double else { return }
+        let hr = message["hr"] as? Double, kcal = message["kcal"] as? Double
+        let status = message["status"] as? String
+        Task { @MainActor in self.sensors.fromWatch(key, time, hr, kcal, status) }
+    }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -52,10 +62,7 @@ struct TrainingView: UIViewRepresentable {
               message.frameInfo.securityOrigin.protocol == "https",
               let payload = message.body as? [String:Any] else { return }
         Device.current?.handle(payload,view:message.webView)
-        if let end = payload["rest"] as? Double, WCSession.isSupported(),
-           WCSession.default.activationState == .activated {
-            try? WCSession.default.updateApplicationContext(["rest": end])
-        }
+        if let view = message.webView { sensors.handle(payload, view) }
         guard let raw = payload["workout"] as? String, let id = UUID(uuidString: raw),
               let ms = payload["start"] as? Double, let finish = payload["finish"] as? Double,
               finish > ms, finish-ms <= 21600000, finish <= Date().timeIntervalSince1970*1000+1000,

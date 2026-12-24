@@ -8,6 +8,13 @@ try{
  create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
  create table public.exercises(id uuid primary key default gen_random_uuid(),exercise_id text unique);create table public.exercise_instructions(id uuid primary key default gen_random_uuid());
  create publication supabase_realtime;grant usage on schema auth,public to authenticated;grant execute on all functions in schema auth to authenticated;`);
+ await pg.exec(fs.readFileSync('supabase/migration_v52.sql','utf8'));
+ for(const table of ['bbb_whoop_pending','bbb_whoop_links']){
+   expect((await pg.query("select relrowsecurity from pg_class where relname=$1",[table])).rows[0].relrowsecurity,true);
+   for(const role of ['anon','authenticated','service_role']){
+     expect((await pg.query("select has_table_privilege($1,$2,'select,insert,update,delete') as allowed",[role,table])).rows[0].allowed,role==='service_role');
+   }
+ }
  // Build the historical baseline in this disposable database only.
  const baseline=fs.readFileSync('supabase/schema_v3_cloud_sync_auth.sql','utf8').replace('create extension if not exists pgcrypto;','');
  await pg.exec(baseline);

@@ -149,3 +149,31 @@ for(const [prompt,item] of [['cable triceps with V bar','V bar'],['viking press'
 }
 console.log(`PASS inventory, planner, cache isolation, deletion, merge, dates, rest timer and durable outbox (${checks} checks)`);
 await import('./database.mjs');
+{
+ const {current,defaults,fresh,sample,report,zone}=load('src/performance/metrics.ts')
+ const both={...defaults,whoop:true,watch:true},track=fresh()
+ const add=(source,hr,at,now=at)=>sample(track,both,{source,hr,at,exercise:'Bench'},now)
+ add('watch',110,1000);add('whoop',120,2000);add('watch',130,3000)
+ check(current(track,both,4000).source,'whoop')
+ check(current(track,{...both,primary:'watch'},4000).hr,130)
+ check(current(track,{...both,whoop:false},4000).hr,130)
+ check(current(track,{...both,watch:false},4000).hr,120)
+ check(!!current(track,defaults,4000),false)
+ check(current(track,both,17000).source,'watch')
+ check(!!current(track,both,18000),false)
+ add('whoop',0,4000);add('whoop',270,4000);add('whoop',155,1000);add('watch',125,6000,25000)
+ check(track.points.length,2)
+ add('watch',140,20000);add('whoop',150,21000)
+ const r=report(track,200)
+ check(r.peak,150);check(r.sources,['Apple Watch','WHOOP']);check(r.exercises[0].high,150)
+ check(r.zones.reduce((a,b)=>a+b,0),12)
+ check([0,119,120,140,160,180].map(n=>zone(n,200)),[1,1,2,3,4,5])
+ check(zone(123,0),0);check(report(fresh(),190).trace,[])
+ const cache=load('src/services/cache.ts')
+ cache.setCacheOwner('A');cache.setStorage('devices52',both);cache.setStorage('sessions52',[r])
+ cache.setCacheOwner('B');check(cache.storage('devices52',defaults),defaults);check(cache.storage('sessions52',[]),[])
+ cache.setCacheOwner('A');check(cache.storage('sessions52',[])[0].peak,150)
+ cache.setCacheOwner(null)
+ console.log('PASS 18 device, fallback, reporting and account-isolation checks')
+}
+await import('./whoop.mjs')
