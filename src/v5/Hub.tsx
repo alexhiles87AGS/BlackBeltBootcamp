@@ -1,3 +1,4 @@
+import { attendance, workFor } from "./adherence";
 import {Check as DailyCheck} from "./Insight"
 import React, { useEffect, useState } from "react";
 import {
@@ -103,7 +104,7 @@ type Shared = {
   logs: WorkoutLog[];
   profile: AthleteProfile;
   feed: Feed;
-  go: (p: any) => void;
+  go: (p: any, day?:string) => void;
 };
 const belongs = (p: AthleteProfile, id: string) =>
   id === p.id || (!!p.remote_id && id === p.remote_id);
@@ -144,6 +145,9 @@ export function AthleteHome({
   const resume =
     next && (active === next.id || logs.some((l) => l.session_id === next.id));
   const done = events.some((e) => e.date === today && e.status === "completed");
+  const todayDone=events.filter(e=>e.date===today && e.status==="completed");
+  const partial=todayDone.find(e=>workFor(e,logs,plans).partial);
+  const detail=attendance(sessions,logs,plans);
   const notes = feed.rows.filter((r) => belongs(profile, r.athlete_id));
   const note = notes.find(
     (r) =>
@@ -155,27 +159,42 @@ export function AthleteHome({
   const [discipline, setDiscipline] = useState("BJJ");
   return (
     <div className="five home5">
-      <div className="line5">
-        <div>
-          <small>
-            {new Date().toLocaleDateString("en-GB", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              timeZone: "GMT",
-            })}
-          </small>
-          <h1>
-            {done && !next ? "Nice work" : "Ready"},{" "}
-            {profile.name.split(" ")[0]}
-            {done && !next ? "!" : "?"}
-          </h1>
-        </div>
-        <button aria-label="Open athlete profile" onClick={() => go("profile")}>
-          <Shield />
-          {profile.belt_rank || "Profile"}
-        </button>
+      <div className="athleteDate">
+        <time>{new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}</time>
+        <h1>{profile.name.split(" ")[0]}</h1>
+        {profile.belt_rank && <button onClick={()=>go("profile")}>{profile.belt_rank}</button>}
       </div>
+      <section className="tile5 weekLedger">
+        <div className="line5">
+          <h3>This week</h3>
+          <strong>
+            {count} / {sessions.length} attended
+          </strong>
+        </div>
+        <div className="days5">
+          {weekDates().map((date, i) => {
+            const day = iso(date),
+              list = sessions.filter((e) => e.date === day),
+              finished =
+                list.length && list.every((e) => e.status === "completed");
+            return (
+              <button
+                key={day}
+                aria-label={date.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})+", "+list.length+(list.length===1?" session":" sessions")+(finished?(list.some(e=>workFor(e,logs,plans).partial)?", partial":", complete"):"")}
+                className={day === today ? "now" : ""}
+                onClick={() => go("calendar",day)}
+              >
+                {"MTWTFSS"[i]}
+                <b className={finished ? "hit" : list.length ? "due" : ""}>
+                  {date.getUTCDate()}
+                </b>
+              </button>
+            );
+          })}
+        </div>
+        {detail && <small>{detail}</small>}
+      </section>
+      <div className="rankBelt" aria-hidden="true"/>
       <section className="hero5">
         <small>
           <Flame size={16} />
@@ -184,11 +203,11 @@ export function AthleteHome({
             : next
               ? "Today’s session"
               : done
-                ? "Training complete"
+                ? (partial ? "Partial session" : "Training complete")
                 : "Recovery day"}
         </small>
         <h2>
-          {next?.title || (done ? "Session in the bank" : "Time to recharge")}
+          {next?.title || (done ? (partial||todayDone[0]).title : "Time to recharge")}
         </h2>
         <p>
           {next
@@ -201,10 +220,14 @@ export function AthleteHome({
               ]
                 .filter(Boolean)
                 .join(" · ")
-            : later
+            : done && attendance(todayDone,logs,plans) ? attendance(todayDone,logs,plans) : later
               ? "Next up · " + later.title + " · " + dayLabel(later.date)
               : "No upcoming sessions scheduled"}
         </p>
+        {next && !next.class_name && !!plan?.exercises.length &&
+          <ol className="trainingList">{plan.exercises.slice(0,3).map((e,i)=>
+            <li key={i}><span>{String(i+1).padStart(2,"0")}</span><b>{e.name}</b><span>{e.planned_sets||3} × {e.planned_reps||"–"}</span></li>)}
+            {plan.exercises.length>3 && <li>+ {plan.exercises.length-3} more</li>}</ol>}
         <button
           onClick={() => (next ? open(next) : go(done ? "stats" : "builder"))}
         >
@@ -227,35 +250,6 @@ export function AthleteHome({
           <ChevronRight />
         </button>
       )}
-      <section className="tile5">
-        <div className="line5">
-          <h3>This week</h3>
-          <strong>
-            {count} / {sessions.length} sessions
-          </strong>
-        </div>
-        <div className="days5">
-          {weekDates().map((date, i) => {
-            const day = iso(date),
-              list = sessions.filter((e) => e.date === day),
-              finished =
-                list.length && list.every((e) => e.status === "completed");
-            return (
-              <button
-                key={day}
-                aria-label={day + " " + list.length + " sessions"}
-                className={day === today ? "now" : ""}
-                onClick={() => go("calendar")}
-              >
-                {"MTWTFSS"[i]}
-                <b className={finished ? "hit" : list.length ? "due" : ""}>
-                  {finished ? <Check size={16} /> : date.getUTCDate()}
-                </b>
-              </button>
-            );
-          })}
-        </div>
-      </section>
       <DailyCheck/>
       <div className="duo5">
         <button onClick={() => go("journal")}>
@@ -417,7 +411,7 @@ export function Journal({
         </label>
       )}
       <div className="duo5">
-        <button onClick={() => go("gym")}>Gym &amp; assistant</button>
+        <button onClick={() => go("gym")}>My gym</button>
         <button onClick={() => go("stats")}>Progress</button>
       </div>
       {msg && <strong role="status">{msg}</strong>}
