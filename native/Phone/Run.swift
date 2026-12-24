@@ -2,7 +2,7 @@ import SwiftUI
 import CoreLocation
 import MapKit
 
-private let wine = Color(red:0.63,green:0.055,blue:0.21)
+private let wine = Color(red:0.58,green:0.04,blue:0.175)
 private func clock(_ seconds:Double) -> String {
     let n = max(0,Int(seconds.rounded()))
     return String(format:"%d:%02d",n/60,n%60)
@@ -71,7 +71,7 @@ struct RunRecord: Codable, Identifiable {
 }
 
 #if os(iOS)
-@MainActor final class RunTracker:NSObject,ObservableObject,CLLocationManagerDelegate {
+@MainActor final class RunTracker:NSObject,ObservableObject,@preconcurrency CLLocationManagerDelegate {
     private let gps = CLLocationManager()
     private let sensor = Sensors()
     private let audio = OutdoorAudio()
@@ -278,10 +278,10 @@ private struct RouteView:View {
                     Image(systemName:"location.fill").frame(width:44,height:44).background(.regularMaterial,in:Circle())
                 }.accessibilityLabel("Fit full route").padding(8)
             }
-            .frame(height:live ? 192 : 245).clipShape(RoundedRectangle(cornerRadius:18))
+            .frame(height:live ? 192 : 245).clipShape(RoundedRectangle(cornerRadius:8))
         } else {
             Label("Waiting for a GPS fix",systemImage:"location").frame(maxWidth:.infinity,minHeight:115)
-                .background(.quaternary,in:RoundedRectangle(cornerRadius:18))
+                .background(.quaternary,in:RoundedRectangle(cornerRadius:8))
         }
     }
 }
@@ -473,9 +473,9 @@ struct RunScreen: View {
     }
     @ViewBuilder private var live:some View {
         HStack {
-            Image(systemName:"figure.martial.arts").foregroundStyle(.white).padding(8).background(wine,in:RoundedRectangle(cornerRadius:9))
+            Image("BeltMark").resizable().frame(width:36,height:36).clipShape(RoundedRectangle(cornerRadius:8))
             VStack(alignment:.leading,spacing:0){
-                Text("BlackBelt").font(.headline.bold())
+                Text("BlackBelt").font(.title3.bold()).fontWidth(.condensed)
                 Text("BOOTCAMP").font(.caption2.bold()).tracking(2)
             }
             Spacer()
@@ -511,7 +511,7 @@ struct RunScreen: View {
                 Spacer()
                 Image(systemName:tracker.kind.icon)
             }
-            Text(clock(elapsed)).font(.system(size:72,weight:.bold,design:.rounded)).monospacedDigit()
+            Text(clock(elapsed)).font(.system(size:76,weight:.black)).fontWidth(.condensed).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.55)
             Divider().overlay(.white.opacity(0.35))
             HStack {
@@ -523,13 +523,14 @@ struct RunScreen: View {
                 let status = tracker.pace(date) == nil ? "–" : tracker.cue
                 Text("Target "+paceText(Double(tracker.target))+" · "+status).font(.caption)
             }
-        }.padding(16).foregroundStyle(.white)
-        .background(LinearGradient(colors:[Color(red:0.03,green:0.06,blue:0.15),Color(red:0.20,green:0.035,blue:0.13),wine],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22))
+        }.padding(16).foregroundStyle(.primary)
+        .overlay(alignment:.top){Rectangle().fill(wine).frame(height:4)}
+        .overlay(alignment:.bottom){Divider()}
     }
     private func metric(_ label:String,_ value:String) -> some View {
         VStack(alignment:.leading,spacing:3){
             Text(label).font(.subheadline)
-            Text(value).font(.title.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
+            Text(value).font(.title.bold()).fontWidth(.condensed).monospacedDigit().lineLimit(1).minimumScaleFactor(0.55)
         }.frame(maxWidth:.infinity,alignment:.leading)
     }
     private var controls:some View {
@@ -541,15 +542,15 @@ struct RunScreen: View {
             } else {
                 Button {if tracker.paused {tracker.start()} else {tracker.pause()}} label:{
                     Label(tracker.paused ? "Resume" : "Pause",systemImage:tracker.paused ? "play.fill" : "pause.fill")
-                        .frame(maxWidth:.infinity,minHeight:56).background(wine,in:RoundedRectangle(cornerRadius:14)).foregroundStyle(.white)
+                        .frame(maxWidth:.infinity,minHeight:56).background(wine,in:RoundedRectangle(cornerRadius:6)).foregroundStyle(.white)
                 }
                 Button {confirmFinish = true} label:{
                     Text("Finish & save").frame(maxWidth:.infinity,minHeight:56)
-                        .overlay(RoundedRectangle(cornerRadius:14).stroke(wine,lineWidth:2))
+                        .overlay(RoundedRectangle(cornerRadius:6).stroke(wine,lineWidth:2))
                 }
                 Button {locked = true} label:{Image(systemName:"lock.open").frame(width:44,height:56)}.accessibilityLabel("Lock controls")
             }
-        }.font(.headline).lineLimit(1).minimumScaleFactor(0.68).padding(12).background(.regularMaterial)
+        }.font(.headline).lineLimit(1).minimumScaleFactor(0.68).padding(12).background(Color(uiColor:.systemBackground))
     }
 }
 #endif
