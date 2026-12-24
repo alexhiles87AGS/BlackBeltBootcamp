@@ -26,9 +26,10 @@ export async function writeRecord(entity:string,table:string,row:any,local:any,e
 }
 export async function flushWrites(retry=false){const owner=getCacheOwner();if(owner)await withOutboxLock(owner,()=>retry?queueFor(owner).retry():queueFor(owner).flush());}
 export function syncMessage(row:SyncInfo,label='Change'){return row.sync_state==='saved'?`${label} saved to cloud.`:row.sync_state==='failed'?`${label} needs attention: ${row.sync_error||'Retry upload.'}`:`${label} retained on this device — upload pending.`;}
-export async function confirmedDelete(table:string,id:string,version?:number){
+export async function confirmedDelete(table:string,id:string,version?:number,requiredStatus?:'planned'){
  if(!supabase)throw new Error('Cloud connection unavailable. Nothing has been deleted.');
  let query=supabase.from(table).delete().eq('id',id);if(version!==undefined)query=query.eq('sync_version',version);
+ if(requiredStatus)query=query.eq('status',requiredStatus);
  const {data,error}=await query.select('id');if(error)throw error;if(!data?.length)throw new Error('The record changed, is unavailable, or deletion is not permitted. Refresh and review before retrying.');
 }
 export async function resolveAthlete(profile:any){if(profile?.remote_id)return profile.remote_id;if(/^[0-9a-f-]{36}$/i.test(profile?.id||''))return profile.id;if(!supabase)throw new Error('Cloud connection unavailable.');const {data,error}=await supabase.from('athlete_profiles').select('id').eq('email',profile.email).single();if(error||!data)throw new Error('The athlete profile could not be verified.');return data.id;}

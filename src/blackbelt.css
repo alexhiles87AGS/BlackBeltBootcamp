@@ -165,3 +165,7 @@ body{background:var(--paper);color:var(--ink);caret-color:var(--accent)}
  .wovenProgress i.filled{animation:stitch-in .25s ease-out}
  @keyframes stitch-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 }
+
+.daySessionList .calendarEntry{min-width:0}
+.calendarEntry .deletePlanned{display:flex;align-items:center;gap:6px;min-height:44px;margin-left:auto;padding:0 12px;border:0;background:transparent;color:var(--accent);font-size:.83rem;font-weight:650}
+.calendarEntry .deletePlanned:disabled{opacity:.55}
