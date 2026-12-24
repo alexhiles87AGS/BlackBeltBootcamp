@@ -1173,8 +1173,28 @@ function ExercisePreviewSheet({exercise,onClose,onAdd,isAdded=false,similar}:{si
   useDialog(true,'.exercisePreviewSheet',onClose);
   return <div className="modalBackdrop previewBackdrop" onClick={onClose}><section className="exercisePreviewSheet" role="dialog" aria-modal="true" aria-label={`Preview ${titleCase(exercise.name)}`} onClick={e=>e.stopPropagation()}><div className="sheetHandle"/><button className="closeSheet" aria-label="Close exercise preview" onClick={onClose}><X/></button><div className="previewMedia">{url?<Demo key={url} url={url} title={exercise.name}/>:<div className="videoMissing"><Video/><span>No demo video available</span></div>}</div><div className="previewDetails"><div className="row between"><div><span className="tag">{titleCase(exercise.equipment||'Exercise')}</span><h3>{titleCase(exercise.name)}</h3></div></div><KitNote e={exercise}/><button onClick={similar}>Similar exercises</button><p>{sentence(exercise.description||'Review the exercise demonstration and target muscles before adding it to the workout.')}</p><div className="chips">{[exercise.target,...(exercise.secondary_muscles||[])].filter(Boolean).map(m=><span key={m}>{titleCase(m)}</span>)}</div><details><summary>Instructions</summary>{(exercise.instructions||[]).length?<ol>{(exercise.instructions||[]).filter(Boolean).map((instruction,i)=><li key={i}>{sentence(instruction)}</li>)}</ol>:<p className="muted">No written instructions are stored for this exercise.</p>}</details><button className="primary wide" disabled={isAdded} onClick={onAdd}>{isAdded?<>Added to workout<CheckCircle2/></>:<>Add to Workout<Plus/></>}</button></div></section></div>
 }
+const classKey = (name:string) => name.trim().replace(/\s+/g,' ').toLowerCase();
+
+function readClassOptions(){
+  // Older timetable rows and newer descriptions can share a class name.
+  const options = new Map<string,typeof fmaClasses[number]>();
+  for(const row of storage('bbb_fma_classes',fmaClasses)){
+    const name = row.name?.trim();
+    if(!name) continue;
+    const key = classKey(name);
+    const existing = options.get(key);
+    const focus = row.focus?.trim() || '';
+    if(!existing) options.set(key,{...row,name,focus});
+    else if(!existing.focus && focus) existing.focus = focus;
+  }
+  return Array.from(options.values(), option => ({
+    ...option,
+    focus: option.focus || fmaClasses.find(c=>classKey(c.name)===classKey(option.name))?.focus || ''
+  }));
+}
+
 function FmaClasses({events,setEvents,openSession,profile,currentUser}:{events:CalendarEvent[];setEvents:React.Dispatch<React.SetStateAction<CalendarEvent[]>>;openSession:(e:CalendarEvent)=>void;profile:AthleteProfile;currentUser:AppUser}){
-  const [classOptions,setClassOptions]=useState(() => storage('bbb_fma_classes', fmaClasses));
+  const [classOptions,setClassOptions]=useState(readClassOptions);
   const [selectedName,setSelectedName]=useState(classOptions[0]?.name || 'Advanced MMA');
   const selected = classOptions.find(c=>c.name===selectedName) || classOptions[0] || fmaClasses[0];
   const [date,setDate]=useState(todayISO()); const [time,setTime]=useState('19:00');
@@ -1183,16 +1203,22 @@ function FmaClasses({events,setEvents,openSession,profile,currentUser}:{events:C
 
   const [adding,setAdding]=useState(false);
   async function add(){if(adding)return;setAdding(true);try{const event:CalendarEvent={id:crypto.randomUUID(),athlete_id:profile.id,athlete_email:profile.email,athlete_name:profile.name,date:dateOnly(date),time:normaliseTime(time),title:`FMA ${selected.name}`,type:'FMA',status:'planned',class_name:selected.name,sync_state:'pending'};setEvents(prev=>mergeById(prev,event));const saved=await saveRemoteSession(event,undefined,profile);setEvents(prev=>mergeById(prev,saved));setStatus(syncMessage(saved,'Class session'));}finally{setAdding(false)}}
-  useEffect(()=>{const update=()=>setClassOptions(storage('bbb_fma_classes',fmaClasses));window.addEventListener('bbb-classes-updated',update);return()=>window.removeEventListener('bbb-classes-updated',update)},[]);
+  useEffect(()=>{const update=()=>setClassOptions(readClassOptions());window.addEventListener('bbb-classes-updated',update);return()=>window.removeEventListener('bbb-classes-updated',update)},[]);
   async function addClassType(){
     const name = newClassName.trim();
     const focus = newClassFocus.trim() || 'Class session.';
     if(!name) return;
+    const existing = classOptions.find(c=>classKey(c.name)===classKey(name));
+    if(existing){
+      setSelectedName(existing.name);
+      setStatus(existing.name+' already exists. Selected the existing class.');
+      return;
+    }
     const newClass = { name, type:'FMA' as SessionType, focus };
-    const updated = [...classOptions.filter(c=>c.name.toLowerCase()!==name.toLowerCase()), newClass];
+    const updated = [...classOptions, newClass];
     if(!supabase){setStatus('Cloud unavailable. Class type was not created.');return;}const {error}=await supabase.from('fma_classes').insert({class_name:name,class_type:'FMA',focus});if(error){setStatus(`Class type was not saved: ${error.message}`);return;}setClassOptions(updated);setStatus('Class type saved to cloud.');setSelectedName(name); setNewClassName(''); setNewClassFocus('');
   }
-  return <div className="fmaLayout"><section className="panel"><h3>FMA Chester Classes</h3><p className="muted">Select a class, choose a date and time, then add it to your calendar as a class session. Class sessions track attendance only — no sets, reps or exercise log required.</p><div className="classList">{classOptions.map(c=><button className={selected?.name===c.name?'selected':''} onClick={()=>setSelectedName(c.name)} key={c.name}><b>{c.name}</b><span>{c.focus}</span></button>)}</div>{currentUser.role!=='athlete'&&<div className="panel inner newClassPanel"><h3>Add New Class Type</h3><p className="muted">Create additional class types for the FMA list. These are still class sessions and do not require sets, reps or exercise logs.</p><div className="formGrid two"><label>Class Name<input value={newClassName} onChange={e=>setNewClassName(e.target.value)} placeholder="e.g. Wrestling"/></label><label>Class Description<input value={newClassFocus} onChange={e=>setNewClassFocus(e.target.value)} placeholder="Short class focus"/></label></div><div className="formActions"><button onClick={addClassType} disabled={!newClassName.trim()}><Plus size={16}/>Add class type</button></div></div>}</section><section className="panel fmaSchedulePanel"><h3>Add {selected.name}</h3><p>{selected.focus}</p><div className="formGrid two"><label>Class Date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Class Time<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label></div><div className="formActions"><button type="button" className="primary big" disabled={adding} onClick={add}><CalendarDays size={18}/>Add class to calendar</button></div>{status&&<div className="status">{status}</div>}<h3>Upcoming FMA Sessions</h3>{events.filter(e=>(e.type==='FMA'||e.class_name)&&dateOnly(e.date)>=todayISO()).map(e=><SessionRow key={e.id} event={e} onClick={()=>openSession(e)}/>)}</section></div>
+  return <div className="fmaLayout"><section className="panel"><h3>FMA Chester Classes</h3><p className="muted">Select a class, choose a date and time, then add it to your calendar as a class session. Class sessions track attendance only — no sets, reps or exercise log required.</p><div className="classList">{classOptions.map(c=><button className={selected?.name===c.name?'selected':''} onClick={()=>setSelectedName(c.name)} key={c.name}><b>{c.name}</b>{c.focus && <span>{c.focus}</span>}</button>)}</div>{currentUser.role!=='athlete'&&<div className="panel inner newClassPanel"><h3>Add New Class Type</h3><p className="muted">Create additional class types for the FMA list. These are still class sessions and do not require sets, reps or exercise logs.</p><div className="formGrid two"><label>Class Name<input value={newClassName} onChange={e=>setNewClassName(e.target.value)} placeholder="e.g. Wrestling"/></label><label>Class Description<input value={newClassFocus} onChange={e=>setNewClassFocus(e.target.value)} placeholder="Short class focus"/></label></div><div className="formActions"><button onClick={addClassType} disabled={!newClassName.trim()}><Plus size={16}/>Add class type</button></div></div>}</section><section className="panel fmaSchedulePanel"><h3>Add {selected.name}</h3><p>{selected.focus}</p><div className="formGrid two"><label>Class Date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Class Time<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label></div><div className="formActions"><button type="button" className="primary big" disabled={adding} onClick={add}><CalendarDays size={18}/>Add class to calendar</button></div>{status&&<div className="status">{status}</div>}<h3>Upcoming FMA Sessions</h3>{events.filter(e=>(e.type==='FMA'||e.class_name)&&dateOnly(e.date)>=todayISO()).map(e=><SessionRow key={e.id} event={e} onClick={()=>openSession(e)}/>)}</section></div>
 }
 
 function Nutrition(props:any){return <NutritionScreen {...props} saveEntry={saveRemoteNutritionEntry} saveTarget={saveRemoteNutritionTarget} deleteEntry={deleteRemoteNutritionEntry} today={todayISO} previousDay={d=>iso(addDays(d,-1))}/>;}
