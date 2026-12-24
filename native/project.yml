@@ -24,6 +24,7 @@ targets:
       path: Phone/Info.plist
       properties:
         UILaunchScreen: {}
+        NSAppleMusicUsageDescription: Control the current Music queue when you connect Apple Music during training.
         NSHealthUpdateUsageDescription: Save a completed workout to Apple Health when you choose to export it.
         NSCameraUsageDescription: Photograph a barcode or a meal when you choose to.
         NSPhotoLibraryUsageDescription: Choose an image for meal logging.

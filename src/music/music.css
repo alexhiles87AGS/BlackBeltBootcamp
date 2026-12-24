@@ -1,0 +1,99 @@
+.page-session .focusedWorkoutTop:has([aria-label="Workout music"]) {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+}
+.trainingControls {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 15;
+  min-width: 0;
+}
+.trainingControls .workoutDock {
+  position: static;
+}
+.bbbTunes,
+.tuneDialog header,
+.tuneChoices {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+}
+.bbbTunes,
+.tuneDialog {
+  border-radius: 16px;
+  background: var(--panel, #fff);
+  color: var(--text, #202030);
+  padding: 5px;
+}
+.bbbTunes button,
+.tuneDialog button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 12px;
+  background: var(--panel2, #eeeef4);
+  color: inherit;
+}
+.bbbTunes button.tuneName {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  text-align: left;
+  background: transparent;
+  padding: 2px 8px;
+}
+.tuneName > * {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tuneDialog {
+  width: min(390px, calc(100vw - 24px));
+  max-height: 85dvh;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 16px;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.tuneDialog[open] {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tuneDialog header {
+  justify-content: space-between;
+  font-size: 1.2rem;
+}
+.tuneDialog::backdrop {
+  background: #11182799;
+}
+.tuneDialog p {
+  margin: 0;
+  color: inherit;
+  line-height: 1.45;
+}
+.tuneDialog select {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  min-height: 44px;
+}
+.tuneDialog a {
+  color: inherit;
+  text-decoration: underline;
+}
+.tuneChoices button {
+  flex: 1;
+}
+.tuneDialog button[aria-pressed="true"],
+.tuneDialog > button:first-of-type {
+  background: #95122c;
+  color: white;
+}

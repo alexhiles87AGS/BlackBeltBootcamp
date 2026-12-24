@@ -1,6 +1,7 @@
 import SwiftUI
 import WebKit
 import HealthKit
+import MediaPlayer
 import WatchConnectivity
 
 @main struct Bootcamp: App {
@@ -13,6 +14,7 @@ struct TrainingView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "bootcamp")
+        config.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "bootcampMusic")
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
         view.load(URLRequest(url: URL(string: "https://"+host+"/")!))
@@ -80,5 +82,39 @@ final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, WCSe
             }
         })
         view.window?.rootViewController?.present(confirm, animated: true)
+    }
+}
+
+extension Bridge: WKScriptMessageHandlerWithReply {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard message.name == "bootcampMusic", message.frameInfo.isMainFrame,
+              message.frameInfo.securityOrigin.host == host,
+              message.frameInfo.securityOrigin.protocol == "https",
+              let command = message.body as? String else { replyHandler(nil, "Invalid request"); return }
+        if command == "connect" {
+            MPMediaLibrary.requestAuthorization { status in
+                DispatchQueue.main.async {
+                    if status == .authorized { replyHandler(true, nil) }
+                    else { replyHandler(nil, "Allow Media & Apple Music access in Settings.") }
+                }
+            }
+            return
+        }
+        guard MPMediaLibrary.authorizationStatus() == .authorized else {
+            replyHandler(nil, "Allow Media & Apple Music access in Settings."); return
+        }
+        let player = MPMusicPlayerController.systemMusicPlayer
+        guard let item = player.nowPlayingItem else { replyHandler(NSNull(), nil); return }
+        switch command {
+        case "play": player.play()
+        case "pause": player.pause()
+        case "next": player.skipToNextItem()
+        case "previous": player.skipToPreviousItem()
+        case "state": break
+        default: replyHandler(nil, "Unknown command"); return
+        }
+        replyHandler(["title": item.title ?? "Apple Music", "artist": item.artist ?? "",
+                      "playing": player.playbackState == .playing] as [String: Any], nil)
     }
 }
