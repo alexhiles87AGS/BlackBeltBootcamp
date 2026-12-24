@@ -1,3 +1,4 @@
+import { equipment, toolsFor, fits } from "./inventory";
 import type { Exercise, ProgrammeExercise } from "../types";
 const muscles: Record<string, string> = {
   chest: "chest|pectorals?|pecs?",
@@ -16,6 +17,26 @@ const muscles: Record<string, string> = {
   cardio: "cardio|cardiovascular",
 };
 const kitWords: Record<string, string> = {
+  "wooden balance ball": "(?:wooden )?balance ball",
+  "U-Clips": "u ?clips?",
+  "punch bag": "(?:punch|punching|heavy) bag",
+  "leg curl attachment": "leg curl attachment",
+  "preacher attachment": "preacher (?:curl )?attachment",
+  "stirrup attachments": "stirrup cable attachments?",
+  "multi gym": "multi ?gym",
+  "medicine ball": "(?:medicine|med) balls?",
+  "EZ bar": "ez (?:curl )?bars?",
+  "hammer bar": "hammer bars?",
+  "Viking press": "viking press",
+  "triceps rope": "(?:triceps? )?rope",
+  "V bar": "v ?bar",
+  "straight bar": "straight bar",
+  "ankle cuff": "ankle (?:cuff|bracelet)",
+  "wide lat bar": "wide lat (?:pull ?down )?bar",
+  "row handle": "(?:seated )?row handle",
+  "stirrup handles": "stirrup handles?",
+  "supinated wide": "supinated wide(?: grip)? bar",
+  "supinated narrow": "supinated narrow(?: grip)? bar",
   "smith machine": "smith(?: machine)?",
   dumbbell: "dumbbells?|dumb bells?|dbs?",
   barbell: "barbells?",
@@ -31,43 +52,12 @@ const has = (s: string, words: string) =>
   new RegExp("\\b(?:" + words + ")\\b", "i").test(s);
 const clean = (s = "") =>
   s.toLowerCase().replace(/[-_]/g, " ").replace(/\s+/g, " ").trim();
-function requirements(e: Exercise) {
-  const gear = clean(e.equipment || "body weight");
-  const name = clean(e.name);
-  const tools = new Set([gear]);
-  for (const [tool, terms] of Object.entries(kitWords))
-    if (has(name, terms) && tool !== "body weight") tools.add(tool);
-  if (
-    /(?:chest press in smith|chest press|hammer press|flys|incline|decline|flat|bench|seated|lying)/.test(
-      name,
-    ) &&
-    ["barbell", "smith machine", "dumbbell"].includes(gear)
-  )
-    tools.add("bench");
-  if (
-    /(incline|decline|flat).*(press|fly)|(press|fly).*(incline|decline|flat)/.test(
-      name,
-    ) &&
-    gear !== "body weight"
-  )
-    tools.add("bench");
-  if (/(decline|incline) push/.test(name)) tools.add("bench");
-  if (
-    /ball|bosu|trx|sled|pull up|chin up|dip station|parallel bars|ab wheel|foam roll|box jump|battle rope|jump rope|step platform/.test(
-      name,
-    ) &&
-    gear === "body weight"
-  )
-    tools.add("special equipment");
-  return [...tools];
-}
 export function candidates(
   brief: string,
   exercises: Exercise[],
   inventory: string[],
 ) {
-  const q = clean(brief),
-    available = new Set(inventory.map(clean));
+  const q = clean(brief);
   const negative = Array.from(
     q.matchAll(
       /\b(?:no(?! equipment)|without|exclude|avoid|except|don't use|do not use)\s+([^,.;]+?)(?=\b(?:using|with|for|but|focus|target|include)\b|[,.;]|$)/g,
@@ -86,7 +76,31 @@ export function candidates(
   const requested = Object.keys(kitWords).filter(
     (k) => has(positive, kitWords[k]) && !["bench", "rack"].includes(k),
   );
+  const specific = requested.filter((k) => !["cable", "barbell"].includes(k));
+  const matchKeys = specific.some((k) =>
+    [
+      "V bar",
+      "straight bar",
+      "wide lat bar",
+      "triceps rope",
+      "row handle",
+      "ankle cuff",
+      "stirrup handles",
+      "stirrup attachments",
+      "supinated wide",
+      "supinated narrow",
+      "EZ bar",
+      "hammer bar",
+      "Viking press",
+    ].includes(k),
+  )
+    ? specific
+    : requested;
   const only =
+    requested.some(
+      (k) =>
+        !["barbell", "cable", "dumbbell", "smith machine", "plate"].includes(k),
+    ) ||
     /\bonly\b|no equipment|body ?weight|just (?:a |my )?\w+|using (?:my )?(?:dumbbell|barbell|cable|smith)/.test(
       positive,
     );
@@ -102,6 +116,29 @@ export function candidates(
   if (targets.includes("lats") && !has(positive, "back"))
     targets = targets.filter((k) => k !== "back");
   if (has(positive, "arms?")) targets.push("biceps", "triceps");
+  if (!targets.length && requested.length) {
+    const implicit: Record<string, string[]> = {
+      "punch bag": ["cardio"],
+      "leg curl attachment": ["hamstrings"],
+      "preacher attachment": ["biceps"],
+      "supinated wide": ["back"],
+      "supinated narrow": ["back"],
+      "stirrup attachments": ["biceps"],
+      "EZ bar": ["biceps"],
+      "hammer bar": ["biceps"],
+      "medicine ball": ["core"],
+      "Viking press": ["shoulders"],
+      "triceps rope": ["triceps"],
+      "V bar": ["triceps"],
+      "row handle": ["back"],
+      "wide lat bar": ["back"],
+      "ankle cuff": ["legs"],
+    };
+    targets = requested.flatMap((k) => implicit[k] || []);
+  }
+  if (requested.includes("punch bag")) targets = ["cardio"];
+  if (requested.includes("Viking press") && !has(positive, "core|rotation|abs"))
+    targets = ["shoulders"];
   if (!targets.length) {
     if (has(q, "push")) targets = ["chest", "shoulders", "triceps"];
     else if (has(q, "pull")) targets = ["back", "biceps"];
@@ -165,10 +202,13 @@ export function candidates(
   for (const e of exercises) {
     if (e.archived || e.is_archived || !e.exercise_id) continue;
     const name = clean(e.name),
-      gear = clean(e.equipment || "body weight");
+      gear = equipment(e);
     if (
-      requirements(e).some((k) => !available.has(k) || exclude.includes(k)) ||
-      (only && requested.length && !requested.includes(gear))
+      !fits(e, inventory) ||
+      exclude.some((k) => toolsFor(e).includes(k)) ||
+      (only &&
+        requested.length &&
+        !matchKeys.some((k) => toolsFor(e).includes(k)))
     )
       continue;
     if (
@@ -214,14 +254,14 @@ export function candidates(
       continue;
     if (
       group.t === "legs" &&
-      !/squat|lunge|deadlift|hip thrust|calf raise|glute bridge|step up|leg curl/.test(
+      !/squat|lunge|deadlift|hip thrust|calf raise|glute bridge|step up|leg curl|leg press|leg extension|kickback|abduction/.test(
         name,
       )
     )
       continue;
     if (
       group.t === "core" &&
-      !/crunch|plank|sit up|dead bug|russian twist|leg raise|woodchop/.test(
+      !/crunch|plank|sit up|dead bug|russian twist|leg raise|woodchop|rotation|walking lunge twist/.test(
         name,
       )
     )
@@ -332,13 +372,13 @@ export function selectDraft(
     patterns.add(sig);
     return true;
   });
-  return [...new Set([...diverse, ...ordered])]
-    .slice(0, count)
-    .map((i) => ({
-      exercise_id: pool[i].exercise_id,
-      name: pool[i].name,
-      planned_sets: sets,
-      planned_reps: /plank|hold|cardio/i.test(pool[i].name) ? "" : prescription,
-      planned_weight: "",
-    }));
+  return [...new Set([...diverse, ...ordered])].slice(0, count).map((i) => ({
+    exercise_id: pool[i].exercise_id,
+    name: pool[i].name,
+    planned_sets: sets,
+    planned_reps: /plank|hold|cardio|punch bag/i.test(pool[i].name)
+      ? ""
+      : prescription,
+    planned_weight: "",
+  }));
 }

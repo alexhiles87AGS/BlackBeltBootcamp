@@ -1,4 +1,5 @@
-import { kit, equipment } from "../v5/Gym";
+import {fits} from '../v5/inventory'
+import { kit } from "../v5/Gym";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -236,7 +237,7 @@ export function WorkoutRunner({
         (e) =>
           e.target &&
           e.target === current.target &&
-          available.includes(equipment(e)) &&
+          fits(e,available) &&
           !exercises.some((x) => x.exercise_id === e.exercise_id) &&
           !original.some((x) => x.exercise_id === e.exercise_id),
       )

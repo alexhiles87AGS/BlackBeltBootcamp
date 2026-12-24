@@ -5,9 +5,17 @@ import { homeKit, plates, records, week } from "./domain";
 import { todayISO } from "../services/domain";
 import type { Exercise, WorkoutLog, CalendarEvent } from "../types";
 import { supabase } from "../supabaseClient";
-export const equipment = (e: Exercise) =>
-  (e.equipment || "body weight").toLowerCase();
-export const kit = () => storage("v5kit", homeKit);
+import {
+  atStation,
+  groups,
+  equipment,
+  label,
+  upgrade,
+  fits,
+} from "./inventory";
+export const kit = () =>
+  storage<string[]>("v5kit2", null) ??
+  upgrade(storage<string[]>("v5kit", null));
 export const station = () =>
   new URLSearchParams(location.search).get("station");
 export function Gym({
@@ -24,17 +32,27 @@ export function Gym({
   notes: any[];
 }) {
   const [gear, setGear] = useState(kit),
-    [place, pick] = useState(station() || "barbell"),
+    [place, pick] = useState(station() || "smith machine"),
     [total, T] = useState("60"),
-    [bar, B] = useState("20");
-  const [stock, S] = useState(() => storage("pairs", "20,15,10,5,2.5,1.25"));
+    [bar, B] = useState("");
+  const [stock, S] = useState(() => storage("pairs", ""));
   const [stack, C] = useState(() => storage("v5stack", "")),
     [search, Q] = useState("");
   const [query, ask] = useState("");
-  const pairs = plates(+total, +bar, stock);
+  const pairs =
+    bar && +total - +bar <= 200 ? plates(+total, +bar, stock) : null;
+  const extra = [...new Set([...gear, ...exercises.map(equipment)])].filter(
+    (k) => k !== "barbell" && !homeKit.includes(k),
+  );
+  function change(next: string[]) {
+    setGear(next);
+    setStorage("v5kit2", next);
+  }
+  const [stackName, selectStack] = useState("v5stack");
   const matches = exercises.filter(
     (e) =>
-      equipment(e) === place &&
+      atStation(e, place) &&
+      fits(e, gear) &&
       e.name.toLowerCase().includes(search.toLowerCase()),
   );
   const sorted = [...logs].sort((a, b) => b.date.localeCompare(a.date));
@@ -126,10 +144,7 @@ export function Gym({
                 alternatives ·{" "}
                 {exercises
                   .filter(
-                    (e) =>
-                      e.target === ex.target &&
-                      e !== ex &&
-                      gear.includes(equipment(e)),
+                    (e) => e.target === ex.target && e !== ex && fits(e, gear),
                   )
                   .slice(0, 3)
                   .map((e) => e.name)
@@ -143,28 +158,57 @@ export function Gym({
       </section>
       <section className="tile5">
         <h3>Home gym</h3>
-        <details>
-          <summary>Equipment available · {gear.length}</summary>
-          {[...new Set([...homeKit, ...exercises.map(equipment)])].map((x) => (
-            <label className="line5" key={x}>
-              {x}
-              <input
-                type="checkbox"
-                checked={gear.includes(x)}
-                onChange={() => {
-                  const g = gear.includes(x)
-                    ? gear.filter((y) => y !== x)
-                    : [...gear, x];
-                  setGear(g);
-                  setStorage("v5kit", g);
-                }}
-              />
-            </label>
-          ))}
-        </details>
+        <small>
+          {gear.length} selected · Changes apply to this profile on this device.
+        </small>
+        {Object.entries({
+          ...groups,
+          "Other equipment": Object.fromEntries(extra.map((k) => [k, k])),
+        }).map(([group, entries]) => {
+          const ids = Object.keys(entries);
+          return (
+            ids.length > 0 && (
+              <details key={group}>
+                <summary>
+                  {group} · {ids.filter((k) => gear.includes(k)).length}/
+                  {ids.length}
+                </summary>
+                {ids.map((x) => (
+                  <label className="line5" key={x}>
+                    {label(x)}
+                    <input
+                      type="checkbox"
+                      checked={gear.includes(x)}
+                      onChange={() =>
+                        change(
+                          gear.includes(x)
+                            ? gear.filter((y) => y !== x)
+                            : [...gear, x],
+                        )
+                      }
+                    />
+                  </label>
+                ))}
+              </details>
+            )
+          );
+        })}
+        <button
+          onClick={() => {
+            if (
+              confirm(
+                "Restore the home gym equipment list for this profile on this device?",
+              )
+            )
+              change([...homeKit]);
+          }}
+        >
+          Restore home gym defaults
+        </button>
         <label>
           Station
           <select
+            aria-label="Station"
             value={place}
             onChange={(e) => {
               pick(e.target.value);
@@ -172,7 +216,9 @@ export function Gym({
             }}
           >
             {[...new Set([place, ...gear])].map((x) => (
-              <option key={x}>{x}</option>
+              <option key={x} value={x}>
+                {label(x)}
+              </option>
             ))}
           </select>
         </label>
@@ -182,7 +228,7 @@ export function Gym({
             size={112}
             marginSize={4}
           />
-          <strong>{place}</strong>
+          <strong>{label(place)}</strong>
           <button onClick={() => window.print()}>Print station label</button>
         </div>
         {notes
@@ -248,7 +294,8 @@ export function Gym({
           </label>
         </div>
         <label>
-          Available pairs in kg · enter each pair once
+          Plates & bumpers · 200 kg combined maximum. Enter each available pair
+          once in kg, separated by commas.
           <input
             value={stock}
             onChange={(e) => {
@@ -258,13 +305,31 @@ export function Gym({
           />
         </label>
         <strong>
-          {bar && total && pairs
-            ? pairs.length
-              ? "Each side · " + pairs.join(" + ") + " kg"
-              : "Empty bar"
-            : "No exact combination"}
+          {!bar
+            ? "Enter the actual bar weight"
+            : +total - +bar > 200
+              ? "Exceeds 200 kg of plates"
+              : bar && total && pairs
+                ? pairs.length
+                  ? "Each side · " + pairs.join(" + ") + " kg"
+                  : "Empty bar"
+                : "No exact combination"}
         </strong>
         <h3>Cable stack</h3>
+        <select
+          aria-label="Cable stack"
+          value={stackName}
+          onChange={(e) => {
+            selectStack(e.target.value);
+            C(storage(e.target.value, ""));
+          }}
+        >
+          <option value="v5stack">Original pin settings</option>
+          <option value="smithLeft">Smith · left</option>
+          <option value="smithCentre">Smith · centre</option>
+          <option value="smithRight">Smith · right</option>
+          <option value="multiExtended">Multi gym · extended stack</option>
+        </select>
         <label>
           Verified kg at each pin, separated by commas
           <input
@@ -272,7 +337,7 @@ export function Gym({
             value={stack}
             onChange={(e) => {
               C(e.target.value);
-              setStorage("v5stack", e.target.value);
+              setStorage(stackName, e.target.value);
             }}
           />
         </label>

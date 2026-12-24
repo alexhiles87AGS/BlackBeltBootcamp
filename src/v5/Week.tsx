@@ -1,5 +1,6 @@
+import { fits } from "../v5/inventory";
 import React, { useState } from "react";
-import { kit, equipment, assist } from "./Gym";
+import { kit, assist } from "./Gym";
 import { getCacheOwner, storage, setStorage } from "../services/cache";
 import type { Exercise } from "../types";
 const days = [
@@ -36,7 +37,7 @@ export function WeekDraft({
     try {
       const gear = kit();
       const pool = exercises.filter(
-        (e) => gear.includes(equipment(e)) && !e.archived && !e.is_archived,
+        (e) => fits(e, gear) && !e.archived && !e.is_archived,
       );
       const terms = prompt
         .toLowerCase()

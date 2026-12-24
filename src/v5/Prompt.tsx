@@ -1,3 +1,4 @@
+import { label as labelForKit } from "./inventory";
 import React, { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { assist, kit } from "./Gym";
@@ -110,8 +111,8 @@ export function Prompt({
       <details>
         <summary>Home gym · {inventory.length} equipment types</summary>
         <p>
-          {inventory.join(", ")}. Edit in My gym. Check any extra accessories
-          before training.
+          {inventory.map(labelForKit).join(", ")}. Edit in My gym. Check any
+          extra accessories before training.
         </p>
       </details>
       <button
