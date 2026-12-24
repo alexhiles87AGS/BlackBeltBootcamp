@@ -1,0 +1,84 @@
+import SwiftUI
+import WebKit
+import HealthKit
+import WatchConnectivity
+
+@main struct Bootcamp: App {
+    var body: some Scene { WindowGroup { TrainingView() } }
+}
+
+private let host = "blackbeltbootcamp.netlify.app"
+struct TrainingView: UIViewRepresentable {
+    func makeCoordinator() -> Bridge { Bridge() }
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(context.coordinator, name: "bootcamp")
+        let view = WKWebView(frame: .zero, configuration: config)
+        view.navigationDelegate = context.coordinator
+        view.load(URLRequest(url: URL(string: "https://"+host+"/")!))
+        return view
+    }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+}
+
+final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, WCSessionDelegate {
+    private let health = HKHealthStore()
+    private var writing = false
+    override init() {
+        super.init()
+        if WCSession.isSupported() {
+            WCSession.default.delegate = self
+            WCSession.default.activate()
+        }
+    }
+    func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {}
+    func sessionDidBecomeInactive(_ session: WCSession) {}
+    func sessionDidDeactivate(_ session: WCSession) { session.activate() }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if action.targetFrame?.isMainFrame == false { decisionHandler(.allow); return }
+        guard let url = action.request.url, url.scheme == "https" else { decisionHandler(.cancel); return }
+        if url.host == host { decisionHandler(.allow); return }
+        if action.navigationType == .linkActivated { UIApplication.shared.open(url) }
+        decisionHandler(.cancel)
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == host,
+              message.frameInfo.securityOrigin.protocol == "https",
+              let payload = message.body as? [String:Any] else { return }
+        if let end = payload["rest"] as? Double, WCSession.isSupported(),
+           WCSession.default.activationState == .activated {
+            try? WCSession.default.updateApplicationContext(["rest": end])
+        }
+        guard let raw = payload["workout"] as? String, let id = UUID(uuidString: raw),
+              let ms = payload["start"] as? Double, let finish = payload["finish"] as? Double,
+              finish > ms, finish-ms <= 21600000, finish <= Date().timeIntervalSince1970*1000+1000,
+              let view = message.webView, !writing else { return }
+        let start = Date(timeIntervalSince1970: ms/1000)
+        let end = Date(timeIntervalSince1970: finish/1000)
+        let confirm = UIAlertController(title: "Export to Apple Health?", message: "Log a training session of \(Int(end.timeIntervalSince(start)/60)) minutes, including pauses.", preferredStyle: .alert)
+        confirm.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        confirm.addAction(UIAlertAction(title: "Save", style: .default) { [weak self] _ in
+            guard let self, !self.writing else { return }
+            self.writing = true
+            Task { @MainActor in
+                defer { self.writing = false }
+                do {
+                    try await self.health.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [])
+                    let config = HKWorkoutConfiguration()
+                    config.activityType = .other
+                    let builder = HKWorkoutBuilder(healthStore: self.health, configuration: config, device: nil)
+                    try await builder.beginCollection(at: start)
+                    try await builder.addMetadata([HKMetadataKeySyncIdentifier: id.uuidString, HKMetadataKeySyncVersion: 1])
+                    try await builder.endCollection(at: end)
+                    _ = try await builder.finishWorkout()
+                    view.evaluateJavaScript("window.dispatchEvent(new Event('healthSaved'))")
+                } catch {
+                    view.evaluateJavaScript("window.dispatchEvent(new Event('healthFailed'))")
+                }
+            }
+        })
+        view.window?.rootViewController?.present(confirm, animated: true)
+    }
+}

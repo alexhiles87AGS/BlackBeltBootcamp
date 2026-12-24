@@ -1,0 +1,491 @@
+.bottomNav.tabs5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(510px, 96vw);
+}
+.tabs5 button {
+  padding: 6px 1px;
+  min-width: 0;
+  font-size: 0.72rem;
+}
+.five {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.five h1,
+.five h2,
+.five h3,
+.five p {
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+}
+.five h1 {
+  font-size: clamp(1.55rem, 5vw, 2.35rem);
+}
+.five h3 {
+  font-size: 1.1rem;
+}
+.five small,
+.five p {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.five button,
+.five a,
+.strip5,
+.five summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  border: 0;
+  background: var(--panel2);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 0.91rem;
+  font-weight: 650;
+}
+.five .hot5,
+.five button[aria-pressed="true"],
+.strip5[aria-pressed="true"] {
+  background: #941636;
+  color: white;
+}
+.five svg {
+  flex-shrink: 0;
+}
+.five summary {
+  justify-content: space-between;
+  text-align: left;
+}
+.five summary:after {
+  content: "+";
+  font-size: 1.2rem;
+}
+.five details[open] > summary:after {
+  content: "−";
+}
+.five details > * + * {
+  margin-top: 10px;
+}
+.five :is(input, select, textarea) {
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 16px;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+}
+.five input[type="checkbox"] {
+  width: 22px;
+  accent-color: #95122c;
+}
+.five button:disabled {
+  opacity: 0.5;
+}
+.line5,
+.strip5,
+.qr5 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.line5 button {
+  flex-shrink: 0;
+}
+.strip5 {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.tile5,
+.hero5 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  padding: 18px;
+  gap: 12px;
+  min-width: 0;
+}
+.hero5 {
+  background: linear-gradient(115deg, #25151e 10%, #62152c 76%, #931c3e);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 23px;
+  color: white;
+  border: 0;
+}
+.hero5:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30% -8% -30% 72%;
+  transform: skew(-22deg);
+  border-left: 26px solid #ffffff0b;
+  border-right: 46px solid #ffffff09;
+  box-shadow: -30px 0 #ffffff09;
+}
+.hero5 small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffd2df;
+  font-weight: 700;
+}
+.hero5 h2 {
+  color: #fff;
+  font-size: clamp(1.65rem, 5vw, 2.6rem);
+  letter-spacing: -0.04em;
+}
+.hero5 p {
+  color: #fae9ee;
+}
+.hero5 button {
+  background: white;
+  color: #72102d;
+  justify-content: space-between;
+  padding: 12px 17px;
+  font-size: 1rem;
+  margin-top: 4px;
+}
+.days5,
+.duo5 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.days5 button {
+  background: transparent;
+  padding: 0;
+  display: grid;
+  justify-items: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.days5 b {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text);
+}
+.days5 .hit {
+  background: #941636;
+  color: white;
+}
+.days5 .due {
+  border: 1px solid #be6980;
+}
+.days5 .now b {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.duo5 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.duo5 button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.five.home5,
+.page-journal > .five,
+.page-gym > .five {
+  max-width: 680px;
+  margin: auto;
+  width: 100%;
+}
+.set5 {
+  margin: 12px 0;
+  gap: 8px;
+}
+.counter5 {
+  display: grid;
+  grid-template-columns: minmax(65px, 1fr) 46px minmax(58px, 1fr) 46px;
+  align-items: center;
+  gap: 5px;
+}
+.counter5 button,
+.counter5 input {
+  font-size: 1.22rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px;
+}
+.counter5 span {
+  font-size: 0.85rem;
+}
+.set5 .hot5 {
+  min-height: 52px;
+  font-size: 1.06rem;
+}
+.page-session .workoutDock {
+  bottom: env(safe-area-inset-bottom);
+  background: var(--panel);
+}
+.appShell:has(.focusedWorkout) .bottomNav {
+  display: none;
+}
+.page-session .currentExerciseCard {
+  min-width: 0;
+}
+.page-session .exerciseQueue {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.page-session .workoutActionRow button {
+  min-height: 46px;
+}
+.qr5 {
+  flex-wrap: wrap;
+  text-transform: capitalize;
+}
+@media (max-width: 440px) {
+  .home5 {
+    gap: 10px;
+  }
+  .tile5,
+  .hero5 {
+    padding: 14px;
+    gap: 9px;
+  }
+  .five button {
+    font-size: 0.85rem;
+  }
+  .five .line5 {
+    flex-wrap: wrap;
+  }
+  .line5 select {
+    width: auto;
+    flex: 1;
+  }
+  .days5 button {
+    font-size: 0.73rem;
+  }
+  .tabs5 button {
+    font-size: 0.67rem;
+  }
+  .five h1 {
+    font-size: 1.52rem;
+  }
+}
+html.night5 {
+  color-scheme: dark;
+  --bg: #121116;
+  --panel: #201f26;
+  --panel2: #302e39;
+  --text: #faf7fb;
+  --muted: #cbc6d3;
+  --line: #453b4a;
+  --accent: #ffacc4;
+  color: var(--text);
+  background: var(--bg);
+}
+.night5 body,
+.night5 .appShell {
+  color: var(--text);
+  background: var(--bg);
+}
+.night5
+  :is(
+    .panel,
+    .featureCard,
+    .bottomNav,
+    .topbar,
+    .drawer,
+    .currentExerciseCard,
+    .focusedWorkoutTop,
+    .workoutDock,
+    .mealTypeGrid,
+    .trainingNav,
+    .kpi,
+    .workoutActionRow,
+    .exerciseQueue button,
+    .previousPerformance,
+    .workoutInstructions,
+    .workoutDock select,
+    input,
+    select,
+    textarea
+  ) {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--line);
+}
+.night5
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    .muted,
+    .topBrand,
+    .profileChip,
+    .drawer nav button,
+    .drawerUser,
+    .topbar button,
+    .bottomNav button,
+    .trainingNav button,
+    .restTimer b
+  ) {
+  color: var(--text);
+}
+.night5 :is(.bottomNav, .trainingNav, .drawer) button.active {
+  background: #871536;
+  color: white;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .qr5,
+  .qr5 * {
+    visibility: visible;
+  }
+  .qr5 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    color: #111;
+  }
+  .qr5 button {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .appShell:has(.focusedWorkout) .topbar {
+    display: none;
+  }
+  .page-session:has(.focusedWorkout) {
+    padding-top: calc(8px + env(safe-area-inset-top));
+  }
+  .page-session .focusedWorkout {
+    gap: 8px;
+  }
+  .page-session .focusedWorkoutTop .tag,
+  .restTimer > svg,
+  .restTimer span,
+  .finishWorkoutButton svg {
+    display: none;
+  }
+  .page-session .focusedWorkoutTop h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .page-session .focusedWorkoutTop p {
+    margin: 3px 0;
+  }
+  .page-session .exerciseQueue {
+    padding: 0;
+  }
+  .page-session .exerciseQueue button {
+    padding: 5px 10px;
+    min-height: 44px;
+  }
+  .page-session .currentExerciseCard {
+    padding: 12px;
+  }
+  .page-session .currentExerciseHeader h3 {
+    font-size: 1.25rem;
+    margin: 4px 0;
+  }
+  .page-session .currentExerciseHeader p {
+    margin: 2px 0;
+  }
+  .page-session .workoutDock {
+    flex-wrap: nowrap;
+    padding: 7px;
+    gap: 7px;
+  }
+  .page-session .restTimer {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .page-session .restTimer button {
+    padding: 4px;
+    min-width: 48px;
+  }
+  .page-session .finishWorkoutButton {
+    width: 30%;
+    padding: 5px;
+    white-space: normal;
+  }
+  .page-session .previousPerformance {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    padding: 6px;
+    margin: 5px 0;
+  }
+  .page-session .previousPerformance button {
+    padding: 4px 8px;
+  }
+  .page-session .workoutInstructions {
+    margin: 4px 0;
+  }
+  .page-session .workoutInstructions summary {
+    padding: 6px 0;
+  }
+  .page-session .set5 {
+    margin: 6px 0;
+  }
+  .page-session .set5 .hot5 {
+    scroll-margin: 100px 0;
+  }
+  .home5 .tile5:has(select) {
+    display: flex;
+    flex-direction: column;
+  }
+  .home5 .tile5:has(select) h3 {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .page-session .workoutDock {
+    flex-wrap: wrap;
+  }
+  .page-session .finishWorkoutButton {
+    width: 100%;
+  }
+}
+.five :is(input, select, button, textarea) {
+  scroll-margin-bottom: 115px;
+}
+.page-session .workoutActionRow .secondary {
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: 600;
+  border: 0;
+}
+.page-session .workoutActionRow button[hidden] {
+  display: none;
+}
+.page-session .workoutActionRow button:first-child {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.page-session .currentExerciseHeader p,
+.page-session .currentExerciseHeader .eyebrow {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.page-session .setRowActions button {
+  min-height: 44px;
+}

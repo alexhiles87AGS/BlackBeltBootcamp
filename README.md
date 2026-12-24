@@ -1,3 +1,7 @@
+# BlackBelt Bootcamp V5 release candidate
+
+Start with [V5 setup and acceptance](docs/V5.md). The V4.3 section below documents the baseline.
+
 # BlackBeltBootcamp V4.3
 
 Professional mobile interface and reliable training workflows, developed from the authoritative V4.1 source and its V4.2 interface redesign.
