@@ -9,10 +9,18 @@ on:
         description: Upload signed build to TestFlight
         type: boolean
         default: false
+      mac:
+        description: Mac for signing and upload
+        type: choice
+        options:
+          - macos-26-intel
+          - macos-26
+        default: macos-26-intel
 permissions:
   contents: read
 jobs:
   apple-build:
+    if: github.event_name != 'workflow_dispatch' || !inputs.upload || github.ref != 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 20
     steps:
@@ -23,10 +31,9 @@ jobs:
       - run: bash native/build.sh
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
-    needs: apple-build
     environment: testflight
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: ${{ inputs.mac == 'macos-26' && 'macos-26' || 'macos-26-intel' }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
         with:
@@ -36,6 +43,7 @@ jobs:
           node-version: 22
       - run: npm ci && npm run check
       - run: brew install xcodegen
+      - run: bash native/build.sh
       - run: bash native/build.sh testflight
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
