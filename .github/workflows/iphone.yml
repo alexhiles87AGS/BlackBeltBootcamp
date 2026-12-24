@@ -37,7 +37,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.upload) ||
-       (github.event_name == 'push' && github.event.before == '24f502ed441c473e3f4c09365ccf6b7ec3050870' && startsWith(github.event.head_commit.message, 'Bootcamp 5.4 private beta [upload-54]') && github.repository == 'alexhiles87AGS/BlackBeltBootcamp'))
+       (github.event_name == 'push' && github.event.before == 'b59490dba432be4ce1f54aece895c80063078b1f' && startsWith(github.event.head_commit.message, 'Bootcamp 5.4 private beta [upload-54-calendar]') && github.repository == 'alexhiles87AGS/BlackBeltBootcamp'))
     environment: testflight
     runs-on: ${{ inputs.mac == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 40
