@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '5.2'
+    MARKETING_VERSION: '5.3'
     CURRENT_PROJECT_VERSION: 1
 targets:
   Bootcamp:
@@ -21,6 +21,7 @@ targets:
       properties:
         com.apple.developer.healthkit: true
         aps-environment: development
+        com.apple.security.application-groups: [group.uk.bootcamp.athlete]
     info:
       path: Phone/Info.plist
       properties:
@@ -33,6 +34,10 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        NSLocationWhenInUseUsageDescription: Record distance, pace and your route while you run.
+        UIBackgroundModes: [location]
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [blackbeltbootcamp]
         NSFaceIDUsageDescription: Unlock your training session on this iPhone.
         NSSupportsLiveActivities: true
         CFBundleDisplayName: BlackBelt
@@ -71,6 +76,10 @@ targets:
     type: app-extension
     platform: iOS
     sources: [Shared, Live]
+    entitlements:
+      path: Live/TrainingLive.entitlements
+      properties:
+        com.apple.security.application-groups: [group.uk.bootcamp.athlete]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: uk.bootcamp.athlete.live

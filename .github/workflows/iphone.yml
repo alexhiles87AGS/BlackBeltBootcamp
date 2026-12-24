@@ -1,7 +1,7 @@
 name: BlackBelt iPhone
 on:
   push:
-    branches: [feature/bootcamp-51, feature/bootcamp-52]
+    branches: [feature/bootcamp-51, feature/bootcamp-52, feature/bootcamp-53]
     paths: ['native/**', '.github/workflows/iphone.yml']
   workflow_dispatch:
     inputs:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: brew install xcodegen
+      - run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
       - run: bash native/build.sh
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm run check
-      - run: brew install xcodegen
+      - run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
       - run: bash native/build.sh
       - run: bash native/build.sh testflight
         env:
