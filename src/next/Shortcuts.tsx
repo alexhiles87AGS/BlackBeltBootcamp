@@ -115,17 +115,18 @@ export function WidgetOptions() {
   );
 }
 export function Running() {
+  const outdoors = !!(window as any).outdoors54;
   return (
     <section className="five tile5">
-      <h3>Outdoor run</h3>
+      <h3>{outdoors ? "Outdoor activities" : "Outdoor run"}</h3>
       <p>
-        Record your route, elapsed time and kilometre splits. Routes stay on
+        {outdoors ? "Track a run, walk or round of golf with GPS and optional live heart rate." : "Record your route, elapsed time and kilometre splits."} Routes stay on
         this iPhone under your account. Location is used during recording,
         including when the screen locks.
       </p>
       {enabled() ? (
         <button className="hot5" onClick={() => send({ run53: true })}>
-          Open run tracker
+          {outdoors ? "Open outdoor tracker" : "Open run tracker"}
         </button>
       ) : (
         <p>Requires the BlackBelt 5.3 iPhone app.</p>
