@@ -25,6 +25,11 @@ targets:
       path: Phone/Info.plist
       properties:
         UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         NSFaceIDUsageDescription: Unlock your training session on this iPhone.
         NSSupportsLiveActivities: true
         CFBundleDisplayName: BlackBelt
