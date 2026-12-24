@@ -1,4 +1,4 @@
-# BlackBelt Bootcamp V5 release candidate
+# BlackBelt Bootcamp V5
 
 Start with [V5 setup and acceptance](docs/V5.md). The V4.3 section below documents the baseline.
 

@@ -15,6 +15,7 @@ import './styles.css';
 import './v5/theme.css';
 import {AthleteHome,Milestones,Journal,useActivity} from './v5/Hub'
 import {Usage,track} from './v5/Usage'
+import {Prompt} from './v5/Prompt'
 import {WeekDraft} from './v5/Week'
 import {Gym,station,kit,equipment as kitName} from './v5/Gym'
 import {storage,setStorage,removeStorage,setCacheOwner,getCacheOwner,scrubLegacyPasswords,removeExact,mergeById,mergePending} from './services/cache';
@@ -1129,7 +1130,12 @@ function WorkoutBuilder({exercises,plans,setPlans,currentUser,athletes,users,eve
   async function addToMyCalendar(plan:WorkoutPlan){if(scheduling)return;setScheduling(true);try{const assigned=resolveAssignmentProfile(selfProfile,users,athletes);const event:CalendarEvent={id:crypto.randomUUID(),athlete_id:assigned.id,athlete_email:assigned.email||currentUser.email,athlete_name:assigned.name||currentUser.name,assigned_by_user_id:currentUser.id,workout_plan_id:plan.id,date:dateOnly(scheduleDate),time:normaliseTime(scheduleTime),title:plan.name,type:plan.session_type||'Gym',status:'planned'};const optimistic=[event,...events.filter(e=>e.id!==event.id)];setEvents(optimistic);setBuilderStatus(`${plan.name} added to ${assigned.name}'s calendar. Saving to cloud…`);const remoteSynced=await saveRemoteSession(event,plan,selfProfile);const next=[remoteSynced,...events.filter(e=>e.id!==event.id&&e.id!==remoteSynced.id&&e.remote_id!==remoteSynced.remote_id)];setEvents(prev=>mergeById(prev,remoteSynced));setBuilderStatus(remoteSynced.sync_state==='saved'?`${plan.name} added to ${assigned.name}'s calendar for ${dateOnly(scheduleDate)} at ${normaliseTime(scheduleTime)} and synced.`:`${plan.name} added locally. Cloud save could not be confirmed — press Sync after checking your connection.`);}finally{setScheduling(false)}}
   const totalSets=selected.reduce((n,e)=>n+Number(e.planned_sets||0),0);
   return <div className="workoutBuilderV4">
-    {workspace==='build'&&<><button className="strip5" aria-pressed={homeOnly} onClick={()=>limitKit(!homeOnly)}>{homeOnly?'✓ Home equipment only':'Filter to home equipment'}</button>
+    {workspace==='build'&&<>
+    <Prompt exercises={exercises} open={(title,rows)=>{
+      if(selected.length&&!confirm('Replace your open draft? Your saved workouts will stay unchanged.'))return
+      setEditingPlanId('');setName(title+' · Home');setFocus(title);setSessionType('Home');setSelected(rows);openWorkspace('review')
+    }}/>
+    <button className="strip5"  aria-pressed={homeOnly} onClick={()=>limitKit(!homeOnly)}>{homeOnly?'✓ Home equipment only':'Filter to home equipment'}</button>
     {currentUser.role!=='athlete'&&<WeekDraft exercises={exercises} open={(day,items)=>{
       if(selected.length&&!confirm('Replace the open builder draft? Save any changes first.'))return
       setEditingPlanId('');setName(day+' training');setFocus('Coach review');setSessionType('Home')
@@ -1147,7 +1153,7 @@ function WorkoutBuilder({exercises,plans,setPlans,currentUser,athletes,users,eve
       <div className="draftFooter"><div className="draftStats"><span><Clock/>~{Math.max(15,selected.length*8)} min</span><span><Dumbbell/>{selected.length} exercises</span><span><ListChecks/>{totalSets} sets</span></div><button className="primary saveWorkoutButton" onClick={savePlan} disabled={!selected.length||saving}><Save/>{saving?'Saving…':editingPlanId?'Update workout':'Save workout'}<ChevronRight/></button></div><button className="secondaryWide" onClick={()=>openWorkspace('build')}><Plus size={18}/>Add more exercises</button>{editingPlanId&&<button className="secondaryWide" onClick={resetDraft}>Start a new workout</button>}{builderStatus&&<div className="status" role="status">{builderStatus}</div>}</section>}
 
     {workspace==='saved'&&<section className="panel savedWorkoutsPanel"><div className="row between"><div><span className="eyebrow">Your library</span><h3>Saved Workouts</h3></div><div className="scheduleInputs"><input type="date" value={scheduleDate} onChange={e=>setScheduleDate(e.target.value)}/><input type="time" value={scheduleTime} onChange={e=>setScheduleTime(e.target.value)}/></div></div>{visibleSavedPlans.length===0?<p className="muted">No saved workouts available yet.</p>:<div className="savedWorkoutGrid">{visibleSavedPlans.map(plan=><article className="savedWorkoutCard" key={plan.id}><div><span className={classNameForType(plan.session_type||'Gym')}>{plan.session_type||'Gym'}</span><h4>{plan.name}</h4><p>{plan.focus}</p><em>{plan.exercises.length} exercises</em></div><div className="savedWorkoutActions"><button onClick={()=>currentUser.role==='athlete'&&!ownsPlan(plan)?createProfileCopy(plan):editPlan(plan)}><Edit3/>{currentUser.role==='athlete'&&!ownsPlan(plan)?'Customise a copy':'View / edit'}</button>{currentUser.role==='athlete'&&<button onClick={()=>createProfileCopy(plan)}><Plus/>Make my copy</button>}<button className="primary" disabled={scheduling} onClick={()=>addToMyCalendar(plan)}><CalendarDays/>Add to calendar</button>{(currentUser.role!=='athlete'||ownsPlan(plan))&&<button className="dangerIcon" aria-label={`Delete ${plan.name}`} onClick={()=>deletePlan(plan)}><Trash2/></button>}</div></article>)}</div>}</section>}
-    {workspace==='build'&&<div className="builderDock"><div><b>{selected.length} {selected.length===1?'exercise':'exercises'}</b><span>{totalSets} sets · Unsaved draft</span></div><button className="primary" disabled={!selected.length} onClick={()=>openWorkspace('review')}>Review workout<ArrowRight size={18}/></button></div>}
+    {workspace==='build'&&selected.length>0&&<div className="builderDock"><div><b>{selected.length} {selected.length===1?'exercise':'exercises'}</b><span>{totalSets} sets · Unsaved draft</span></div><button className="primary" disabled={!selected.length} onClick={()=>openWorkspace('review')}>Review workout<ArrowRight size={18}/></button></div>}
 
     {previewing&&<ExercisePreviewSheet exercise={previewing} onClose={()=>setPreviewing(null)} isAdded={selected.some(item=>item.exercise_id===previewing.exercise_id)} onAdd={()=>{addExercise(previewing);setPreviewing(null)}}/>}
   </div>

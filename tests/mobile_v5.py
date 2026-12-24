@@ -57,7 +57,10 @@ with sync_playwright() as pw:
  click('Add coach note or goal')
  page.get_by_placeholder('Message for athlete').fill('Check technique')
  click('Save coach');page.get_by_text('Check technique',exact=True).wait_for();snap('coach')
- click('Train');click('Builder');click('Draft a training week');click('Local draft')
- click('Review Monday');snap('week')
+ click('Train');click('Builder')
+ page.get_by_label('Describe your workout').fill('Build me a chest workout using the equipment in my home gym')
+ click('Build my workout');page.get_by_text('Review & edit workout',exact=True).wait_for();snap('prompt')
+ click('Review & edit workout');snap('generated');click('Find exercises');click('Draft a training week');click('Local draft')
+ page.once('dialog',lambda dialog:dialog.accept());click('Review Monday');snap('week')
  assert not errors,errors
  b.close()

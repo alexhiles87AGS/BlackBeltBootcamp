@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
       .single();
     if (!p) return reply(403);
     const key = Deno.env.get("OPENAI_API_KEY");
-    if (!key) return reply(503);
+
     const hits = (windows.get(user.id) || []).filter(
       (n) => Date.now() - n < 60000,
     );
@@ -42,6 +42,38 @@ Deno.serve(async (req) => {
     const raw = await req.text();
     if (raw.length > 1500000) return reply(413);
     const { mode, prompt, image, items, days } = JSON.parse(raw);
+    if (mode === "rank") {
+      if (
+        typeof prompt !== "string" ||
+        !prompt.trim() ||
+        prompt.length > 500 ||
+        !Array.isArray(items) ||
+        !items.length ||
+        items.length > 16 ||
+        items.some((x) => typeof x !== "string" || x.length > 200)
+      )
+        return reply(400);
+      const model = new Supabase.ai.Session("gte-small");
+      const embed = async (text: string) =>
+        Array.from(
+          (await model.run(text, {
+            mean_pool: true,
+            normalize: true,
+          })) as number[],
+        );
+      const query = await embed(prompt);
+      const scores = [];
+      for (const [index, name] of items.entries()) {
+        const vector = await embed(name);
+        const score = vector.reduce((sum, v, i) => sum + v * query[i], 0);
+        scores.push({ index, score: score - index * 0.009 });
+      }
+      return reply(
+        200,
+        scores.sort((a, b) => b.score - a.score).map((x) => x.index),
+      );
+    }
+    if (!key) return reply(503);
     const plan = mode === "plan";
     if (plan && !["coach", "admin"].includes(p.role)) return reply(403);
     if (
