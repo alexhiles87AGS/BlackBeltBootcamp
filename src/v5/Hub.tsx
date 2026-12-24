@@ -192,7 +192,7 @@ export function AthleteHome({
             );
           })}
         </div>
-        {detail && <small>{detail}</small>}
+        {detail && (!done || !!next || detail!==attendance(todayDone,logs,plans)) && <small>{detail}</small>}
       </section>
       <div className="rankBelt" aria-hidden="true"/>
       <section className="hero5">
