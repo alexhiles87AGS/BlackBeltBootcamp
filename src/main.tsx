@@ -388,7 +388,7 @@ async function updateRemoteSessionStatus(event:CalendarEvent,status:CalendarEven
 }
 
 
-async function deleteRemoteSession(event:CalendarEvent){try{if(pendingWrites().some(j=>j.key.endsWith(event.remote_id||event.id)))throw new Error('Upload this session before deleting it.');await confirmedDelete('training_sessions',event.remote_id||event.id,event.sync_version);return true}catch(error:any){notify(error.message);return false}}
+async function deleteRemoteSession(event:CalendarEvent,requiredStatus?:'planned'){try{if(pendingWrites().some(j=>j.key.endsWith(event.remote_id||event.id)))throw new Error('Upload this session before deleting it.');await confirmedDelete('training_sessions',event.remote_id||event.id,event.sync_version,requiredStatus);return true}catch(error:any){notify(error.message);return false}}
 
 async function deleteRemoteProgramme(plan:WorkoutPlan){try{if(pendingWrites().some(j=>j.key.endsWith(plan.remote_id||plan.id)))throw new Error('Upload this workout before deleting it.');await confirmedDelete('workout_programmes',plan.remote_id||plan.id,plan.sync_version);return true}catch(error:any){notify(error.message);return false}}
 
@@ -959,6 +959,21 @@ function TrainingCalendar({initialDay,events,allEvents,setEvents,openSession,cur
   useEffect(()=>{ if(!visibleWeek.some(d=>iso(d)===selectedDate)) setSelectedDate(iso(visibleWeek[0])); },[weekOffset]);
   const [newDate,setNewDate]=useState(todayISO()); const [newTime,setNewTime]=useState('18:00'); const [newTitle,setNewTitle]=useState('Training Session'); const [newType,setNewType]=useState<SessionType>('Gym'); const [newPlanId,setNewPlanId]=useState('none'); const [addStatus,setAddStatus]=useState(''); const [adding,setAdding]=useState(false);
   const selectedEvents=events.filter(e=>dateOnly(e.date)===selectedDate).sort((a,b)=>(normaliseTime(a.time)||'').localeCompare(normaliseTime(b.time)||''));
+  const [deletingId,setDeletingId]=useState<string|null>(null);
+  async function deletePlanned(event:CalendarEvent){
+    if(event.status!=='planned' || deletingId || adding || syncing) return;
+    const when = dateFromIso(event.date).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+    const time = event.time ? ' at '+normaliseTime(event.time) : '';
+    const athlete = event.athlete_name ? ' for '+event.athlete_name : '';
+    if(!window.confirm('Delete “'+event.title+'”'+athlete+' on '+when+time+'?\n\nOnly this session will be removed. Saved workouts, class types and other dates will stay unchanged.')) return;
+    setDeletingId(event.id);
+    try {
+      if(!await deleteRemoteSession(event,'planned')) return;
+      setEvents(prev=>removeExact(prev,event));
+      setAddStatus('');
+      notify(event.title+' removed from the calendar.');
+    } finally { setDeletingId(null); }
+  }
   async function add(){
     if (adding) return;
     const plan = plans.find(p=>p.id===newPlanId);
@@ -976,14 +991,23 @@ function TrainingCalendar({initialDay,events,allEvents,setEvents,openSession,cur
   const weekLabel=`${dayLabel(visibleWeek[0])} – ${dayLabel(visibleWeek[6])}`;
   return <div className="trainingCalendarV4">
     <section className="featureCard calendarBoard">
-      <div className="calendarHeader"><div><p><Cloud size={16}/>{syncing?'Syncing diary…':displaySyncTime(lastSynced)}</p></div><button className="iconButton" onClick={onRefresh} disabled={syncing}><RefreshCw className={syncing?'spinning':''}/></button></div>
+      <div className="calendarHeader"><div><p><Cloud size={16}/>{syncing?'Syncing diary…':displaySyncTime(lastSynced)}</p></div><button className="iconButton" onClick={onRefresh} disabled={syncing || !!deletingId}><RefreshCw className={syncing?'spinning':''}/></button></div>
       <div className="weekSelector"><button className="iconButton" aria-label="Previous week" onClick={()=>setWeekOffset(v=>v-1)}><ChevronLeft/></button><strong>{weekLabel}</strong><button className="iconButton" aria-label="Next week" onClick={()=>setWeekOffset(v=>v+1)}><ChevronRight/></button></div>
       <div className="weekStrip">{visibleWeek.map(d=>{const key=iso(d);const dayEvents=events.filter(e=>dateOnly(e.date)===key);const done=dayEvents.some(e=>e.status==='completed');const planned=dayEvents.some(e=>e.status==='planned');return <button key={key} className={`${selectedDate===key?'selected':''} ${done?'done':planned?'planned':''}`} onClick={()=>setSelectedDate(key)}><span>{dateFromIso(d).toLocaleDateString('en-GB',{weekday:'short'})}</span><b>{dateFromIso(d).getUTCDate()}</b><i>{done?'✓':planned?'•':''}</i></button>})}</div>
       <div className="calendarLegend"><span><i className="doneDot">✓</i>Completed</span><span><i className="plannedDot">•</i>Scheduled</span><span><i/>No session</span></div>
     </section>
 
     <section className="selectedDayPanel"><div className="row between"><div><span className="eyebrow">Selected day</span><h3>{dateFromIso(selectedDate).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h3></div><span>{selectedEvents.length} {selectedEvents.length===1?'session':'sessions'}</span></div>
-      <div className="daySessionList">{selectedEvents.length ? selectedEvents.map(event=><button className={`calendarListCard typeLine-${event.type.toLowerCase()}`} key={event.id} onClick={()=>openSession(event)}><div className="sessionIcon"><Dumbbell/></div><div><span>{event.time || 'Time TBC'}{event.end_time?` – ${event.end_time}`:''}</span><h4>{event.title}</h4><p>{event.class_name ? 'Class session · attendance tracking' : event.workout_plan_id ? 'Assigned workout · exercise logging' : `${event.type} training session`}</p></div><span className={classNameForType(event.type)}>{event.class_name?'Class':event.type}</span><ChevronRight/></button>) : <div className="emptyCalendarDay"><CalendarDays/><h4>No training planned</h4><p>Add a session below or move to another week.</p></div>}</div>
+      <div className="daySessionList">{selectedEvents.length ? selectedEvents.map(event=>(
+        <div className="calendarEntry" key={event.id}>
+          <button className={`calendarListCard typeLine-${event.type.toLowerCase()}`} disabled={deletingId===event.id} onClick={()=>openSession(event)}><div className="sessionIcon"><Dumbbell/></div><div><span>{event.time || 'Time TBC'}{event.end_time?` – ${event.end_time}`:''}</span><h4>{event.title}</h4><p>{event.class_name ? 'Class session · attendance tracking' : event.workout_plan_id ? 'Assigned workout · exercise logging' : `${event.type} training session`}</p></div><span className={classNameForType(event.type)}>{event.class_name?'Class':event.type}</span><ChevronRight/></button>
+          {event.status==='planned' && <button type="button" className="deletePlanned"
+            aria-label={'Delete '+event.title+' '+(event.time || '')}
+            disabled={syncing || adding || !!deletingId} onClick={()=>deletePlanned(event)}>
+            <Trash2 size={16}/>{deletingId===event.id?'Deleting…':'Delete session'}
+          </button>}
+        </div>
+      )) : <div className="emptyCalendarDay"><CalendarDays/><h4>No training planned</h4><p>Add a session below or move to another week.</p></div>}</div>
     </section>
 
 
