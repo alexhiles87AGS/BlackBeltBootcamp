@@ -1,18 +1,6 @@
-# Workout music
+# Apple Music
 
-Open the music note beside the workout title or choose Music in Profile. Connect one provider at a time. The last successfully selected service is remembered for that Bootcamp account on this device. Opening a workout never starts playback.
-
-The strip above the rest timer provides previous, pause or resume, and next. Tap the title for Refresh or Disconnect. Track details refresh on commands and return to the foreground. Use Refresh after external changes or automatic track advances. Music actions are independent of training sync and the workout timer.
-
-## Spotify in Safari
-
-1. Register a Web API application in the [Spotify developer dashboard](https://developer.spotify.com/dashboard). Follow the current personal access and user eligibility requirements. Add the eligible Premium listener to the user list if required.
-2. Register the exact callback `https://blackbeltbootcamp.netlify.app/spotify-callback.html`. For staging, add the equivalent exact callback on the stable staging host.
-3. Set `VITE_SPOTIFY_CLIENT_ID` in Netlify for the build and rebuild. This is a public client ID. No Spotify secret is needed.
-4. Start music on the intended device. Connect Spotify from Bootcamp and approve playback access. Check which device is active before sending commands. The controls target the active Spotify Connect device, which may be a speaker.
-5. If sign-in loses its popup in standalone mode or the native wrapper, open Bootcamp in Safari. The wrapper has no Spotify sign-in flow of its own.
-
-The popup uses PKCE with read and modify playback scopes only. Credentials stay in memory and a full reload requires reconnection. Disconnect drops the remote session and leaves the external player running. Revoke app access at Spotify to withdraw the grant.
+Open Workout music beside the session title or from Profile. Connecting never starts playback.
 
 ## Apple Music in Safari
 
@@ -28,5 +16,5 @@ Regenerate the Xcode project from native/project.yml, set signing and build the 
 ## Release checks
 
 - Run `npm run check` and `node tests/music_token.mjs`. The token test uses a temporary signing key.
-- For the mobile simulation start Vite on 127.0.0.1 port 5183 with VITE_SUPABASE_URL=https://example.supabase.co, VITE_SUPABASE_ANON_KEY=test and VITE_SPOTIFY_CLIENT_ID=mock-client. Run `VITE_SPOTIFY_CLIENT_ID=mock-client python tests/mobile_v5.py` with Playwright Chromium installed. The simulation intercepts provider requests and uses fake tracks.
+- For the mobile simulation start Vite on 127.0.0.1 port 5183 with VITE_SUPABASE_URL=https://example.supabase.co, VITE_SUPABASE_ANON_KEY=test. Run `python tests/mobile_v5.py` with Playwright Chromium installed. The simulation intercepts provider requests and uses fake tracks.
 - On physical iPhones test lock and resume, Bluetooth changes, loss of connectivity, absent players, denied consent, account changes, and continued set logging with the keyboard open. Verify controls in Safari and home-screen mode separately. Use Control Centre if playback access is unavailable.

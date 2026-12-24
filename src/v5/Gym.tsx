@@ -88,9 +88,9 @@ export function Gym({
         .every((x) => e.name.toLowerCase().includes(x.replace(/[^a-z]/g, ""))),
     );
   const recent = sorted.find((l) =>
-      found.some((e) => e.exercise_id === l.exercise_id),
+      found.some((e) => (e.exercise_id === l.exercise_id || e.previousIds?.includes(l.exercise_id))),
     ),
-    ex = found.find((e) => e.exercise_id === recent?.exercise_id) || found[0];
+    ex = found.find((e) => (e.exercise_id === recent?.exercise_id || e.previousIds?.includes(recent?.exercise_id))) || found[0];
   const history = (l: WorkoutLog) =>
     l.date +
     " · " +
@@ -254,8 +254,8 @@ export function Gym({
           value={search}
           onChange={(e) => Q(e.target.value)}
         />
-        {matches.slice(0, 10).map((e) => {
-          const last = sorted.find((l) => l.exercise_id === e.exercise_id);
+        {matches.map((e) => {
+          const last = sorted.find((l) => l.exercise_id === e.exercise_id || e.previousIds?.includes(l.exercise_id));
           return (
             <details key={e.exercise_id}>
               <summary>{e.name}</summary>

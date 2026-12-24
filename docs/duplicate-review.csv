@@ -1,0 +1,199 @@
+Keep ID,Preferred movement,Preferred source,Hidden ID,Old name,Old source,Candidate bytes,Recording comparison
+1260,barbell glute bridge,100gymfemale,1347,barbell glute bridge,200gymfemale,3935682,Distinct recording of same movement
+1298,incline treadmill walk,100gymfemale,1382,incline treadmill walk,200gymfemale,2583519,Distinct recording of same movement
+0200,resistance band deadlift,200workouts,1324,resistance band deadlift,100gymfemale,4381681,Distinct recording of same movement
+1333,stairmaster walk,100gymfemale,1416,stairmaster walk,200gymfemale,7395499,Distinct recording of same movement
+1337,toe tap,100gymfemale,1424,toe tap,200gymfemale,13446516,Distinct recording of same movement
+1339,treadmill run,100gymfemale,1426,treadmill run,200gymfemale,2443626,Distinct recording of same movement
+1340,treadmill walk,100gymfemale,1427,treadmill walk,200gymfemale,1871511,Distinct recording of same movement
+0008,band pushups,100gymworkouts,1647,band pushups,130gymworkouts,4169398,Distinct recording of same movement
+0250,bulgarian split squat,200workouts,0543,bulgarian split squat,400homeworkout,2293235,Distinct recording of same movement
+0250,bulgarian split squat,200workouts,0987,bulgarian split squat,130workouts,4117545,Distinct recording of same movement
+0211,burpee,200workouts,0989,burpee,130workouts,6828025,Distinct recording of same movement
+0211,burpee,200workouts,1354,burpee,200gymfemale,2492618,Distinct recording of same movement
+0313,Decline Close Push Ups,400homeworkout,1002,decline close push ups,130workouts,4971796,Distinct recording of same movement
+0628,dynamic chest stretch,400homeworkout,1008,dynamic chest stretch,130workouts,3447960,Distinct recording of same movement
+0511,glute bridge hold,400homeworkout,1015,glute bridge hold,130workouts,3766174,Distinct recording of same movement
+0511,glute bridge hold,400homeworkout,1369,glute bridge hold,200gymfemale,6941096,Distinct recording of same movement
+0265,jump squat,200workouts,0573,jump squat,400homeworkout,1392949,Distinct recording of same movement
+0265,jump squat,200workouts,1032,jump squat,130workouts,2009603,Distinct recording of same movement
+0119,mountain climber,200workouts,0429,mountain climber,400homeworkout,1562233,Distinct recording of same movement
+0119,mountain climber,200workouts,1041,mountain climber,130workouts,4616441,Distinct recording of same movement
+0119,mountain climber,200workouts,1118,mountain climber,pilate,2218104,Distinct recording of same movement
+0119,mountain climber,200workouts,1391,mountain climber,200gymfemale,2867587,Distinct recording of same movement
+0485,reverse crunch,400homeworkout,1059,reverse crunch,130workouts,3041391,Distinct recording of same movement
+0485,reverse crunch,400homeworkout,1405,reverse crunch,200gymfemale,3900966,Distinct recording of same movement
+1062,reverse lunges,130workouts,1404,reverse lunges,200gymfemale,5920564,Distinct recording of same movement
+0122,russian twist,200workouts,1064,russian twist,130workouts,4266712,Distinct recording of same movement
+0123,scissor kick,200workouts,1066,scissor kick,130workouts,4697935,Distinct recording of same movement
+0282,sumo squat,200workouts,1090,sumo squat,130workouts,3177177,Distinct recording of same movement
+0060,barbell romanian deadlift,100gymworkouts,0247,barbell romanian deadlift,200workouts,19906805,Distinct recording of same movement
+0060,barbell romanian deadlift,100gymworkouts,1348,barbell romanian deadlift,200gymfemale,4370640,Distinct recording of same movement
+1115,bird dog,pilate,1353,bird dog,200gymfemale,11022339,Distinct recording of same movement
+0252,curtsy lunge,200workouts,1360,curtsy lunge,200gymfemale,13289791,Distinct recording of same movement
+0105,dead bug,200workouts,1361,dead bug,200gymfemale,14450649,Distinct recording of same movement
+0069,hip abduction machine,100gymworkouts,1377,hip abduction machine,200gymfemale,5650496,Distinct recording of same movement
+1383,jump lunges,200gymfemale,1468,jump lunges,200gymfemale,4305299,Distinct recording of same movement
+0117,jumping jack,200workouts,1384,jumping jack,200gymfemale,1393339,Distinct recording of same movement
+0128,v-up,200workouts,1430,v-up,200gymfemale,6893022,Distinct recording of same movement
+0145,dips,200workouts,1439,dips,200gymfemale,2625139,Distinct recording of same movement
+0140,cable overhead triceps extension,200workouts,1444,cable overhead triceps extension,200gymfemale,2531245,Distinct recording of same movement
+0004,hanging leg raise,100gymworkouts,0115,hanging leg raise,200workouts,4483431,Distinct recording of same movement
+0004,hanging leg raise,100gymworkouts,1461,hanging leg raise,200gymfemale,4244051,Distinct recording of same movement
+0194,inverted row,200workouts,1465,inverted row,200gymfemale,2000404,Distinct recording of same movement
+0116,hollow body hold,200workouts,1482,hollow body hold,200gymfemale,7041143,Distinct recording of same movement
+0546,cossack squat,400homeworkout,1500,cossack squat,200gymfemale,7370800,Distinct recording of same movement
+0089,barbell upright row,100gymworkouts,0133,barbell upright row,200workouts,4758693,Distinct recording of same movement
+0030,cable face pull,100gymworkouts,0136,cable face pull,200workouts,3582230,Distinct recording of same movement
+0205,superman hold,200workouts,0673,superman hold,400homeworkout,1438682,Distinct recording of same movement
+0213,high knee,200workouts,0426,high knee,400homeworkout,1012611,Distinct recording of same movement
+0653,mermaid stretch,400homeworkout,0825,mermaid stretch,Yoga,29496157,Distinct recording of same movement
+0783,child's pose,Yoga,1116,child's pose,pilate,2660512,Distinct recording of same movement
+0805,king pigeon pose (rajakapotasana),Yoga,0822,king pigeon pose (rajakapotasana),Yoga,20767325,Distinct recording of same movement
+1031,jump rope,130workouts,0214,jump rope,200workouts,1615558,Distinct recording of same movement
+0206,t-bar row,200workouts,1422,t-bar row,200gymfemale,3767850,Distinct recording of same movement
+0819,reverse plank,Yoga,1143,reverse plank,pilate,14519611,Matching size and storage tag
+0819,reverse plank,Yoga,0365,Reverse Plank,400homeworkout,2763681,Distinct recording of same movement
+1616,resistance band row to triceps,130gymworkouts,1519,band row to triceps,130gymworkouts,13284763,Matching size and storage tag
+0150,dumbbell skull crusher,200workouts,1284,dumbbell skullcrusher,100gymfemale,3683605,Distinct recording of same movement
+0231,incline push-up,200workouts,1297,incline pushup,100gymfemale,2642631,Distinct recording of same movement
+0231,incline push-up,200workouts,1025,incline push ups,130workouts,3222381,Distinct recording of same movement
+0231,incline push-up,200workouts,0343,Incline Push Ups,400homeworkout,1235133,Distinct recording of same movement
+0231,incline push-up,200workouts,1381,incline push-up,200gymfemale,3359957,Distinct recording of same movement
+0238,standard push-up,200workouts,0380,Standard Push-Ups,400homeworkout,763704,Distinct recording of same movement
+0238,standard push-up,200workouts,1322,push-ups,100gymfemale,2777763,Distinct recording of same movement
+0238,standard push-up,200workouts,1054,push ups,130workouts,2722177,Distinct recording of same movement
+0238,standard push-up,200workouts,1398,push-up,200gymfemale,2865371,Distinct recording of same movement
+0222,clap push-up,200workouts,0999,clap push ups,130workouts,3173372,Distinct recording of same movement
+0353,Pike Push Up,400homeworkout,1044,pike push ups,130workouts,5368372,Distinct recording of same movement
+0124,single leg glute bridge,200workouts,0531,single-leg glute bridge,400homeworkout,2184077,Distinct recording of same movement
+0124,single leg glute bridge,200workouts,1082,single leg glute bridge,130workouts,5331211,Distinct recording of same movement
+1084,sit ups,130workouts,1445,sit-ups,200gymfemale,3924505,Distinct recording of same movement
+1095,v sit ups,130workouts,0491,v-sit up,400homeworkout,1177453,Distinct recording of same movement
+1100,wall one leg squat,130workouts,0690,wall one leg squats,400homeworkout,1964206,Distinct recording of same movement
+0072,kettlebell swing,100gymworkouts,1385,kettle bell swing,200gymfemale,2682145,Distinct recording of same movement
+0072,kettlebell swing,100gymworkouts,0268,kettlebell swing,200workouts,4510513,Distinct recording of same movement
+0038,pull up,100gymworkouts,1397,pull-ups,200gymfemale,5439117,Distinct recording of same movement
+1431,captain's chair leg raise,200gymfemale,1493,captain's chair leg raise,200gymfemale,0,No matching storage object
+0348,Knee Push Up,400homeworkout,1451,knee push-ups,200gymfemale,3563981,Distinct recording of same movement
+0348,Knee Push Up,400homeworkout,1170,knee push up,pilate,5675256,Distinct recording of same movement
+0034,dumbbell shrug,100gymworkouts,1452,dumbbell shrugs,200gymfemale,3459165,Distinct recording of same movement
+0034,dumbbell shrug,100gymworkouts,0289,dumbbell shrug,200workouts,1860235,Distinct recording of same movement
+0224,decline push-up,200workouts,0323,Decline Push Ups,400homeworkout,1424424,Distinct recording of same movement
+0228,handstand push-up,200workouts,0331,Handstand Push Up,400homeworkout,1045476,Distinct recording of same movement
+0233,one hand push-up,200workouts,0351,One Hand Push Ups,400homeworkout,1319743,Distinct recording of same movement
+0260,fire hydrant,200workouts,0503,fire hydrants,400homeworkout,1014182,Distinct recording of same movement
+0564,inner thigh push-out - kneeling hip abduction,400homeworkout,0567,inner thigh push-out – kneeling hip abduction,400homeworkout,0,No matching storage object
+0056,barbell front squat,100gymworkouts,1289,front squat,100gymfemale,4465053,Distinct recording of same movement
+0056,barbell front squat,100gymworkouts,1368,front squat,200gymfemale,6551482,Distinct recording of same movement
+0056,barbell front squat,100gymworkouts,0244,barbell front squat,200workouts,4176769,Distinct recording of same movement
+0075,lying leg curl machine,100gymworkouts,1308,lying leg curl,100gymfemale,4645196,Distinct recording of same movement
+0075,lying leg curl machine,100gymworkouts,1390,lying leg curl,200gymfemale,3708193,Distinct recording of same movement
+0075,lying leg curl machine,100gymworkouts,0271,lying leg curl machine,200workouts,2350593,Distinct recording of same movement
+0279,smith machine squat,200workouts,1414,smith squat,200gymfemale,3897788,Distinct recording of same movement
+0095,lateral raises (cable),100gymworkouts,1387,cable lateral raise,200gymfemale,3100102,Distinct recording of same movement
+0095,lateral raises (cable),100gymworkouts,0137,cable lateral raise,200workouts,5702931,Distinct recording of same movement
+0095,lateral raises (cable),100gymworkouts,1453,cable lateral raise,200gymfemale,0,No matching storage object
+0085,triceps pushdown (cable - rope),100gymworkouts,0177,triceps cable pushdown (rope attachment),200workouts,2184140,Distinct recording of same movement
+0002,cable crunch (kneeling),100gymworkouts,1356,cable crunch,200gymfemale,7068764,Distinct recording of same movement
+0002,cable crunch (kneeling),100gymworkouts,0118,kneeling cable crunch,200workouts,11331760,Distinct recording of same movement
+0002,cable crunch (kneeling),100gymworkouts,0103,cable crunch,200workouts,2756046,Distinct recording of same movement
+0037,lat pull down wide grip,100gymworkouts,1303,lat pulldown,100gymfemale,3177014,Distinct recording of same movement
+0037,lat pull down wide grip,100gymworkouts,1386,lat pulldown,200gymfemale,4489262,Distinct recording of same movement
+0093,front raise (weighted plate),100gymworkouts,1466,plate front raise,200gymfemale,2532968,Distinct recording of same movement
+0051,pec deck machine fly,100gymworkouts,0232,machine pec deck fly,200workouts,8638915,Distinct recording of same movement
+0249,barbell sumo deadlift,200workouts,0033,deadlift sumo barbell,100gymworkouts,7974942,Distinct recording of same movement
+0100,rear delt fly machine,100gymworkouts,0099,rear delt fly (reverse pec deck),100gymworkouts,3296216,Distinct recording of same movement
+0100,rear delt fly machine,100gymworkouts,0293,rear delt fly machine,200workouts,2938292,Distinct recording of same movement
+0241,band squat,200workouts,1257,banded squat,100gymfemale,2608670,Distinct recording of same movement
+1274,calf raise leg press,100gymfemale,1326,seated calf raise leg press,100gymfemale,3698227,Distinct recording of same movement
+1553,dumbbell kneeling hammer curl to hammer press,130gymworkouts,1585,kneeling hammer curl to hammer shoulder press,130gymworkouts,9786590,Distinct recording of same movement
+0109,dumbbell drag,200workouts,1606,plank dumbbell drag,130gymworkouts,9491316,Distinct recording of same movement
+0111,glute bridge,200workouts,0978,bent knee glute bridge,130workouts,3819892,Distinct recording of same movement
+0111,glute bridge,200workouts,0509,glute bridge,400homeworkout,711690,Distinct recording of same movement
+0998,cat pose version 1,130workouts,0993,cat pose stretch version 1,130workouts,5000715,Distinct recording of same movement
+0253,donkey single leg kick,200workouts,0549,donkey kick,400homeworkout,1076226,Distinct recording of same movement
+0253,donkey single leg kick,200workouts,1004,donkey kick bent,130workouts,5369766,Distinct recording of same movement
+1049,plank with hips twist,130workouts,1046,plank hold with hips twist,130workouts,3802464,Distinct recording of same movement
+0361,Plank To Push-Ups,400homeworkout,1013,elbow plank to push ups,130workouts,3209382,Distinct recording of same movement
+0196,plank to downward dog,200workouts,1045,plank downward dog,130workouts,4852190,Distinct recording of same movement
+1101,wall squats,130workouts,1233,wall standing squat,wallpilate,4592161,Distinct recording of same movement
+1101,wall squats,130workouts,0696,wall squat,400homeworkout,1139490,Distinct recording of same movement
+0698,wall squat hold,400homeworkout,1214,wall squat pose hold,wallpilate,4458204,Distinct recording of same movement
+0061,cable leg kickback,100gymworkouts,1358,cable kickback,200gymfemale,2318095,Distinct recording of same movement
+0061,cable leg kickback,100gymworkouts,1273,cable glute kickback,100gymfemale,2793884,Distinct recording of same movement
+0014,concentration curl (seated),100gymworkouts,0142,concentration curl,200workouts,5034409,Distinct recording of same movement
+0014,concentration curl (seated),100gymworkouts,1449,dumbbell concentration bicep curl,200gymfemale,3103446,Distinct recording of same movement
+0311,Close Push Ups,400homeworkout,1450,close grip triceps push-up,200gymfemale,4470010,Distinct recording of same movement
+0311,Close Push Ups,400homeworkout,1000,close push ups,130workouts,2988218,Distinct recording of same movement
+0110,flutter kick,200workouts,0637,lying flutter kick,400homeworkout,1709286,Distinct recording of same movement
+0110,flutter kick,200workouts,1470,flutter kicks,200gymfemale,2467571,Distinct recording of same movement
+0305,Bench Dips,400homeworkout,0179,triceps bench dip,200workouts,4441175,Distinct recording of same movement
+0221,tuck jump,200workouts,0427,knee tuck jump,400homeworkout,1420209,Distinct recording of same movement
+0221,tuck jump,200workouts,1091,tunk jump,130workouts,7617283,Distinct recording of same movement
+0221,tuck jump,200workouts,0436,tunk jump,400homeworkout,2264640,Distinct recording of same movement
+0221,tuck jump,200workouts,1429,tuck jump,200gymfemale,2668370,Distinct recording of same movement
+0144,diamond push-up,200workouts,0223,close grip (diamond) push-up,200workouts,1976269,Distinct recording of same movement
+0144,diamond push-up,200workouts,0327,Diamond Push Ups Close,400homeworkout,1599783,Distinct recording of same movement
+0144,diamond push-up,200workouts,0326,Diamond Push Ups,400homeworkout,1824671,Distinct recording of same movement
+0437,chair arm stretch,400homeworkout,0448,seated arm stretch chair,400homeworkout,733658,Distinct recording of same movement
+0501,couch hip stretch,400homeworkout,0502,couch hip stretch hold,400homeworkout,2558222,Distinct recording of same movement
+1127,clamshell,pilate,0544,clamshell leg bent,400homeworkout,1298677,Distinct recording of same movement
+0687,wall forward lunges,400homeworkout,1191,wall lunges,wallpilate,18558354,Distinct recording of same movement
+0687,wall forward lunges,400homeworkout,1097,wall forward lunges,130workouts,3206228,Distinct recording of same movement
+0015,dumbbell curl,100gymworkouts,0134,biceps curl,200workouts,5192389,Distinct recording of same movement
+0015,dumbbell curl,100gymworkouts,0147,dumbbell biceps curl up,200workouts,4726130,Distinct recording of same movement
+0025,triceps pushdown (cable - straight bar),100gymworkouts,1428,triceps pushdown,200gymfemale,3192127,Distinct recording of same movement
+0025,triceps pushdown (cable - straight bar),100gymworkouts,0178,triceps cable pushdown (straight bar attachment),200workouts,3005736,Distinct recording of same movement
+0161,resistance band biceps curl,200workouts,1249,banded biceps curl,100gymfemale,4015407,Distinct recording of same movement
+0201,resistance band lat pulldown,200workouts,1255,banded lat pulldown,100gymfemale,2664878,Distinct recording of same movement
+0032,deadlift barbell,100gymworkouts,1259,barbell deadlift,100gymfemale,5376584,Distinct recording of same movement
+0013,close-grip bench press barbell,100gymworkouts,1522,barbell close grip bench press,130gymworkouts,1929765,Distinct recording of same movement
+0013,close-grip bench press barbell,100gymworkouts,0141,close grip barbell bench press,200workouts,2036445,Distinct recording of same movement
+0163,seated cable row,200workouts,1409,seated row,200gymfemale,2513132,Distinct recording of same movement
+0163,seated cable row,200workouts,1620,seated row machine,130gymworkouts,3980000,Distinct recording of same movement
+0487,reverse crunch with glute bridge,400homeworkout,0985,bridge glutes with reverse crunch,130workouts,9622241,Distinct recording of same movement
+0281,standing calf raise,200workouts,0990,calf raise,130workouts,7889166,Distinct recording of same movement
+0281,standing calf raise,200workouts,1417,standing calf raise,200gymfemale,2421271,Distinct recording of same movement
+0372,Side Elbow Plank Hold,400homeworkout,1009,elbow hold side plank,130workouts,5402619,Distinct recording of same movement
+0418,single leg balance,400homeworkout,1043,one leg balance,130workouts,1158688,Distinct recording of same movement
+0113,half sit ups,200workouts,1086,sit ups half,130workouts,3169145,Distinct recording of same movement
+0601,squat with knee dive,400homeworkout,1087,squat knee dive,130workouts,6949391,Distinct recording of same movement
+0087,arnold press dumbbell,100gymworkouts,1345,arnold press,200gymfemale,9072481,Distinct recording of same movement
+0054,barbell back squat,100gymworkouts,1346,back squat,200gymfemale,4922513,Distinct recording of same movement
+0054,barbell back squat,100gymworkouts,0243,barbell back squat,200workouts,4362790,Distinct recording of same movement
+0096,lateral raises (dumbbell),100gymworkouts,1362,dumbbell lateral raise,200gymfemale,2026743,Distinct recording of same movement
+0057,barbell hip thrust,100gymworkouts,1379,hip thrust,200gymfemale,4466900,Distinct recording of same movement
+0057,barbell hip thrust,100gymworkouts,0245,barbell hip thrust,200workouts,3598790,Distinct recording of same movement
+0057,barbell hip thrust,100gymworkouts,1261,barbell hip thrust,100gymfemale,5353440,Distinct recording of same movement
+0073,leg extension machine,100gymworkouts,1388,leg extension,200gymfemale,5194732,Distinct recording of same movement
+0073,leg extension machine,100gymworkouts,0269,leg extension machine,200workouts,8119767,Distinct recording of same movement
+0074,leg press machine,100gymworkouts,1389,leg press,200gymfemale,6266636,Distinct recording of same movement
+0074,leg press machine,100gymworkouts,0270,leg press machine,200workouts,4001098,Distinct recording of same movement
+0126,standard plank,200workouts,1396,plank,200gymfemale,4365222,Distinct recording of same movement
+0198,rear delt dumbbell fly,200workouts,1401,rear delt fly,200gymfemale,2596878,Distinct recording of same movement
+0079,seated leg curl machine,100gymworkouts,1407,seated leg curl,200gymfemale,6836611,Distinct recording of same movement
+0203,single arm dumbbell row,200workouts,1412,single arm row,200gymfemale,4811651,Distinct recording of same movement
+0046,dumbbell bench press (bench),100gymworkouts,0227,flat dumbbell bench press,200workouts,1988809,Distinct recording of same movement
+0046,dumbbell bench press (bench),100gymworkouts,1442,dumbbell bench press,200gymfemale,3891136,Distinct recording of same movement
+0092,front raise (dumbbell),100gymworkouts,1454,dumbbell front raise,200gymfemale,3290677,Distinct recording of same movement
+0016,dumbbell hammer curl,100gymworkouts,1456,hammer curl,200gymfemale,6134619,Distinct recording of same movement
+0016,dumbbell hammer curl,100gymworkouts,0149,dumbbell hammer curl,200workouts,5353011,Distinct recording of same movement
+0016,dumbbell hammer curl,100gymworkouts,1281,dumbbell hammer curl,100gymfemale,3166925,Distinct recording of same movement
+0360,Plank Reach,400homeworkout,1459,plank with reach,200gymfemale,3070433,Distinct recording of same movement
+1460,lying leg raises (bent knee),200gymfemale,1472,lying leg raise (bent knees),200gymfemale,7696767,Distinct recording of same movement
+0043,barbell incline bench press,100gymworkouts,0229,incline barbell bench press,200workouts,1821722,Distinct recording of same movement
+0043,barbell incline bench press,100gymworkouts,1462,incline bench press (barbell),200gymfemale,2323148,Distinct recording of same movement
+0009,barbell curl standard,100gymworkouts,1478,barbell curl,200gymfemale,9349311,Distinct recording of same movement
+0009,barbell curl standard,100gymworkouts,0175,straight barbell curl,200workouts,4990300,Distinct recording of same movement
+0125,standard crunch,200workouts,0467,crunch,400homeworkout,1358936,Distinct recording of same movement
+0028,barbell bent over row,100gymworkouts,0188,bent over barbell row,200workouts,2184011,Distinct recording of same movement
+0028,barbell bent over row,100gymworkouts,1349,barbell row,200gymfemale,2904544,Distinct recording of same movement
+0192,good morning,200workouts,0035,good morning barbell,100gymworkouts,2855410,Distinct recording of same movement
+0192,good morning,200workouts,1373,good morning,200gymfemale,10147572,Distinct recording of same movement
+0048,dumbbell bench press incline,100gymworkouts,0230,incline dumbbell bench press,200workouts,2964354,Distinct recording of same movement
+0058,barbell march,100gymworkouts,0246,barbell march standing,200workouts,3436393,Distinct recording of same movement
+0064,dumbbell goblet squat,100gymworkouts,0261,goblet squat,200workouts,12825703,Distinct recording of same movement
+1198,wall plank hold,wallpilate,1215,wall standard plank hold,wallpilate,4629627,Distinct recording of same movement
+0753,desk push ups standard,office,0754,desk push ups,office,1485325,Distinct recording of same movement
+0012,cable wood chop,100gymworkouts,1359,cable woodchopper,200gymfemale,3569845,Distinct recording of same movement

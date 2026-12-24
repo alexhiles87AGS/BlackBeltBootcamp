@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const pg=new PGlite();let checks=0;const expect=(a,b)=>{assert.deepEqual(a,b);checks++};
 try{
- await pg.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
+ await pg.exec(`create role service_role;create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
  create table public.exercises(id uuid primary key default gen_random_uuid(),exercise_id text unique);create table public.exercise_instructions(id uuid primary key default gen_random_uuid());
@@ -30,6 +30,7 @@ try{
  expect((await pg.query("select count(*)::int n from pg_constraint where conrelid='workout_logs'::regclass and confrelid='training_sessions'::regclass")).rows[0].n,1);
 
  await pg.exec(fs.readFileSync('supabase/migration_v5.sql','utf8'))
+ await pg.exec(fs.readFileSync('supabase/migration_v51.sql','utf8'))
  const a='10000000-0000-4000-8000-000000000001',j='10000000-0000-4000-8000-000000000002';
  await pg.query(`insert into auth.users(id,email)values($1,'alex.hiles.ags@gmail.com'),($2,'james.hiles@blackbeltbootcamp.app')`,[a,j]);
  const profiles=(await pg.query('select id,email from athlete_profiles')).rows;
@@ -87,5 +88,25 @@ try{
  await as(j,'james.hiles@blackbeltbootcamp.app');expect((await pg.query('select count(*)::int as n from training_sessions')).rows[0].n,1);expect((await pg.query('select count(*)::int as n from nutrition_entries')).rows[0].n,1);
  await as(a,'alex.hiles.ags@gmail.com');await write('training_sessions',{...session,id:'60000000-0000-4000-8000-000000000002',athlete_id:ap},null,'70000000-0000-4000-8000-000000000003');
  await as(j,'james.hiles@blackbeltbootcamp.app');expect((await pg.query('select count(*)::int as n from training_sessions')).rows[0].n,1);
+
+ const pair=async (action,invite=null)=>(await pg.query('select bbb_pair($1,$2) result',[action,invite])).rows[0].result;
+ await assert.rejects(pg.query('select * from bbb_devices'),/permission denied/);checks++;
+ await assert.rejects(pg.query('select * from bbb_claim_alerts()'),/permission denied/);checks++;
+ await assert.rejects(pair('join','made-up'),/Invalid invite/);checks++;
+ const invitation=await pair('create');expect(invitation.joined,false)
+ await pg.query("select bbb_device(repeat('a',64),true)")
+ await as(a,'alex.hiles.ags@gmail.com')
+ expect((await pair('join',invitation.code)).joined,true)
+ await pg.query("insert into training_sessions(athlete_id,session_date,title,session_type,status) values ($1,current_date,'First','Gym','planned'),($1,current_date,'Done','Gym','completed'),($1,current_date,'Second','Gym','completed')",[jp])
+ expect((await pair('read')).partner,1)
+ await pg.exec('reset role')
+ expect((await pg.query("select * from bbb_claim_alerts()")).rows.length,1)
+ expect((await pg.query("select * from bbb_claim_alerts()")).rows.length,0)
+ await as(j,'james.hiles@blackbeltbootcamp.app')
+ expect((await pair('read')).code,null)
+ await pair('leave')
+ await pg.query("select bbb_device('',false)")
+ await as(a,'alex.hiles.ags@gmail.com')
+ expect(await pair('read'),null)
  console.log(`PASS database migration, transactions, retries, RLS and recovery (${checks} checks)`);
 }finally{await pg.close();}

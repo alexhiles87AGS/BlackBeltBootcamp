@@ -1,0 +1,4222 @@
+[
+  {
+    "exercise_id": "bb2-low-pulley-rear-delt-fly",
+    "name": "Low pulley rear delt fly",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Adjust two pulleys on a cable machine to their lowest position and attach a single handle to each cable.",
+      "Hinge forward at the hips, reach across your body to grasp one handle with a neutral grip, and do the same with your opposite hand for the other handle.",
+      "Keep a slight bend in your knees and let both arms hang straight down toward the floor.",
+      "With a gentle bend maintained in your elbows, sweep the handles out to your sides without overly squeezing your shoulder blades together.",
+      "Lower the handles back down to the starting position slowly and under full control.",
+      "Perform the movement for your planned number of repetitions."
+    ],
+    "description": "Adjust two pulleys on a cable machine to their lowest position and attach a single handle to each cable.",
+    "video_url": "/demos/bent-over-low-pulley-rear-delt-fly.mp4",
+    "thumbnail_url": "/demos/bent-over-low-pulley-rear-delt-fly.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/bent-over-low-pulley-rear-delt-fly.mp4"
+  },
+  {
+    "exercise_id": "bb2-single-arm-cable-front-raise",
+    "name": "Single arm cable front raise",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=KjqHI59JizY",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "0e67aca8-5133-4307-82b9-3a99605bcaec",
+    "thumbnail_url": "https://i.ytimg.com/vi/KjqHI59JizY/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-standing-dual-cable-shoulder-press",
+    "name": "Standing dual cable shoulder press",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=PqZNN-v8vJk",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "023df5e5-9fdf-4426-bf58-724d69e43de6",
+    "thumbnail_url": "https://i.ytimg.com/vi/PqZNN-v8vJk/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-alternating-cable-shoulder-press",
+    "name": "Alternating cable shoulder press",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=RnrWvpYcbzU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "e3a985df-e4b6-4e2b-a5b9-c11e07300dbe",
+    "thumbnail_url": "https://i.ytimg.com/vi/RnrWvpYcbzU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-external-rotation",
+    "name": "Cable External Rotation",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "rotator cuff",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Set a cable pulley slightly above waist level and attach a single handle.",
+      "Bend your elbow to bring your forearm to a 90-degree angle while holding your upper arm tucked snugly against your torso.",
+      "Rotate your shoulder outward to pull the handle across your body and away from your chest, keeping your hand level so it does not drop.",
+      "Guide the handle slowly and under full control back to the starting position.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Set a cable pulley slightly above waist level and attach a single handle.",
+    "video_url": "/demos/cable-external-rotation.mp4",
+    "thumbnail_url": "/demos/cable-external-rotation.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/cable-external-rotation.mp4"
+  },
+  {
+    "exercise_id": "bb2-cable-internal-rotation",
+    "name": "Cable Internal Rotation",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "rotator cuff",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Set a cable pulley just above waist level and secure a handle attachment.",
+      "Take the handle and bend at the elbow to bring your forearm to a 90-degree angle while holding your upper arm snugly against your torso.",
+      "Rotate your shoulder inward by drawing the handle across your body toward your chest, making sure your hand stays level and does not drop.",
+      "Slowly guide the handle back to the starting position under full control.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Set a cable pulley just above waist level and secure a handle attachment.",
+    "video_url": "/demos/cable-internal-rotation.mp4",
+    "thumbnail_url": "/demos/cable-internal-rotation.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/cable-internal-rotation.mp4"
+  },
+  {
+    "exercise_id": "bb2-bench-supported-dumbbell-external-rotation",
+    "name": "Bench-Supported Dumbbell External Rotation",
+    "body_part": "shoulders",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "rotator cuff",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Stand behind an adjustable bench set to a completely upright angle.",
+      "Place your elbow on the bench with your forearm positioned parallel to your body.",
+      "Rotate externally from the shoulder joint until your forearm reaches an almost vertical position.",
+      "Lower the dumbbell back down slowly to the starting position.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Stand behind an adjustable bench set to a completely upright angle.",
+    "video_url": "/demos/bench-supported-dumbbell-external-rotation.mp4",
+    "thumbnail_url": "/demos/bench-supported-dumbbell-external-rotation.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/bench-supported-dumbbell-external-rotation.mp4"
+  },
+  {
+    "exercise_id": "bb2-dumbbell-hammer-preacher-curl",
+    "name": "Dumbbell hammer preacher curl",
+    "body_part": "upper arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Grab your chosen dumbbell from the rack and sit upright with your chest resting flat against the preacher bench.",
+      "Press your upper arm firmly against the pad while holding the weight with a neutral grip (palms facing upward).",
+      "Inhale deeply and lower the dumbbell away from your shoulder in a slow, controlled motion.",
+      "Once your bicep reaches its full length, lift the dumbbell back up to the initial position.",
+      "Continue for your target number of reps, ensuring you perform the movement on both arms."
+    ],
+    "description": "Grab your chosen dumbbell from the rack and sit upright with your chest resting flat against the preacher bench.",
+    "video_url": "/demos/dumbbell-hammer-preacher-curl.mp4",
+    "thumbnail_url": "/demos/dumbbell-hammer-preacher-curl.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/dumbbell-hammer-preacher-curl.mp4"
+  },
+  {
+    "exercise_id": "bb2-one-arm-dumbbell-preacher-curl",
+    "name": "One Arm Dumbbell Preacher Curl",
+    "body_part": "upper arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: dumbbell, bench, preacher attachment. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=WK5yZMlgMb4",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "06fed747-0a3e-45f1-8ce5-db862e8c7575",
+    "thumbnail_url": "https://i.ytimg.com/vi/WK5yZMlgMb4/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-zottman-preacher-curl",
+    "name": "Zottman Preacher Curl",
+    "body_part": "upper arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: dumbbell, bench, preacher attachment. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=prfNS4YiAqU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "5a55b56b-f4ff-4fad-837e-65d9179704c6",
+    "thumbnail_url": "https://i.ytimg.com/vi/prfNS4YiAqU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-two-arm-dumbbell-preacher-curl",
+    "name": "Two-Arm Dumbbell Preacher Curl",
+    "body_part": "upper arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: dumbbell, bench, preacher attachment. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=EEStsiL9sG8",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "878167ae-ab23-40ba-8c1e-e06872884f82",
+    "thumbnail_url": "https://i.ytimg.com/vi/EEStsiL9sG8/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-reverse-grip-ez-bar-curl",
+    "name": "Reverse grip EZ bar curl",
+    "body_part": "lower arms",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Take hold of an EZ bar using an overhand (pronated) grip with your palms facing down and your hands spaced roughly shoulder-width apart, keeping the bar clear of your body to establish the starting position.",
+      "Keeping your gaze straight ahead and your elbows tucked close to your sides, curl the bar upward at a slow, steady pace.",
+      "Without pausing, slowly lower the bar back down to the starting position.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Take hold of an EZ bar using an overhand (pronated) grip with your palms facing down and your hands spaced roughly shoulder-width apart, keeping the bar clear of your body to establish the starting position.",
+    "video_url": "/demos/reverse-grip-barbell-curl.mp4",
+    "thumbnail_url": "/demos/reverse-grip-barbell-curl.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/reverse-grip-barbell-curl.mp4"
+  },
+  {
+    "exercise_id": "bb2-reverse-barbell-wrist-curl",
+    "name": "Reverse Barbell Wrist Curl",
+    "body_part": "lower arms",
+    "equipment": "barbell",
+    "requiredTools": [
+      "barbell",
+      "bench"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Choose a barbell and take a seat on a bench with your forearms supported along your thighs and your palms turned downward.",
+      "Grip the barbell with an overhand hold, spacing your hands about shoulder-width apart.",
+      "Rest your wrists slightly past the edge of your knees so the bar hangs naturally in front of you.",
+      "Curl the bar upward using only your wrists, breathing out as you raise the weight.",
+      "Hold briefly at the top of the lift and contract your forearms.",
+      "Inhale as you slowly return the barbell down to the starting position to complete one repetition.",
+      "Continue for your target number of repetitions, prioritizing steady wrist control and active forearm engagement."
+    ],
+    "description": "Choose a barbell and take a seat on a bench with your forearms supported along your thighs and your palms turned downward.",
+    "video_url": "/demos/reverse-barbell-wrist-curl.mp4",
+    "thumbnail_url": "/demos/reverse-barbell-wrist-curl.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/reverse-barbell-wrist-curl.mp4"
+  },
+  {
+    "exercise_id": "bb2-seated-dumbbell-wrist-curl",
+    "name": "Seated Dumbbell Wrist Curl",
+    "body_part": "lower arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Take a dumbbell in each hand with a supinated (underhand) grip so your palms face upward, and sit on the end of a flat bench.",
+      "Hinging solely at the wrists, let the dumbbells drop as far down as possible to establish the starting position.",
+      "Slowly curl the weights upward toward your body by flexing your wrists, squeezing your forearm muscles tightly at the top of the lift.",
+      "Hold briefly at the peak, then lower the dumbbells slowly back to the starting position.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Take a dumbbell in each hand with a supinated (underhand) grip so your palms face upward, and sit on the end of a flat bench.",
+    "video_url": "/demos/dumbbell-wrist-curl.mp4",
+    "thumbnail_url": "/demos/dumbbell-wrist-curl.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/dumbbell-wrist-curl.mp4"
+  },
+  {
+    "exercise_id": "bb2-seated-reverse-dumbbell-wrist-curl",
+    "name": "Seated reverse dumbbell wrist curl",
+    "body_part": "lower arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: dumbbell, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=PDHxebi2vDQ",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "2731bef8-ea0f-47cc-8458-d7b17f9ec08a",
+    "thumbnail_url": "https://i.ytimg.com/vi/PDHxebi2vDQ/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-dual-cable-shrug",
+    "name": "Dual cable shrug",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "traps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Adjust two cable pulleys to their lowest position, hold one handle in each hand, and stand upright.",
+      "Breathe in and contract your trapezius muscles to raise your shoulders, squeezing firmly at the top before lowering the handles slowly back to the starting position.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Adjust two cable pulleys to their lowest position, hold one handle in each hand, and stand upright.",
+    "video_url": "/demos/cable-shrug.mp4",
+    "thumbnail_url": "/demos/cable-shrug.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/cable-shrug.mp4"
+  },
+  {
+    "exercise_id": "bb2-v-bar-lat-pulldown",
+    "name": "V-bar lat pulldown",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "V bar"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Connect a V-bar attachment to the lat pulldown machine and sit securely on the bench.",
+      "Grasp the handle using a neutral grip, then initiate the pull by depressing your shoulder blades before flexing your elbows and extending at the shoulders.",
+      "Pull the handle toward your body until your elbows line up with your torso, then slowly return it to the starting position under control.",
+      "Perform the movement again for your target number of repetitions."
+    ],
+    "description": "Connect a V-bar attachment to the lat pulldown machine and sit securely on the bench.",
+    "video_url": "/demos/v-bar-pull-down.mp4",
+    "thumbnail_url": "/demos/v-bar-pull-down.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/v-bar-pull-down.mp4"
+  },
+  {
+    "exercise_id": "bb2-lying-cable-pullover",
+    "name": "Lying Cable Pullover",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "bench",
+      "straight bar"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Position a flat bench lengthwise in front of a low-pulley cable station, leaving roughly 2 to 3 feet of space between the bench and the machine.",
+      "Connect a straight bar attachment to the low pulley and set your chosen resistance on the weight stack.",
+      "Lie flat on your back along the bench with your head positioned near the edge closest to the cable machine.",
+      "Reach back to grasp the straight bar attachment, or have someone hand it to you.",
+      "Hold the bar using an overhand grip with your palms facing toward your body.",
+      "Keeping your arms straight, raise the bar slightly to lift the weight off the stack and establish your starting position.",
+      "Slowly draw your hands upward and over the top of your head until your arms point at roughly a 45-degree angle toward your feet.",
+      "Pause briefly, then lower the bar back down to the starting position.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Position a flat bench lengthwise in front of a low-pulley cable station, leaving roughly 2 to 3 feet of space between the bench and the machine.",
+    "video_url": "/demos/lying-cable-pullover.mp4",
+    "thumbnail_url": "/demos/lying-cable-pullover.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/lying-cable-pullover.mp4"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-deadlift",
+    "name": "Smith Machine Deadlift",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Load your target weight onto the Smith machine and adjust the barbell to its lowest height setting.",
+      "Step up to the bar with your feet roughly shoulder-width apart and positioned so the bar sits directly above the midpoint of your feet, pointing your toes forward or slightly outward depending on what feels comfortable.",
+      "Hinge down and grasp the bar with both hands placed just outside shoulder width using an overhand grip, or opt for a mixed grip (one palm facing forward, one facing back) or lifting straps if handling heavier loads.",
+      "Lower your hips until your shins make light contact with the bar, making small height adjustments if needed to find your strongest, most natural leverage position.",
+      "Lift your head and fix your gaze straight ahead, keeping in mind that your torso will follow your head's alignment.",
+      "Flatten your spine and brace to keep your back completely straight without rounding, establishing your starting posture.",
+      "Initiate the lift by thinking about standing upright with the weight rather than yanking it from the floor, leading the upward motion with your head.",
+      "Push firmly through your heels and drive upward explosively while keeping your head leading the ascent.",
+      "Once the bar passes your knees, press your hips forward and pull your shoulder blades together to engage your back muscles.",
+      "Hold briefly at the top lockout, then bend at the knees to lower the bar slowly under strict control back to the starting height.",
+      "Readjust your foot placement if needed and repeat for your target number of repetitions."
+    ],
+    "description": "Load your target weight onto the Smith machine and adjust the barbell to its lowest height setting.",
+    "video_url": "/demos/smith-machine-deadlift.mp4",
+    "thumbnail_url": "/demos/smith-machine-deadlift.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/smith-machine-deadlift.mp4"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-stiff-legged-deadlift",
+    "name": "Smith Machine Stiff-Legged Deadlift",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: smith machine. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=_9CjkdU9w9U",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "9595b265-ec07-4a5c-af99-d550417f98eb",
+    "thumbnail_url": "https://i.ytimg.com/vi/_9CjkdU9w9U/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-kneeling-cable-lift",
+    "name": "Kneeling Cable Lift",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Attach a rope or D-handle to the lowest setting of a cable stack and kneel sideways to the machine on a pad with both knees hip-width apart.",
+      "Squeeze your glutes, brace your abs, and hold the handle with both hands near the hip closest to the pulley.",
+      "Exhale and pull the cable diagonally up and across your chest until your arms extend past the opposite shoulder.",
+      "Pause briefly at the top while keeping your hips and shoulders square, then resist the pull as you slowly return to the starting position.",
+      "Complete all repetitions on one side before turning around to train the opposite side."
+    ],
+    "description": "Attach a rope or D-handle to the lowest setting of a cable stack and kneel sideways to the machine on a pad with both knees hip-width apart.",
+    "video_url": "/demos/tall-kneeling-cable-lift.mp4",
+    "thumbnail_url": "/demos/tall-kneeling-cable-lift.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/tall-kneeling-cable-lift.mp4"
+  },
+  {
+    "exercise_id": "bb2-kneeling-cable-chop",
+    "name": "Kneeling Cable Chop",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Connect a rope attachment to an overhead cable pulley and get into a tall kneeling posture.",
+      "Bring your inside knee up and hold the rope with both hands spaced about shoulder-width apart.",
+      "Breathe out as you rotate the rope across your body in a chopping motion toward the lowered knee.",
+      "Return under control to the starting position, complete your target number of repetitions, and then repeat on the opposite side."
+    ],
+    "description": "Connect a rope attachment to an overhead cable pulley and get into a tall kneeling posture.",
+    "video_url": "/demos/tall-kneeling-cable-chop.mp4",
+    "thumbnail_url": "/demos/tall-kneeling-cable-chop.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/tall-kneeling-cable-chop.mp4"
+  },
+  {
+    "exercise_id": "bb2-low-cable-wood-chop",
+    "name": "Low Cable Wood Chop",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Attach a rope to a cable stack at its lowest possible setting and stand in an athletic stance with your feet slightly wider than shoulder-width apart.",
+      "Position your inside leg in hip extension and grasp the ends of the rope with both hands.",
+      "Pull the rope up to chest height, then press it diagonally overhead.",
+      "Return with control to the starting position, complete your target number of repetitions, and repeat on the opposite side."
+    ],
+    "description": "Attach a rope to a cable stack at its lowest possible setting and stand in an athletic stance with your feet slightly wider than shoulder-width apart.",
+    "video_url": "/demos/low-wood-chop.mp4",
+    "thumbnail_url": "/demos/low-wood-chop.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/low-wood-chop.mp4"
+  },
+  {
+    "exercise_id": "bb2-knee-break-ankle-mobilization",
+    "name": "Knee-Break Ankle Mobilization",
+    "body_part": "lower legs",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "ankles",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Begin standing upright with a plate positioned beneath the upper section of your foot.",
+      "Maintaining an upright torso, bend at the knees and let your ankles flex while shifting your body weight slightly forward.",
+      "When you reach the limit of your ankle range of motion, straighten your knees to return to the starting stance.",
+      "Continue for your target number of repetitions."
+    ],
+    "description": "Begin standing upright with a plate positioned beneath the upper section of your foot.",
+    "video_url": "/demos/knee-break-ankle-mobilization.mp4",
+    "thumbnail_url": "/demos/knee-break-ankle-mobilization.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/knee-break-ankle-mobilization.mp4"
+  },
+  {
+    "exercise_id": "bb2-fire-hydrant-circles",
+    "name": "Fire Hydrant Circles",
+    "body_part": "upper legs",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "hips",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Set up on all fours in a quadruped stance with your hands positioned directly beneath your shoulders, your knees aligned under your hips, and your toes tucked against the floor.",
+      "Keeping your knee bent, raise one leg just clear of the floor and guide the hip through circular rotations that gradually expand in size, holding both the knee and ankle joints rigid.",
+      "Perform the prescribed number of circles on that side before switching legs to repeat the drill."
+    ],
+    "description": "Set up on all fours in a quadruped stance with your hands positioned directly beneath your shoulders, your knees aligned under your hips, and your toes tucked against the floor.",
+    "video_url": "/demos/fire-hydrant-circles.mp4",
+    "thumbnail_url": "/demos/fire-hydrant-circles.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/fire-hydrant-circles.mp4"
+  },
+  {
+    "exercise_id": "bb2-kneeling-hip-capsule-mobilization",
+    "name": "Kneeling Hip Capsule Mobilization",
+    "body_part": "upper legs",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "hips",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Start on your hands and knees in a quadruped stance, then extend one leg straight out while transferring your body weight onto the opposite bent knee.",
+      "Create external rotation in the working hip by angling your shin inward.",
+      "Move through small circular oscillations to locate areas of tightness or restriction, keeping your breathing relaxed and steady throughout.",
+      "Continue for the prescribed duration or rep count, then repeat the drill on the opposite side."
+    ],
+    "description": "Start on your hands and knees in a quadruped stance, then extend one leg straight out while transferring your body weight onto the opposite bent knee.",
+    "video_url": "/demos/kneeling-posterior-hip-capsule-mobilization.mp4",
+    "thumbnail_url": "/demos/kneeling-posterior-hip-capsule-mobilization.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/kneeling-posterior-hip-capsule-mobilization.mp4"
+  },
+  {
+    "exercise_id": "bb2-bench-t-spine-mobilization",
+    "name": "Bench T-Spine Mobilization",
+    "body_part": "back",
+    "equipment": "bench",
+    "requiredTools": [
+      "bench"
+    ],
+    "target": "spine",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Kneel facing a flat bench with your toes tucked firmly into the floor, hold a long cylindrical pole, and rest your elbows on the bench surface.",
+      "Breathe out while driving your hips backward and letting your head drop down between your arms.",
+      "Bring your hands down toward your upper back to intensify the stretch across your triceps.",
+      "Return upward to the starting position and repeat for your target number of repetitions."
+    ],
+    "description": "Kneel facing a flat bench with your toes tucked firmly into the floor, hold a long cylindrical pole, and rest your elbows on the bench surface.",
+    "video_url": "/demos/bench-t-spine-mobilization.mp4",
+    "thumbnail_url": "/demos/bench-t-spine-mobilization.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/bench-t-spine-mobilization.mp4"
+  },
+  {
+    "exercise_id": "bb2-quadruped-thoracic-rotation",
+    "name": "Quadruped Thoracic Rotation",
+    "body_part": "back",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "spine",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [
+      "Get onto all fours in a tabletop stance with your hands positioned straight beneath your shoulders and your knees aligned directly under your hips.",
+      "Flex your ankles and tuck your toes underneath you against the floor.",
+      "Rest one hand against the back of your head, breathe out, and twist your upper back upward toward the ceiling while leading with your elbow and following the motion with your eyes.",
+      "When you reach the limit of your upper-back range of motion, reverse the twist to return smoothly to the starting position.",
+      "Complete the intended number of reps on that side before switching arms and repeating on the opposite side."
+    ],
+    "description": "Get onto all fours in a tabletop stance with your hands positioned straight beneath your shoulders and your knees aligned directly under your hips.",
+    "video_url": "/demos/quadruped-extension-rotation.mp4",
+    "thumbnail_url": "/demos/quadruped-extension-rotation.jpg",
+    "source_label": "Workout Free Videos · synthetic demo · CC0",
+    "source_file": "media/video/quadruped-extension-rotation.mp4"
+  },
+  {
+    "exercise_id": "bb2-seated-band-hamstring-curl",
+    "name": "Seated Band Hamstring Curl",
+    "body_part": "upper legs",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: resistance band. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=M_dUNslNjBU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "6c203581-5e84-419b-b9b8-b7c0d4379188",
+    "thumbnail_url": "https://i.ytimg.com/vi/M_dUNslNjBU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-band-skull-crusher",
+    "name": "Band Skull Crusher",
+    "body_part": "upper arms",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: resistance band. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=KcVcmUA_UeU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "0df6b08b-9d7e-4ffe-9d18-bcf607252973",
+    "thumbnail_url": "https://i.ytimg.com/vi/KcVcmUA_UeU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-band-hip-adductions",
+    "name": "Band Hip Adductions",
+    "body_part": "upper legs",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "adductors",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: resistance band. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=Vce3tIYpzhc",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "e8474384-d2c9-42d2-84e9-9945c9807667",
+    "thumbnail_url": "https://i.ytimg.com/vi/Vce3tIYpzhc/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-pallof-press-with-rotation",
+    "name": "Pallof Press With Rotation",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=ywBp8G9jI_8",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "0deaf6bf-ce84-4f93-b476-35cf5070816a",
+    "thumbnail_url": "https://i.ytimg.com/vi/ywBp8G9jI_8/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-standing-low-cable-lift",
+    "name": "Standing low cable lift",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=LA0-3NJHabk",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "385cee09-f972-4d71-b139-ad4f6d15bf74",
+    "thumbnail_url": "https://i.ytimg.com/vi/LA0-3NJHabk/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-single-arm-high-cable-side-bend",
+    "name": "Single arm high cable side bend",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=JSFj7Fzq2yE",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "9208c886-bb16-42db-8ef7-ece2fddc5424",
+    "thumbnail_url": "https://i.ytimg.com/vi/JSFj7Fzq2yE/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-seated-cable-shoulder-press",
+    "name": "Seated Cable Shoulder Press",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "bench",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, bench, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=wxe9JDl67Yg",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "129d90bd-150e-4971-afdc-6026f8c915f3",
+    "thumbnail_url": "https://i.ytimg.com/vi/wxe9JDl67Yg/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-seated-lateral-raise",
+    "name": "Cable Seated Lateral Raise",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "bench",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, bench, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=eozOiJMU2f8",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "704e8b12-30c3-4798-a904-7f4813939a3d",
+    "thumbnail_url": "https://i.ytimg.com/vi/eozOiJMU2f8/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-reverse-grip-cable-pushdown",
+    "name": "Reverse grip cable pushdown",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "straight bar"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, straight bar. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=o2HRy4ay4rE",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "1387d8f8-0edc-4ee2-a9de-318f1911b636",
+    "thumbnail_url": "https://i.ytimg.com/vi/o2HRy4ay4rE/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-split-squat",
+    "name": "Smith machine split squat",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: smith machine. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=MXrSCU4P9L4",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "13a8dadd-c6b2-4f68-a6ac-e461bff71080",
+    "thumbnail_url": "https://i.ytimg.com/vi/MXrSCU4P9L4/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-close-grip-dumbbell-press",
+    "name": "Close-Grip Dumbbell Press",
+    "body_part": "chest",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: dumbbell, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=eebXpmPGy2Y",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "173094b9-b589-45a8-a559-0b56676ad0c2",
+    "thumbnail_url": "https://i.ytimg.com/vi/eebXpmPGy2Y/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-neutral-grip-incline-dumbbell-press",
+    "name": "Neutral grip incline dumbbell press",
+    "body_part": "chest",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: dumbbell, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=G4qnXn5BjhI",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "24b4964b-df04-4e9b-a1f7-a236f10a8fd4",
+    "thumbnail_url": "https://i.ytimg.com/vi/G4qnXn5BjhI/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-reverse-plate-curls",
+    "name": "Reverse Plate Curls",
+    "body_part": "lower arms",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: plate. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=-pu02WL_ID0",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "2a9137a3-e88b-43d5-adec-2776cd70e203",
+    "thumbnail_url": "https://i.ytimg.com/vi/-pu02WL_ID0/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-plate-pinch-hold",
+    "name": "Plate pinch hold",
+    "body_part": "lower arms",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: plate. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=viEyxih3TLM",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "96c6d9a1-0098-4e49-9b4a-67c247a7b66d",
+    "thumbnail_url": "https://i.ytimg.com/vi/viEyxih3TLM/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-standing-plate-twist",
+    "name": "Standing plate twist",
+    "body_part": "waist",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: plate. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=l1yFpp8PHbM",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "31095131-d579-425b-91e7-9bf77c0df8cc",
+    "thumbnail_url": "https://i.ytimg.com/vi/l1yFpp8PHbM/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-calf-raise",
+    "name": "Smith Machine Calf Raise",
+    "body_part": "lower legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "calves",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: smith machine. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=Si2z1bf4_IQ",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "3e672a8f-01b7-42af-8ad5-87d9d103029c",
+    "thumbnail_url": "https://i.ytimg.com/vi/Si2z1bf4_IQ/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-reverse-calf-raises",
+    "name": "Smith Machine Reverse Calf Raises",
+    "body_part": "lower legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "calves",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: smith machine. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=nOtr_C8i0J8",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "b7e122ea-f40d-4ba9-8923-dd26514e863d",
+    "thumbnail_url": "https://i.ytimg.com/vi/nOtr_C8i0J8/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-dual-high-cable-curl",
+    "name": "Dual high cable curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=ONzEBGwCAQU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "4ec14da6-499f-4293-a40a-412881edcb88",
+    "thumbnail_url": "https://i.ytimg.com/vi/ONzEBGwCAQU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-standing-single-arm-low-cable-curl",
+    "name": "Standing single arm low cable curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=njLoCel5lUI",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "7702dbfd-e021-4de7-aaf9-eab0e17738b4",
+    "thumbnail_url": "https://i.ytimg.com/vi/njLoCel5lUI/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-rope-rear-delt-rows",
+    "name": "Cable Rope Rear-Delt Rows",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, triceps rope. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=oDHr3vaZE0Y",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "5b9a142b-774f-41c1-b2bf-92726b25b144",
+    "thumbnail_url": "https://i.ytimg.com/vi/oDHr3vaZE0Y/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-low-to-high-cable-crossover",
+    "name": "Low to high cable crossover",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=77UbTnqvVzE",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "5c67c6f4-7006-43b4-9c25-723801048192",
+    "thumbnail_url": "https://i.ytimg.com/vi/77UbTnqvVzE/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-single-arm-cable-fly",
+    "name": "Single arm cable fly",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=vZI5VIZpG58",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "93c45984-0c52-4e69-a5fe-18234c457318",
+    "thumbnail_url": "https://i.ytimg.com/vi/vZI5VIZpG58/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-incline-bench-press",
+    "name": "Smith Machine Incline Bench Press",
+    "body_part": "chest",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: smith machine, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=yFQshytandQ",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "63fcfee2-6944-480b-a861-08a7f2bb8531",
+    "thumbnail_url": "https://i.ytimg.com/vi/yFQshytandQ/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-reverse-crunch",
+    "name": "Cable Reverse Crunch",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "ankle cuff"
+    ],
+    "target": "abs",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, ankle cuff. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=OdDUPN0JBBY",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "645938b3-1fcf-4815-8051-90bcb6fcf7a5",
+    "thumbnail_url": "https://i.ytimg.com/vi/OdDUPN0JBBY/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-seated-low-cable-wrist-curl",
+    "name": "Seated low cable wrist curl",
+    "body_part": "lower arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "straight bar",
+      "bench"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, straight bar, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=YcXTlq3E3as",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "68db2486-e066-4874-b2d9-dc68c9386b8d",
+    "thumbnail_url": "https://i.ytimg.com/vi/YcXTlq3E3as/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-incline-cable-chest-press",
+    "name": "Incline Cable Chest Press",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=K88hDCAfjMU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "6b4326d6-9dc7-48c0-8c28-ff3c999b14ed",
+    "thumbnail_url": "https://i.ytimg.com/vi/K88hDCAfjMU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-flat-bench-cable-fly",
+    "name": "Flat bench cable fly",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=D04sUKQi85Y",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "9ef63f45-4929-4365-ab05-c4a25f0c7afd",
+    "thumbnail_url": "https://i.ytimg.com/vi/D04sUKQi85Y/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-kneeling-rope-triceps-extension",
+    "name": "Kneeling rope triceps extension",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, triceps rope. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=h9udmN7RfKk",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "6c79e724-e75b-4268-9f56-815a7d437e4b",
+    "thumbnail_url": "https://i.ytimg.com/vi/h9udmN7RfKk/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-close-grip-ez-bar-press",
+    "name": "Close-Grip EZ-Bar Press",
+    "body_part": "upper arms",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar",
+      "bench"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: EZ bar, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=btrCQonIHKA",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "70c4f41c-c85c-4424-98ab-4ee487d66c40",
+    "thumbnail_url": "https://i.ytimg.com/vi/btrCQonIHKA/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-seated-rope-crunch",
+    "name": "Seated rope crunch",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope",
+      "bench"
+    ],
+    "target": "abs",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, triceps rope, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=dxoOPAqDgos",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "81d7effe-2662-47a7-a70a-6333da8daf25",
+    "thumbnail_url": "https://i.ytimg.com/vi/dxoOPAqDgos/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-preacher-curl",
+    "name": "Cable Preacher Curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "straight bar",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, straight bar, bench, preacher attachment. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=HssKSVyJ6EU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "8a2ebc0e-8b9b-44b7-9fd7-c2b4a610b183",
+    "thumbnail_url": "https://i.ytimg.com/vi/HssKSVyJ6EU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-single-arm-seated-cable-row",
+    "name": "Single arm seated cable row",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, stirrup handles. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=NwyhyKyFgf4",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "8d3da002-5de4-40f5-aecb-5b4cfdf68c14",
+    "thumbnail_url": "https://i.ytimg.com/vi/NwyhyKyFgf4/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-judo-flip",
+    "name": "Cable Judo Flip",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Technical drill. Review with your coach before including it.",
+    "video_url": "https://www.youtube.com/watch?v=ZXgLEBdBD_8",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "8d5f3e56-9d62-49ad-b883-8327a02b7dcd",
+    "thumbnail_url": "https://i.ytimg.com/vi/ZXgLEBdBD_8/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-close-grip-bench-press",
+    "name": "Smith Machine Close-Grip Bench Press",
+    "body_part": "upper arms",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine",
+      "bench"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: smith machine, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=0TPkV7AXX8o",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "8d6d7b3d-0195-449c-a02e-72cbea54c448",
+    "thumbnail_url": "https://i.ytimg.com/vi/0TPkV7AXX8o/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-reverse-cable-curl",
+    "name": "Reverse Cable Curl",
+    "body_part": "lower arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "straight bar"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, straight bar. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=HwB-DevuJjU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "aba43efb-d843-4476-8e07-0485bf154e68",
+    "thumbnail_url": "https://i.ytimg.com/vi/HwB-DevuJjU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-rope-hammer-curl",
+    "name": "Rope hammer curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, triceps rope. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=V8AR3SGzboU",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "b486c98b-9976-4106-9168-885b2243ae40",
+    "thumbnail_url": "https://i.ytimg.com/vi/V8AR3SGzboU/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-reverse-barbell-preacher-curls",
+    "name": "Reverse Barbell Preacher Curls",
+    "body_part": "lower arms",
+    "equipment": "barbell",
+    "requiredTools": [
+      "barbell",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: barbell, bench, preacher attachment. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=DjqgGTYNtg8",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "bb797096-d4c4-4cd9-9225-cb60976acc1d",
+    "thumbnail_url": "https://i.ytimg.com/vi/DjqgGTYNtg8/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-single-arm-landmine-linear-jammer",
+    "name": "Single arm landmine linear jammer",
+    "body_part": "shoulders",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: landmine, barbell. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=XkvwvOje1DM",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "beb15a66-43ce-4d23-a959-7b42b70ac289",
+    "thumbnail_url": "https://i.ytimg.com/vi/XkvwvOje1DM/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-lying-cable-curl",
+    "name": "Lying Cable Curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "straight bar"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, straight bar. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=khyjpRPUEB0",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "cbf0d1fc-2392-403c-9015-945e15b131db",
+    "thumbnail_url": "https://i.ytimg.com/vi/khyjpRPUEB0/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-lying-triceps-extension",
+    "name": "Cable Lying Triceps Extension",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "bench",
+      "straight bar"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, bench, straight bar. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=SzQ9_1fwVZ0",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "dae640cc-f600-47b5-a5a7-f548beaacc45",
+    "thumbnail_url": "https://i.ytimg.com/vi/SzQ9_1fwVZ0/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-deadlifts",
+    "name": "Cable Deadlifts",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "straight bar"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, straight bar. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=_4U_5JO3oiE",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "e2e44060-cdea-4fe5-ab95-4a2bc1910586",
+    "thumbnail_url": "https://i.ytimg.com/vi/_4U_5JO3oiE/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-rope-straight-arm-pulldown",
+    "name": "Rope Straight-Arm Pulldown",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, triceps rope. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=CqsO1bQl9QI",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "e6223d5e-334f-4d92-9518-9a5095e688fe",
+    "thumbnail_url": "https://i.ytimg.com/vi/CqsO1bQl9QI/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-cable-incline-triceps-extension",
+    "name": "Cable Incline Triceps Extension",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope",
+      "bench"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": true,
+    "instructions": [],
+    "description": "Equipment: cable, triceps rope, bench. Preview the linked demonstration before adding.",
+    "video_url": "https://www.youtube.com/watch?v=SeLB9dFAl1M",
+    "source_label": "Kinetic Place · YouTube",
+    "source_file": "ebd5d9ce-7678-4251-a5e0-c59bb32784da",
+    "thumbnail_url": "https://i.ytimg.com/vi/SeLB9dFAl1M/default.jpg"
+  },
+  {
+    "exercise_id": "bb2-smith-machine-reverse-lunge",
+    "name": "Smith machine reverse lunge",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Step back from under the bar and drive through the planted foot."
+    ],
+    "description": "Step back from under the bar and drive through the planted foot."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-narrow-stance-squat",
+    "name": "Smith machine narrow stance squat",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a comfortable narrow stance and let knees follow the toes."
+    ],
+    "description": "Use a comfortable narrow stance and let knees follow the toes."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-front-squat",
+    "name": "Smith machine front squat",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Support the bar across the front shoulders and keep the torso tall."
+    ],
+    "description": "Support the bar across the front shoulders and keep the torso tall."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-lateral-lunge",
+    "name": "Smith machine lateral lunge",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Start wide and shift the hips towards one bent knee."
+    ],
+    "description": "Start wide and shift the hips towards one bent knee."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-box-squat-to-bench",
+    "name": "Smith machine box squat to bench",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine",
+      "bench"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Set the stops first and lightly touch the stable bench before standing."
+    ],
+    "description": "Set the stops first and lightly touch the stable bench before standing."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-rear-foot-elevated-split-squat",
+    "name": "Smith machine rear foot elevated split squat",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine",
+      "bench"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rest the back foot on the bench and lower through the front leg."
+    ],
+    "description": "Rest the back foot on the bench and lower through the front leg."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-sumo-squat",
+    "name": "Smith machine sumo squat",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand wider with toes turned out and press through both feet."
+    ],
+    "description": "Stand wider with toes turned out and press through both feet."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-floor-glute-bridge",
+    "name": "Smith machine floor glute bridge",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Set stops above the hips and extend the hips beneath a padded bar."
+    ],
+    "description": "Set stops above the hips and extend the hips beneath a padded bar."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-hip-thrust",
+    "name": "Smith machine hip thrust",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine",
+      "bench"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Brace a stable bench and extend the hips against the padded bar."
+    ],
+    "description": "Brace a stable bench and extend the hips against the padded bar."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-romanian-deadlift",
+    "name": "Smith machine Romanian deadlift",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Start upright and hinge back with soft knees."
+    ],
+    "description": "Start upright and hinge back with soft knees."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-staggered-romanian-deadlift",
+    "name": "Smith machine staggered Romanian deadlift",
+    "body_part": "upper legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use the rear toes for support as the front hip hinges."
+    ],
+    "description": "Use the rear toes for support as the front hip hinges."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-shrug",
+    "name": "Smith machine shrug",
+    "body_part": "back",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "traps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Raise the shoulders straight up and lower slowly."
+    ],
+    "description": "Raise the shoulders straight up and lower slowly."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-underhand-row",
+    "name": "Smith machine underhand row",
+    "body_part": "back",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hinge forward and row the bar towards the waist with palms forward."
+    ],
+    "description": "Hinge forward and row the bar towards the waist with palms forward."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-paused-bench-press",
+    "name": "Smith machine paused bench press",
+    "body_part": "chest",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Set safeties and pause briefly above the chest before pressing."
+    ],
+    "description": "Set safeties and pause briefly above the chest before pressing."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-high-incline-press",
+    "name": "Smith machine high incline press",
+    "body_part": "shoulders",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine",
+      "bench"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a steep bench angle and press in front of the shoulders."
+    ],
+    "description": "Use a steep bench angle and press in front of the shoulders."
+  },
+  {
+    "exercise_id": "bb2-smith-machine-single-leg-calf-raise",
+    "name": "Smith machine single leg calf raise",
+    "body_part": "lower legs",
+    "equipment": "smith machine",
+    "requiredTools": [
+      "smith machine"
+    ],
+    "target": "calves",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a light setting and raise one heel with the other foot clear."
+    ],
+    "description": "Use a light setting and raise one heel with the other foot clear."
+  },
+  {
+    "exercise_id": "bb2-landmine-goblet-squat",
+    "name": "Landmine goblet squat",
+    "body_part": "upper legs",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Cradle the bar end at the chest and sit between the hips."
+    ],
+    "description": "Cradle the bar end at the chest and sit between the hips."
+  },
+  {
+    "exercise_id": "bb2-landmine-reverse-lunge",
+    "name": "Landmine reverse lunge",
+    "body_part": "upper legs",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Step straight back while holding the bar end at chest height."
+    ],
+    "description": "Step straight back while holding the bar end at chest height."
+  },
+  {
+    "exercise_id": "bb2-landmine-lateral-squat",
+    "name": "Landmine lateral squat",
+    "body_part": "upper legs",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Shift to one side while keeping both heels planted."
+    ],
+    "description": "Shift to one side while keeping both heels planted."
+  },
+  {
+    "exercise_id": "bb2-landmine-sumo-deadlift",
+    "name": "Landmine sumo deadlift",
+    "body_part": "upper legs",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand wide astride the sleeve and stand tall from the hips."
+    ],
+    "description": "Stand wide astride the sleeve and stand tall from the hips."
+  },
+  {
+    "exercise_id": "bb2-landmine-staggered-stance-deadlift",
+    "name": "Landmine staggered stance deadlift",
+    "body_part": "upper legs",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep most pressure on the front foot and hinge with the bar end close."
+    ],
+    "description": "Keep most pressure on the front foot and hinge with the bar end close."
+  },
+  {
+    "exercise_id": "bb2-landmine-single-leg-romanian-deadlift",
+    "name": "Landmine single leg Romanian deadlift",
+    "body_part": "upper legs",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold the sleeve opposite the working leg and reach the free heel back."
+    ],
+    "description": "Hold the sleeve opposite the working leg and reach the free heel back."
+  },
+  {
+    "exercise_id": "bb2-half-kneeling-landmine-press",
+    "name": "Half kneeling landmine press",
+    "body_part": "shoulders",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Kneel on the pressing side and press the sleeve forward and up."
+    ],
+    "description": "Kneel on the pressing side and press the sleeve forward and up."
+  },
+  {
+    "exercise_id": "bb2-two-hand-landmine-press",
+    "name": "Two hand landmine press",
+    "body_part": "shoulders",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Cup the sleeve with both hands and press up along the arc."
+    ],
+    "description": "Cup the sleeve with both hands and press up along the arc."
+  },
+  {
+    "exercise_id": "bb2-landmine-squeeze-press",
+    "name": "Landmine squeeze press",
+    "body_part": "chest",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Press the hands inward on the sleeve as you push it away from the chest."
+    ],
+    "description": "Press the hands inward on the sleeve as you push it away from the chest."
+  },
+  {
+    "exercise_id": "bb2-single-arm-parallel-landmine-row",
+    "name": "Single arm parallel landmine row",
+    "body_part": "back",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand alongside the bar and row the end towards the hip."
+    ],
+    "description": "Stand alongside the bar and row the end towards the hip."
+  },
+  {
+    "exercise_id": "bb2-half-kneeling-viking-press",
+    "name": "Half kneeling Viking press",
+    "body_part": "shoulders",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell",
+      "Viking press"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Set the handles at shoulder level and press with both hands from one knee."
+    ],
+    "description": "Set the handles at shoulder level and press with both hands from one knee."
+  },
+  {
+    "exercise_id": "bb2-seated-floor-viking-press",
+    "name": "Seated floor Viking press",
+    "body_part": "shoulders",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell",
+      "Viking press"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Sit tall facing the anchor and press both handles along the arc."
+    ],
+    "description": "Sit tall facing the anchor and press both handles along the arc."
+  },
+  {
+    "exercise_id": "bb2-viking-handle-neutral-grip-landmine-row",
+    "name": "Viking handle neutral grip landmine row",
+    "body_part": "back",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell",
+      "Viking press"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Straddle the bar and pull both secured neutral handles towards the ribs."
+    ],
+    "description": "Straddle the bar and pull both secured neutral handles towards the ribs."
+  },
+  {
+    "exercise_id": "bb2-viking-handle-front-squat",
+    "name": "Viking handle front squat",
+    "body_part": "upper legs",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell",
+      "Viking press"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold the handles by the shoulders and lower evenly between the feet."
+    ],
+    "description": "Hold the handles by the shoulders and lower evenly between the feet."
+  },
+  {
+    "exercise_id": "bb2-viking-handle-landmine-shrug",
+    "name": "Viking handle landmine shrug",
+    "body_part": "back",
+    "equipment": "landmine",
+    "requiredTools": [
+      "landmine",
+      "barbell",
+      "Viking press"
+    ],
+    "target": "traps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand tall holding both handles and elevate the shoulders without rolling."
+    ],
+    "description": "Stand tall holding both handles and elevate the shoulders without rolling."
+  },
+  {
+    "exercise_id": "bb2-u-clip-handle-barbell-row",
+    "name": "U-Clip handle barbell row",
+    "body_part": "back",
+    "equipment": "barbell",
+    "requiredTools": [
+      "barbell",
+      "U-Clips",
+      "stirrup handles"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use paired rated clips and matching handles symmetrically, check the locks and row towards the ribs."
+    ],
+    "description": "Check attachment compatibility and setup with a coach before use."
+  },
+  {
+    "exercise_id": "bb2-u-clip-neutral-grip-barbell-shrug",
+    "name": "U-Clip neutral grip barbell shrug",
+    "body_part": "back",
+    "equipment": "barbell",
+    "requiredTools": [
+      "barbell",
+      "U-Clips",
+      "stirrup handles"
+    ],
+    "target": "traps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use matching secured handles on both sides of the bar and elevate the shoulders vertically."
+    ],
+    "description": "Check attachment compatibility and setup with a coach before use."
+  },
+  {
+    "exercise_id": "bb2-u-clip-handle-romanian-deadlift",
+    "name": "U-Clip handle Romanian deadlift",
+    "body_part": "upper legs",
+    "equipment": "barbell",
+    "requiredTools": [
+      "barbell",
+      "U-Clips",
+      "stirrup handles"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Check both clips and rated grips with the unloaded bar before hinging with soft knees."
+    ],
+    "description": "Check attachment compatibility and setup with a coach before use."
+  },
+  {
+    "exercise_id": "bb2-hammer-bar-lying-triceps-extension",
+    "name": "Hammer bar lying triceps extension",
+    "body_part": "upper arms",
+    "equipment": "hammer bar",
+    "requiredTools": [
+      "hammer bar",
+      "bench"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use the parallel grips and bend the elbows without moving the upper arms."
+    ],
+    "description": "Use the parallel grips and bend the elbows without moving the upper arms."
+  },
+  {
+    "exercise_id": "bb2-hammer-bar-close-grip-bench-press",
+    "name": "Hammer bar close grip bench press",
+    "body_part": "upper arms",
+    "equipment": "hammer bar",
+    "requiredTools": [
+      "hammer bar",
+      "bench"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use the neutral grips and press with the elbows near the ribs."
+    ],
+    "description": "Use the neutral grips and press with the elbows near the ribs."
+  },
+  {
+    "exercise_id": "bb2-hammer-bar-floor-press",
+    "name": "Hammer bar floor press",
+    "body_part": "upper arms",
+    "equipment": "hammer bar",
+    "requiredTools": [
+      "hammer bar"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lower until the upper arms touch the mat and press vertically."
+    ],
+    "description": "Lower until the upper arms touch the mat and press vertically."
+  },
+  {
+    "exercise_id": "bb2-hammer-bar-drag-curl",
+    "name": "Hammer bar drag curl",
+    "body_part": "upper arms",
+    "equipment": "hammer bar",
+    "requiredTools": [
+      "hammer bar"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Let the elbows travel slightly back and guide the grips close to the body."
+    ],
+    "description": "Let the elbows travel slightly back and guide the grips close to the body."
+  },
+  {
+    "exercise_id": "bb2-hammer-bar-preacher-curl",
+    "name": "Hammer bar preacher curl",
+    "body_part": "upper arms",
+    "equipment": "hammer bar",
+    "requiredTools": [
+      "hammer bar",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rest both upper arms on the pad and curl with parallel grips."
+    ],
+    "description": "Rest both upper arms on the pad and curl with parallel grips."
+  },
+  {
+    "exercise_id": "bb2-hammer-bar-bent-over-row",
+    "name": "Hammer bar bent over row",
+    "body_part": "back",
+    "equipment": "hammer bar",
+    "requiredTools": [
+      "hammer bar"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hinge forward and pull the parallel grips up to the lower ribs."
+    ],
+    "description": "Hinge forward and pull the parallel grips up to the lower ribs."
+  },
+  {
+    "exercise_id": "bb2-hammer-bar-front-raise",
+    "name": "Hammer bar front raise",
+    "body_part": "shoulders",
+    "equipment": "hammer bar",
+    "requiredTools": [
+      "hammer bar"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep elbows soft and raise the unloaded neutral grips to shoulder level."
+    ],
+    "description": "Keep elbows soft and raise the unloaded neutral grips to shoulder level."
+  },
+  {
+    "exercise_id": "bb2-wide-grip-ez-bar-curl",
+    "name": "Wide grip EZ bar curl",
+    "body_part": "upper arms",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use the outer bends and keep elbows still."
+    ],
+    "description": "Use the outer bends and keep elbows still."
+  },
+  {
+    "exercise_id": "bb2-ez-bar-drag-curl",
+    "name": "EZ bar drag curl",
+    "body_part": "upper arms",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Draw the bar along the body while the elbows move back."
+    ],
+    "description": "Draw the bar along the body while the elbows move back."
+  },
+  {
+    "exercise_id": "bb2-reverse-ez-bar-preacher-curl",
+    "name": "Reverse EZ bar preacher curl",
+    "body_part": "lower arms",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rest the upper arms on the pad and curl with palms down."
+    ],
+    "description": "Rest the upper arms on the pad and curl with palms down."
+  },
+  {
+    "exercise_id": "bb2-standing-overhead-ez-bar-extension",
+    "name": "Standing overhead EZ bar extension",
+    "body_part": "upper arms",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold the inner bends and extend the elbows from a comfortable depth."
+    ],
+    "description": "Hold the inner bends and extend the elbows from a comfortable depth."
+  },
+  {
+    "exercise_id": "bb2-ez-bar-bench-pullover",
+    "name": "EZ bar bench pullover",
+    "body_part": "back",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar",
+      "bench"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lie across a stable bench and guide the bar through a comfortable overhead arc."
+    ],
+    "description": "Lie across a stable bench and guide the bar through a comfortable overhead arc."
+  },
+  {
+    "exercise_id": "bb2-underhand-ez-bar-row",
+    "name": "Underhand EZ bar row",
+    "body_part": "back",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hinge and draw the angled grips to the waist."
+    ],
+    "description": "Hinge and draw the angled grips to the waist."
+  },
+  {
+    "exercise_id": "bb2-seated-ez-bar-wrist-curl",
+    "name": "Seated EZ bar wrist curl",
+    "body_part": "lower arms",
+    "equipment": "EZ bar",
+    "requiredTools": [
+      "EZ bar",
+      "bench"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Support the forearms on the thighs and curl the wrists palms up."
+    ],
+    "description": "Support the forearms on the thighs and curl the wrists palms up."
+  },
+  {
+    "exercise_id": "bb2-single-leg-bench-leg-curl",
+    "name": "Single leg bench leg curl",
+    "body_part": "upper legs",
+    "equipment": "bench",
+    "requiredTools": [
+      "bench",
+      "leg curl attachment"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Align the knee with the pivot and curl one heel towards the hips."
+    ],
+    "description": "Align the knee with the pivot and curl one heel towards the hips."
+  },
+  {
+    "exercise_id": "bb2-single-arm-low-to-high-cable-fly",
+    "name": "Single arm low to high cable fly",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Sweep the handle from below the hip towards the opposite collarbone."
+    ],
+    "description": "Sweep the handle from below the hip towards the opposite collarbone."
+  },
+  {
+    "exercise_id": "bb2-single-arm-high-to-low-cable-fly",
+    "name": "Single arm high to low cable fly",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Bring the high handle down towards the opposite hip."
+    ],
+    "description": "Bring the high handle down towards the opposite hip."
+  },
+  {
+    "exercise_id": "bb2-split-stance-single-arm-cable-press",
+    "name": "Split stance single arm cable press",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face away and press one handle forward without rotating."
+    ],
+    "description": "Face away and press one handle forward without rotating."
+  },
+  {
+    "exercise_id": "bb2-alternating-standing-cable-press",
+    "name": "Alternating standing cable press",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Press one handle at a time while keeping the other at chest level."
+    ],
+    "description": "Press one handle at a time while keeping the other at chest level."
+  },
+  {
+    "exercise_id": "bb2-incline-bench-low-pulley-fly",
+    "name": "Incline bench low pulley fly",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Set the bench between low stacks and arc both handles above the chest."
+    ],
+    "description": "Set the bench between low stacks and arc both handles above the chest."
+  },
+  {
+    "exercise_id": "bb2-single-arm-flat-bench-cable-press",
+    "name": "Single arm flat bench cable press",
+    "body_part": "chest",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles",
+      "bench"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Press one low handle vertically while resisting rotation."
+    ],
+    "description": "Press one low handle vertically while resisting rotation."
+  },
+  {
+    "exercise_id": "bb2-behind-body-cable-lateral-raise",
+    "name": "Behind body cable lateral raise",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Start with the low cable behind the hips and lift out to the side."
+    ],
+    "description": "Start with the low cable behind the hips and lift out to the side."
+  },
+  {
+    "exercise_id": "bb2-cross-body-cable-rear-delt-pull",
+    "name": "Cross body cable rear delt pull",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Reach across to the opposite pulley then open the arm at shoulder height."
+    ],
+    "description": "Reach across to the opposite pulley then open the arm at shoulder height."
+  },
+  {
+    "exercise_id": "bb2-single-arm-cable-scaption",
+    "name": "Single arm cable scaption",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Raise the low handle diagonally between the front and side."
+    ],
+    "description": "Raise the low handle diagonally between the front and side."
+  },
+  {
+    "exercise_id": "bb2-incline-bench-cable-lateral-raise",
+    "name": "Incline bench cable lateral raise",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles",
+      "bench"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lie sideways on the incline and lift the low handle away from the hip."
+    ],
+    "description": "Lie sideways on the incline and lift the low handle away from the hip."
+  },
+  {
+    "exercise_id": "bb2-rope-front-raise",
+    "name": "Rope front raise",
+    "body_part": "shoulders",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face away from the low pulley and raise both rope ends in front."
+    ],
+    "description": "Face away from the low pulley and raise both rope ends in front."
+  },
+  {
+    "exercise_id": "bb2-half-kneeling-single-arm-pulldown",
+    "name": "Half kneeling single arm pulldown",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Kneel facing the high pulley and bring one elbow towards the hip."
+    ],
+    "description": "Kneel facing the high pulley and bring one elbow towards the hip."
+  },
+  {
+    "exercise_id": "bb2-single-arm-straight-arm-pulldown",
+    "name": "Single arm straight arm pulldown",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Sweep a high handle to the hip with a soft elbow."
+    ],
+    "description": "Sweep a high handle to the hip with a soft elbow."
+  },
+  {
+    "exercise_id": "bb2-single-arm-standing-low-cable-row",
+    "name": "Single arm standing low cable row",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold a staggered stance and draw the low handle to the waist."
+    ],
+    "description": "Hold a staggered stance and draw the low handle to the waist."
+  },
+  {
+    "exercise_id": "bb2-chest-supported-dual-cable-row",
+    "name": "Chest supported dual cable row",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles",
+      "bench"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Brace the chest on an incline bench facing both stacks and row."
+    ],
+    "description": "Brace the chest on an incline bench facing both stacks and row."
+  },
+  {
+    "exercise_id": "bb2-wide-supinated-seated-cable-row",
+    "name": "Wide supinated seated cable row",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "supinated wide"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use the wide underhand attachment and draw it towards the lower ribs."
+    ],
+    "description": "Use the wide underhand attachment and draw it towards the lower ribs."
+  },
+  {
+    "exercise_id": "bb2-narrow-supinated-cable-curl",
+    "name": "Narrow supinated cable curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "supinated narrow"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Curl the narrow underhand bar from a low pulley."
+    ],
+    "description": "Curl the narrow underhand bar from a low pulley."
+  },
+  {
+    "exercise_id": "bb2-wide-supinated-cable-curl",
+    "name": "Wide supinated cable curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "supinated wide"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep elbows still as the wide underhand bar rises."
+    ],
+    "description": "Keep elbows still as the wide underhand bar rises."
+  },
+  {
+    "exercise_id": "bb2-v-bar-high-cable-row",
+    "name": "V-bar high cable row",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "V bar"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Pull the close grip handle down towards the chest with elbows back."
+    ],
+    "description": "Pull the close grip handle down towards the chest with elbows back."
+  },
+  {
+    "exercise_id": "bb2-kneeling-rope-pulldown",
+    "name": "Kneeling rope pulldown",
+    "body_part": "back",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Kneel under the high rope and bring each end towards a shoulder."
+    ],
+    "description": "Kneel under the high rope and bring each end towards a shoulder."
+  },
+  {
+    "exercise_id": "bb2-behind-body-single-arm-cable-curl",
+    "name": "Behind body single arm cable curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face away and keep the upper arm slightly behind the torso."
+    ],
+    "description": "Face away and keep the upper arm slightly behind the torso."
+  },
+  {
+    "exercise_id": "bb2-kneeling-high-pulley-single-arm-curl",
+    "name": "Kneeling high pulley single arm curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Kneel side on and bend the elbow towards the ear."
+    ],
+    "description": "Kneel side on and bend the elbow towards the ear."
+  },
+  {
+    "exercise_id": "bb2-incline-bench-dual-cable-curl",
+    "name": "Incline bench dual cable curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles",
+      "bench"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Sit facing away from the low stacks and curl with elbows back."
+    ],
+    "description": "Sit facing away from the low stacks and curl with elbows back."
+  },
+  {
+    "exercise_id": "bb2-rope-preacher-hammer-curl",
+    "name": "Rope preacher hammer curl",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope",
+      "bench",
+      "preacher attachment"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Support both arms on the pad and curl the rope with palms facing in."
+    ],
+    "description": "Support both arms on the pad and curl the rope with palms facing in."
+  },
+  {
+    "exercise_id": "bb2-cross-body-cable-extension",
+    "name": "Cross body cable extension",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup attachments"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Position the attachment high across the body and straighten the elbow towards the opposite pocket."
+    ],
+    "description": "Position the attachment high across the body and straighten the elbow towards the opposite pocket."
+  },
+  {
+    "exercise_id": "bb2-single-arm-overhead-cable-extension",
+    "name": "Single arm overhead cable extension",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face away from a low handle and extend the elbow above the shoulder."
+    ],
+    "description": "Face away from a low handle and extend the elbow above the shoulder."
+  },
+  {
+    "exercise_id": "bb2-single-arm-rope-pressdown",
+    "name": "Single arm rope pressdown",
+    "body_part": "upper arms",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use one rope end with the elbow tucked to the ribs."
+    ],
+    "description": "Use one rope end with the elbow tucked to the ribs."
+  },
+  {
+    "exercise_id": "bb2-prone-bench-cable-leg-curl",
+    "name": "Prone bench cable leg curl",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "ankle cuff",
+      "bench"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lie face down facing away from the low pulley and curl one cuffed leg."
+    ],
+    "description": "Lie face down facing away from the low pulley and curl one cuffed leg."
+  },
+  {
+    "exercise_id": "bb2-standing-cuff-knee-extension",
+    "name": "Standing cuff knee extension",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "ankle cuff"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand facing away from the low stack and straighten the working knee."
+    ],
+    "description": "Stand facing away from the low stack and straighten the working knee."
+  },
+  {
+    "exercise_id": "bb2-cable-resisted-knee-drive",
+    "name": "Cable resisted knee drive",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "ankle cuff"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face away and bring the cuffed knee forwards and up."
+    ],
+    "description": "Face away and bring the cuffed knee forwards and up."
+  },
+  {
+    "exercise_id": "bb2-standing-cable-hip-adduction",
+    "name": "Standing cable hip adduction",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "ankle cuff"
+    ],
+    "target": "adductors",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand side on and bring the near ankle across the midline."
+    ],
+    "description": "Stand side on and bring the near ankle across the midline."
+  },
+  {
+    "exercise_id": "bb2-diagonal-cable-hip-abduction",
+    "name": "Diagonal cable hip abduction",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "ankle cuff"
+    ],
+    "target": "abductors",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Move the far ankle out and slightly back without turning the pelvis."
+    ],
+    "description": "Move the far ankle out and slightly back without turning the pelvis."
+  },
+  {
+    "exercise_id": "bb2-rope-cable-pull-through",
+    "name": "Rope cable pull through",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face away from the low pulley, hinge back and extend the hips."
+    ],
+    "description": "Face away from the low pulley, hinge back and extend the hips."
+  },
+  {
+    "exercise_id": "bb2-cable-assisted-split-squat",
+    "name": "Cable assisted split squat",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use low handles for steady resistance and lower the rear knee."
+    ],
+    "description": "Use low handles for steady resistance and lower the rear knee."
+  },
+  {
+    "exercise_id": "bb2-low-cable-reverse-lunge",
+    "name": "Low cable reverse lunge",
+    "body_part": "upper legs",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Step back away from the low pulley and return to standing."
+    ],
+    "description": "Step back away from the low pulley and return to standing."
+  },
+  {
+    "exercise_id": "bb2-half-kneeling-pallof-press",
+    "name": "Half kneeling Pallof press",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Kneel sideways and extend both hands without turning."
+    ],
+    "description": "Kneel sideways and extend both hands without turning."
+  },
+  {
+    "exercise_id": "bb2-pallof-press-walkout",
+    "name": "Pallof press walkout",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold the handle at chest level and side step away under control."
+    ],
+    "description": "Hold the handle at chest level and side step away under control."
+  },
+  {
+    "exercise_id": "bb2-pallof-overhead-reach",
+    "name": "Pallof overhead reach",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face sideways and reach up while keeping the torso still."
+    ],
+    "description": "Face sideways and reach up while keeping the torso still."
+  },
+  {
+    "exercise_id": "bb2-split-stance-cable-punch",
+    "name": "Split stance cable punch",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand facing away, press one light handle forward and return to guard slowly."
+    ],
+    "description": "Stand facing away, press one light handle forward and return to guard slowly."
+  },
+  {
+    "exercise_id": "bb2-dead-bug-with-cable-hold",
+    "name": "Dead bug with cable hold",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "stirrup handles"
+    ],
+    "target": "abs",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lie with head near a low pulley and hold the handle steady while alternating heel taps."
+    ],
+    "description": "Lie with head near a low pulley and hold the handle steady while alternating heel taps."
+  },
+  {
+    "exercise_id": "bb2-standing-high-rope-crunch",
+    "name": "Standing high rope crunch",
+    "body_part": "waist",
+    "equipment": "cable",
+    "requiredTools": [
+      "cable",
+      "triceps rope"
+    ],
+    "target": "abs",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Face the stack and curl the ribs down without pulling on the neck."
+    ],
+    "description": "Face the stack and curl the ribs down without pulling on the neck."
+  },
+  {
+    "exercise_id": "bb2-bag-round-jab-and-reset",
+    "name": "Bag round – jab and reset",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Touch the bag with a lead jab, return to guard and reset the feet."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-double-jab",
+    "name": "Bag round – double jab",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use two light lead jabs and retreat in stance."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-jab-cross-exit",
+    "name": "Bag round – jab cross exit",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a light one two and move off the centre line."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-jab-cross-lead-hook",
+    "name": "Bag round – jab cross lead hook",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Work for clean contact and recover the guard after the hook."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-double-jab-cross",
+    "name": "Bag round – double jab cross",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Move in behind two lead jabs and finish with a straight rear hand."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-slip-and-counter",
+    "name": "Bag round – slip and counter",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Slip an imagined straight and return a controlled cross."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-pivot-after-jab",
+    "name": "Bag round – pivot after jab",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use the lead jab as a cue to pivot and regain stance."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-lateral-movement",
+    "name": "Bag round – lateral movement",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Circle in both directions with the feet apart and hands high."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-level-changes",
+    "name": "Bag round – level changes",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Alternate a high and low jab by bending the knees."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-feint-and-enter",
+    "name": "Bag round – feint and enter",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Feint a jab then step into range for a light straight."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-defensive-exits",
+    "name": "Bag round – defensive exits",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Follow a light two punch sequence with a step back and angle change."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-bag-round-body-hook-to-cross",
+    "name": "Bag round – body hook to cross",
+    "body_part": "cardio",
+    "equipment": "punch bag",
+    "requiredTools": [
+      "punch bag"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Practise a compact lead body hook then return upright for a controlled cross."
+    ],
+    "description": "Light technical round. Use gloves, wraps and your coach’s recommended round duration."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-stance-switches",
+    "name": "Shadowboxing – stance switches",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Move slowly between stances and reset the guard after each switch."
+    ],
+    "description": "Move slowly between stances and reset the guard after each switch."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-check-hook-footwork",
+    "name": "Shadowboxing – check hook footwork",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rehearse a lead hook with a small pivot and reset."
+    ],
+    "description": "Rehearse a lead hook with a small pivot and reset."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-slip-line",
+    "name": "Shadowboxing – slip line",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Move along an imaginary line with small side to side slips."
+    ],
+    "description": "Move along an imaginary line with small side to side slips."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-step-and-slide",
+    "name": "Shadowboxing – step and slide",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Travel in four directions without crossing the feet."
+    ],
+    "description": "Travel in four directions without crossing the feet."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-level-change-entry",
+    "name": "Shadowboxing – level change entry",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lower the hips and take a short penetration step before resetting."
+    ],
+    "description": "Lower the hips and take a short penetration step before resetting."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-sprawl-walkout",
+    "name": "Shadowboxing – sprawl walkout",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Step back into a plank one leg at a time and return to stance."
+    ],
+    "description": "Step back into a plank one leg at a time and return to stance."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-circle-and-jab",
+    "name": "Shadowboxing – circle and jab",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Circle an imaginary opponent and jab on each direction change."
+    ],
+    "description": "Circle an imaginary opponent and jab on each direction change."
+  },
+  {
+    "exercise_id": "bb2-shadowboxing-parry-and-counter",
+    "name": "Shadowboxing – parry and counter",
+    "body_part": "cardio",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "cardio",
+    "category": "conditioning",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rehearse a small parry and return a controlled straight punch."
+    ],
+    "description": "Rehearse a small parry and return a controlled straight punch."
+  },
+  {
+    "exercise_id": "bb2-half-kneeling-hip-shift",
+    "name": "Half kneeling hip shift",
+    "body_part": "upper legs",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "hips",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep the pelvis level and shift the hips forward over the front foot."
+    ],
+    "description": "Keep the pelvis level and shift the hips forward over the front foot."
+  },
+  {
+    "exercise_id": "bb2-seated-shin-box-transition",
+    "name": "Seated shin box transition",
+    "body_part": "upper legs",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "hips",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rotate both knees slowly from side to side with hands supporting behind."
+    ],
+    "description": "Rotate both knees slowly from side to side with hands supporting behind."
+  },
+  {
+    "exercise_id": "bb2-adductor-rock-back",
+    "name": "Adductor rock back",
+    "body_part": "upper legs",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "hips",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Extend one leg sideways from all fours and ease the hips back."
+    ],
+    "description": "Extend one leg sideways from all fours and ease the hips back."
+  },
+  {
+    "exercise_id": "bb2-knee-to-wall-ankle-glide",
+    "name": "Knee to wall ankle glide",
+    "body_part": "lower legs",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "ankles",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep the heel down and guide the knee towards the wall above the toes."
+    ],
+    "description": "Keep the heel down and guide the knee towards the wall above the toes."
+  },
+  {
+    "exercise_id": "bb2-side-lying-open-book-reach",
+    "name": "Side lying open book reach",
+    "body_part": "back",
+    "equipment": "body weight",
+    "requiredTools": [
+      "body weight"
+    ],
+    "target": "spine",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep both knees together while opening the top arm and rotating the chest."
+    ],
+    "description": "Keep both knees together while opening the top arm and rotating the chest."
+  },
+  {
+    "exercise_id": "bb2-band-resisted-straight-punch",
+    "name": "Band resisted straight punch",
+    "body_part": "waist",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a secure anchor behind you and return a slow straight punch to guard."
+    ],
+    "description": "Use a secure anchor behind you and return a slow straight punch to guard."
+  },
+  {
+    "exercise_id": "bb2-half-kneeling-band-chop",
+    "name": "Half kneeling band chop",
+    "body_part": "waist",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a secure high anchor and guide both hands towards the opposite hip."
+    ],
+    "description": "Use a secure high anchor and guide both hands towards the opposite hip."
+  },
+  {
+    "exercise_id": "bb2-low-band-diagonal-lift",
+    "name": "Low band diagonal lift",
+    "body_part": "waist",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a low anchor and move both hands towards the opposite shoulder."
+    ],
+    "description": "Use a low anchor and move both hands towards the opposite shoulder."
+  },
+  {
+    "exercise_id": "bb2-band-anti-rotation-step-out",
+    "name": "Band anti rotation step out",
+    "body_part": "waist",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand side on to a secure anchor and step away with both hands steady."
+    ],
+    "description": "Stand side on to a secure anchor and step away with both hands steady."
+  },
+  {
+    "exercise_id": "bb2-band-grappling-snap-down",
+    "name": "Band grappling snap down",
+    "body_part": "back",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "From a high anchor pull both elbows down towards the ribs with control."
+    ],
+    "description": "From a high anchor pull both elbows down towards the ribs with control."
+  },
+  {
+    "exercise_id": "bb2-split-stance-band-row",
+    "name": "Split stance band row",
+    "body_part": "back",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep the hips square and draw both elbows back from a staggered stance."
+    ],
+    "description": "Keep the hips square and draw both elbows back from a staggered stance."
+  },
+  {
+    "exercise_id": "bb2-band-wall-slide",
+    "name": "Band wall slide",
+    "body_part": "shoulders",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Loop a light band around both wrists and slide the forearms up the wall."
+    ],
+    "description": "Loop a light band around both wrists and slide the forearms up the wall."
+  },
+  {
+    "exercise_id": "bb2-band-external-rotation-at-side",
+    "name": "Band external rotation at side",
+    "body_part": "shoulders",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep the elbow close and rotate the hand out against a light band."
+    ],
+    "description": "Keep the elbow close and rotate the hand out against a light band."
+  },
+  {
+    "exercise_id": "bb2-banded-lateral-squat-walk",
+    "name": "Banded lateral squat walk",
+    "body_part": "upper legs",
+    "equipment": "resistance band",
+    "requiredTools": [
+      "resistance band"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep consistent band tension and step sideways in a shallow squat."
+    ],
+    "description": "Keep consistent band tension and step sideways in a shallow squat."
+  },
+  {
+    "exercise_id": "bb2-medicine-ball-bear-hug-hold",
+    "name": "Medicine ball bear hug hold",
+    "body_part": "waist",
+    "equipment": "medicine ball",
+    "requiredTools": [
+      "medicine ball"
+    ],
+    "target": "core",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hug the ball close to the chest and maintain relaxed breathing."
+    ],
+    "description": "Hug the ball close to the chest and maintain relaxed breathing."
+  },
+  {
+    "exercise_id": "bb2-medicine-ball-bear-hug-march",
+    "name": "Medicine ball bear hug march",
+    "body_part": "waist",
+    "equipment": "medicine ball",
+    "requiredTools": [
+      "medicine ball"
+    ],
+    "target": "core",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold the ball against the torso and slowly alternate knee lifts."
+    ],
+    "description": "Hold the ball against the torso and slowly alternate knee lifts."
+  },
+  {
+    "exercise_id": "bb2-medicine-ball-bear-hug-squat",
+    "name": "Medicine ball bear hug squat",
+    "body_part": "upper legs",
+    "equipment": "medicine ball",
+    "requiredTools": [
+      "medicine ball"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep the ball close and lower between the feet."
+    ],
+    "description": "Keep the ball close and lower between the feet."
+  },
+  {
+    "exercise_id": "bb2-medicine-ball-reverse-lunge",
+    "name": "Medicine ball reverse lunge",
+    "body_part": "upper legs",
+    "equipment": "medicine ball",
+    "requiredTools": [
+      "medicine ball"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep the ball at the chest and step one foot back."
+    ],
+    "description": "Keep the ball at the chest and step one foot back."
+  },
+  {
+    "exercise_id": "bb2-seated-medicine-ball-hand-transfer",
+    "name": "Seated medicine ball hand transfer",
+    "body_part": "waist",
+    "equipment": "medicine ball",
+    "requiredTools": [
+      "medicine ball"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rest the feet and move the ball from one side of the lap to the other."
+    ],
+    "description": "Rest the feet and move the ball from one side of the lap to the other."
+  },
+  {
+    "exercise_id": "bb2-plate-dead-bug-press",
+    "name": "Plate dead bug press",
+    "body_part": "waist",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "abs",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold a light plate securely above the chest and tap alternating heels down."
+    ],
+    "description": "Hold a light plate securely above the chest and tap alternating heels down."
+  },
+  {
+    "exercise_id": "bb2-plate-front-hold-march",
+    "name": "Plate front hold march",
+    "body_part": "waist",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "core",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep a light plate close to the chest and march without leaning."
+    ],
+    "description": "Keep a light plate close to the chest and march without leaning."
+  },
+  {
+    "exercise_id": "bb2-plate-counterbalance-squat",
+    "name": "Plate counterbalance squat",
+    "body_part": "upper legs",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Reach a light plate forward while squatting with heels down."
+    ],
+    "description": "Reach a light plate forward while squatting with heels down."
+  },
+  {
+    "exercise_id": "bb2-plate-goblet-reverse-lunge",
+    "name": "Plate goblet reverse lunge",
+    "body_part": "upper legs",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold the plate against the chest and step back."
+    ],
+    "description": "Hold the plate against the chest and step back."
+  },
+  {
+    "exercise_id": "bb2-plate-pinch-carry",
+    "name": "Plate pinch carry",
+    "body_part": "lower arms",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Pinch one light plate in each hand and walk a clear lane away from the feet."
+    ],
+    "description": "Pinch one light plate in each hand and walk a clear lane away from the feet."
+  },
+  {
+    "exercise_id": "bb2-two-hand-plate-steering-turn",
+    "name": "Two hand plate steering turn",
+    "body_part": "lower arms",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold a light plate firmly and alternate small wrist turns."
+    ],
+    "description": "Hold a light plate firmly and alternate small wrist turns."
+  },
+  {
+    "exercise_id": "bb2-plate-squeeze-floor-press",
+    "name": "Plate squeeze floor press",
+    "body_part": "chest",
+    "equipment": "plate",
+    "requiredTools": [
+      "plate"
+    ],
+    "target": "pectorals",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lie on the mat and press a single securely gripped plate above the chest."
+    ],
+    "description": "Lie on the mat and press a single securely gripped plate above the chest."
+  },
+  {
+    "exercise_id": "bb2-dumbbell-farmer-hold",
+    "name": "Dumbbell farmer hold",
+    "body_part": "lower arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "forearms",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Stand tall with a dumbbell in each hand and maintain an even grip."
+    ],
+    "description": "Stand tall with a dumbbell in each hand and maintain an even grip."
+  },
+  {
+    "exercise_id": "bb2-offset-dumbbell-front-rack-march",
+    "name": "Offset dumbbell front rack march",
+    "body_part": "waist",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold one dumbbell by the shoulder and alternate knee lifts."
+    ],
+    "description": "Hold one dumbbell by the shoulder and alternate knee lifts."
+  },
+  {
+    "exercise_id": "bb2-suitcase-dumbbell-reverse-lunge",
+    "name": "Suitcase dumbbell reverse lunge",
+    "body_part": "waist",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "obliques",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold one dumbbell at the side and resist leaning as you step back."
+    ],
+    "description": "Hold one dumbbell at the side and resist leaning as you step back."
+  },
+  {
+    "exercise_id": "bb2-split-stance-dumbbell-row",
+    "name": "Split stance dumbbell row",
+    "body_part": "back",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hinge in a split stance and pull the opposite elbow back."
+    ],
+    "description": "Hinge in a split stance and pull the opposite elbow back."
+  },
+  {
+    "exercise_id": "bb2-incline-bench-elbow-out-dumbbell-row",
+    "name": "Incline bench elbow out dumbbell row",
+    "body_part": "back",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "rhomboids",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Support the chest and row with elbows angled away from the ribs."
+    ],
+    "description": "Support the chest and row with elbows angled away from the ribs."
+  },
+  {
+    "exercise_id": "bb2-chest-supported-dumbbell-pullover-row",
+    "name": "Chest supported dumbbell pullover row",
+    "body_part": "back",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "lats",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Keep the chest supported and sweep the dumbbells towards the hips with soft elbows."
+    ],
+    "description": "Keep the chest supported and sweep the dumbbells towards the hips with soft elbows."
+  },
+  {
+    "exercise_id": "bb2-incline-cross-body-hammer-curl",
+    "name": "Incline cross body hammer curl",
+    "body_part": "upper arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "biceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Sit against an incline and curl one dumbbell towards the opposite shoulder."
+    ],
+    "description": "Sit against an incline and curl one dumbbell towards the opposite shoulder."
+  },
+  {
+    "exercise_id": "bb2-incline-neutral-grip-dumbbell-extension",
+    "name": "Incline neutral grip dumbbell extension",
+    "body_part": "upper arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Lie back on an incline and bend both elbows with palms facing in."
+    ],
+    "description": "Lie back on an incline and bend both elbows with palms facing in."
+  },
+  {
+    "exercise_id": "bb2-single-arm-dumbbell-bench-press",
+    "name": "Single arm dumbbell bench press",
+    "body_part": "upper arms",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "triceps",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Use a flat bench and press one dumbbell while keeping shoulders level."
+    ],
+    "description": "Use a flat bench and press one dumbbell while keeping shoulders level."
+  },
+  {
+    "exercise_id": "bb2-half-kneeling-dumbbell-press",
+    "name": "Half kneeling dumbbell press",
+    "body_part": "shoulders",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Press above the shoulder on the kneeling side without leaning back."
+    ],
+    "description": "Press above the shoulder on the kneeling side without leaning back."
+  },
+  {
+    "exercise_id": "bb2-single-arm-dumbbell-scaption",
+    "name": "Single arm dumbbell scaption",
+    "body_part": "shoulders",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Raise one dumbbell diagonally in front to shoulder height."
+    ],
+    "description": "Raise one dumbbell diagonally in front to shoulder height."
+  },
+  {
+    "exercise_id": "bb2-incline-bench-prone-y-raise",
+    "name": "Incline bench prone Y raise",
+    "body_part": "shoulders",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell",
+      "bench"
+    ],
+    "target": "delts",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Support the chest and lift light dumbbells diagonally with thumbs up."
+    ],
+    "description": "Support the chest and lift light dumbbells diagonally with thumbs up."
+  },
+  {
+    "exercise_id": "bb2-dual-dumbbell-front-rack-reverse-lunge",
+    "name": "Dual dumbbell front rack reverse lunge",
+    "body_part": "upper legs",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Rest dumbbells by the shoulders and step back into a lunge."
+    ],
+    "description": "Rest dumbbells by the shoulders and step back into a lunge."
+  },
+  {
+    "exercise_id": "bb2-dumbbell-lateral-goblet-squat",
+    "name": "Dumbbell lateral goblet squat",
+    "body_part": "upper legs",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "quads",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold a dumbbell at chest height and sit towards one hip."
+    ],
+    "description": "Hold a dumbbell at chest height and sit towards one hip."
+  },
+  {
+    "exercise_id": "bb2-staggered-dumbbell-hip-hinge",
+    "name": "Staggered dumbbell hip hinge",
+    "body_part": "upper legs",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "glutes",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Place one foot slightly back and load the forward hip as you hinge."
+    ],
+    "description": "Place one foot slightly back and load the forward hip as you hinge."
+  },
+  {
+    "exercise_id": "bb2-contralateral-dumbbell-single-leg-hinge",
+    "name": "Contralateral dumbbell single leg hinge",
+    "body_part": "upper legs",
+    "equipment": "dumbbell",
+    "requiredTools": [
+      "dumbbell"
+    ],
+    "target": "hamstrings",
+    "category": "strength",
+    "location": "Home",
+    "has_video": false,
+    "instructions": [
+      "Hold a dumbbell opposite the standing leg and extend the free leg behind."
+    ],
+    "description": "Hold a dumbbell opposite the standing leg and extend the free leg behind."
+  }
+]

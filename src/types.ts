@@ -28,6 +28,12 @@ export type AthleteProfile = SyncRecord & {
 };
 
 export type Exercise = {
+  requiredTools?: string[];
+  duplicateOf?: string;
+  aliases?: string[];
+  previousIds?: string[];
+  goals?: string[];
+  checkedKit?: boolean;
   id?: string;
   exercise_id: string;
   name: string;

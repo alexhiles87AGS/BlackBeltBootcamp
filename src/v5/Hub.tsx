@@ -1,3 +1,4 @@
+import {Check as DailyCheck} from "./Insight"
 import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
@@ -255,6 +256,7 @@ export function AthleteHome({
           })}
         </div>
       </section>
+      <DailyCheck/>
       <div className="duo5">
         <button onClick={() => go("journal")}>
           <Shield />

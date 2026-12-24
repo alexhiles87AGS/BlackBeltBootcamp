@@ -7,9 +7,9 @@ import {
   type ReactNode,
 } from "react";
 import { Music2, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
-import { storage, setStorage } from "../services/cache";
+
 import { AppleRemote, nativeApple } from "./apple";
-import { SpotifyRemote, type Playing, type Command } from "./spotify";
+import { type Playing, type Command } from "./apple";
 import "./music.css";
 
 const Music = createContext<{ open: () => void; strip: ReactNode }>(null);
@@ -29,20 +29,18 @@ export function MusicButton({ label = false }) {
 export function MusicStrip() {
   return useContext(Music)?.strip ?? null;
 }
-type Service = "Apple Music" | "Spotify";
+
 export function MusicProvider({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const remote = useRef<SpotifyRemote | AppleRemote>(null);
-  const [service, select] = useState<Service>(() =>
-    storage("musicService", "Apple Music"),
-  );
+  const remote = useRef<AppleRemote>(null);
+  const service = "Apple Music";
   const [phase, setPhase] = useState<"off" | "ready" | "connected">("off");
   const [track, setTrack] = useState<Playing>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [playlist, setPlaylist] = useState("");
-  const apple = service === "Apple Music";
-  const web = apple && !nativeApple;
+
+  const web = !nativeApple;
   const connected = phase === "connected";
   const open = () => dialog.current?.showModal();
   useEffect(
@@ -65,9 +63,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   }
   async function act(cmd: Command | "connect" | "playlist") {
     if (busy) return;
-    const r =
-      remote.current ??
-      (remote.current = apple ? new AppleRemote() : new SpotifyRemote());
+    const r = remote.current ?? (remote.current = new AppleRemote());
     setBusy(true);
     setError("");
     try {
@@ -79,7 +75,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
         }
         await r.connect();
         if (remote.current !== r) return;
-        setStorage("musicService", service);
+
         setPhase("connected");
       } else if (cmd !== "state") {
         if (cmd === "playlist" && r instanceof AppleRemote)
@@ -94,7 +90,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       if (remote.current === r) {
         setError(
           e instanceof Error &&
-            /^(Spotify|Check Spotify|Allow|Start a track|Choose a controllable|Reconnect|Open the secure|Apple Music setup|Unable to load)/.test(
+            /^(Allow|Start a track|Choose a controllable|Reconnect|Open the secure|Apple Music setup|Unable to load)/.test(
               e.message,
             )
             ? e.message
@@ -163,30 +159,11 @@ export function MusicProvider({ children }: { children: ReactNode }) {
             <X />
           </button>
         </header>
-        {phase === "off" && !busy ? (
-          <div className="tuneChoices">
-            {(["Apple Music", "Spotify"] as Service[]).map((s) => (
-              <button
-                key={s}
-                aria-pressed={s === service}
-                onClick={() => {
-                  reset();
-                  select(s);
-                }}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <strong>{service}</strong>
-        )}
+        <strong>Apple Music</strong>
         <p>
           {web
             ? "Choose a playlist from your Apple Music library. For the queue already playing in Music, use Control Centre."
-            : apple
-              ? "Start a track in Music on this iPhone, then refresh."
-              : "Start a track in Spotify Premium. Controls apply to your active Spotify device."}
+            : "Start a track in Music on this iPhone, then refresh."}
         </p>
         {error && <p role="alert">{error}</p>}
         {connected ? (
