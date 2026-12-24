@@ -20,8 +20,11 @@ fi
 umask 077
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
+ASC_KEY_ID=$(printf %s "$ASC_KEY_ID" | tr -d '[:space:]')
+ASC_ISSUER_ID=$(printf %s "$ASC_ISSUER_ID" | tr -d '[:space:]')
+APPLE_TEAM_ID=$(printf %s "$APPLE_TEAM_ID" | tr -d '[:space:]')
 key="$d/AuthKey_$ASC_KEY_ID.p8"
-printf '%s\n' "$ASC_PRIVATE_KEY" > "$key"
+node check-apple.mjs "$key"
 unset ASC_PRIVATE_KEY
 auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 # Preserve target entitlements with local ad hoc signatures during archive.
