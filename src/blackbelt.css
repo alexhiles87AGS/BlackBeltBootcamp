@@ -1,0 +1,167 @@
+@font-face{font-family:Oswald;src:url('/oswald-bold.woff') format('woff');font-style:normal;font-weight:700;font-display:swap}
+:root{--display:Oswald,"Arial Narrow",sans-serif;--action:#940b2f;--press:#700920;--paper:#fff;--ink:#141215;--rule:#d8d6d8}
+html:not(.night5){--bg:#fff;--panel:#fff;--panel2:#f6f5f4;--text:var(--ink);--muted:#59545a;--line:var(--rule);--accent:var(--action);--accent2:var(--action);--shadow:none}
+html.night5{--paper:#151316;--ink:#fff;--rule:#494347;--accent:#ff829c}
+body,button,input,select,textarea{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+body{background:var(--paper);color:var(--ink);caret-color:var(--accent)}
+::selection{background:#efc3cf;color:#190b10}
+.appShell button:focus-visible,.appShell summary:focus-visible,.appShell input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.appShell button[hidden]{display:none!important}
+.appShell.v4Shell,.appShell .pageFrame,.appShell .topbar,.appShell .bottomNav.tabs5{background:var(--paper);color:var(--ink);box-shadow:none}
+.appShell .topbar{border-bottom:1px solid var(--rule)}
+.appShell .topBrand,.appShell .navTrigger,.appShell .profileChip,.appShell .syncPill{background:none;border:none;box-shadow:none}
+.appShell .topbar .avatar{background:#f5e9ec;color:#23161b;font-size:.86rem}
+.appShell .bottomNav.tabs5{bottom:0;left:0;right:0;margin:auto;width:100%;max-width:100%;border:0;border-top:1px solid var(--rule);border-radius:0;padding:7px max(8px,calc((100vw - 740px)/2)) calc(6px + env(safe-area-inset-bottom));transform:none;backdrop-filter:none}
+.appShell .tabs5 button{border:0;color:var(--ink);background:none;box-shadow:none;min-height:48px;padding:2px;font-weight:750}
+.appShell .tabs5 button.active{color:var(--accent);background:none}
+.appShell .tabs5 button span{font-size:.69rem;letter-spacing:.05em;text-transform:uppercase}
+.appShell .tabs5 svg{stroke-width:1.85;width:23px;height:23px}
+.appShell .tabs5 .active svg{stroke-width:2.5}
+.appShell :is(button,input,select,textarea,.iconButton,.tag,.status,details,summary,.tabs5 button,.progress,.trainingNav button),.loginPage :is(input,button){border-radius:5px;box-shadow:none}
+.appShell button{touch-action:manipulation}
+.appShell :is(button.primary,button.hot5,.hero5 button,.compactNextSession .primary),.loginPage button.primary{background:var(--action);border:1px solid var(--action);border-radius:5px;color:white;box-shadow:none;min-height:48px;font-size:.96rem;font-weight:750;line-height:1.2}
+.appShell :is(button.primary,button.hot5,.hero5 button):active{background:var(--press)}
+.appShell button:disabled{opacity:.56}
+.appShell .pageFrame :is(.panel,.tile5,.featureCard,.currentExerciseCard,.coachLead,.kpi,.compactPageHeader,.selectedDayPanel,.quickCard,.exerciseCard,.calendarBoard,.calendarHeader,.exerciseCompactRow,.draftExerciseRow,.builderMeta,.emptyCalendarDay){
+  background:var(--paper);color:var(--ink);border-radius:0;box-shadow:none;border:0;border-bottom:1px solid var(--rule);padding:16px 0
+}
+.appShell .pageFrame :is(.panel,.tile5,.featureCard) :is(.panel,.tile5,.featureCard){border-radius:0;border:0;border-top:1px solid var(--rule);box-shadow:none}
+.appShell .pageFrame .compactPageHeader{margin:0 0 12px}
+.appShell .pageFrame :is(.compactPageHeader h2,.homeGreeting h1,.coachLead h1,.workoutSummary h2,.hero5 h2,.currentExerciseHeader h3,.finishReview h3,.liftFocus h2,.compactNextSession h2,.athleteDate h1),.loginVisual h1{
+  color:var(--ink);font:700 clamp(2.25rem,10vw,3.65rem)/1.09 var(--display);text-transform:uppercase;letter-spacing:-.026em;overflow-wrap:anywhere;text-wrap:balance
+}
+.appShell .pageFrame :is(.cardLabel,.eyebrow,.weekLedger h3,.athleteDate time,.saveStamp,.setOutcome,.workoutSummary>strong,.focusedWorkoutTop h2){
+  font:800 .8rem/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.095em;text-transform:uppercase;color:var(--ink)
+}
+.appShell .pageFrame h3:not(.currentExerciseHeader h3,.weekLedger h3,.finishReview h3){font-size:1.16rem;letter-spacing:-.02em;color:var(--ink)}
+.appShell .pageFrame :is(.metricValue,.kpi b,.compactProgressValue b,.oneRmRow b,.volumeCard>strong,.weeklyConsistencyCard>strong,.weightTrendCard>strong){font:700 2rem/1.15 var(--display);color:var(--accent)}
+.appShell .pageFrame :is(.compactNextSession,.coachLead,.nutritionSummaryCard,.achievementsCard){border-top:4px solid var(--ink)}
+.appShell .pageFrame .compactNextSession :is(.compactSessionMeta,.cardLabel) span,.appShell .pageFrame .coachLead :is(label,h1,p),.appShell .pageFrame .compactNextSession p{color:var(--ink)}
+.appShell .pageFrame .compactNextSession::before,.appShell .pageFrame .coachLead::before{display:none}
+.appShell .pageFrame :is(.trainingNav,.workspaceTabs,.modeSwitch,.toolNav,.periodTabs){border:0;border-radius:0;background:var(--paper);border-bottom:1px solid var(--rule);padding:0;gap:4px}
+.appShell .pageFrame :is(.trainingNav,.workspaceTabs,.modeSwitch,.toolNav,.periodTabs) button{color:var(--muted);background:none;border:0;border-radius:0;min-height:44px;box-shadow:none;border-bottom:3px solid transparent}
+.appShell .pageFrame :is(.trainingNav,.workspaceTabs,.modeSwitch,.toolNav,.periodTabs) button:is(.active,[aria-pressed=true]){color:var(--accent);border-color:var(--accent)}
+.appShell .drawer{background:var(--paper);border-radius:0}
+.appShell .drawer .navGroup small{font-weight:800;letter-spacing:.1em;font-size:.78rem}
+.appShell .drawer .navGroup button{min-height:45px;border-bottom:1px solid var(--rule);border-radius:0}
+.appShell .pageFrame :is(.calendarLegend,.weekStrip,.calendarHeader,.weekSelector,.selectedDayPanel,.builderFilters,.builderDock,.exercisePickerList,.exerciseCompactList,.exercisePickerCopy,.builderStepTitle,.draftExerciseRow,.adminConsole,.workoutSummary) :is(button,small,label,span,p,em,summary,option){font-size:max(.8125rem,13px);line-height:1.3}
+.appShell .pageFrame :is(.calendarLegend,.builderDock,.builderFilters,.exercisePickerCopy,.weekStrip,.weekSelector,.calendarHeader,.exerciseCompactCopy){font-size:.82rem}
+.appShell .pageFrame :is(.weekStrip,.days5){grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.appShell .pageFrame .weekStrip button{min-width:0;min-height:60px;padding:5px 0}
+.appShell .pageFrame :is(.weekSelector,.calendarHeader,.exercisePickerList,.exerciseCompactRow) button{min-height:44px;min-width:44px}
+.appShell .pageFrame :is(.builderDock,.draftFooter,.trainingControls,.finishReview .actions){border-radius:0;box-shadow:none;border:0;border-top:1px solid var(--rule);background:var(--paper)}
+.appShell .pageFrame :is(input,textarea,select){font-size:1rem}
+.appShell .pageFrame .home5{display:flex;flex-direction:column;gap:0;max-width:660px;margin:auto}
+.athleteDate{position:relative;padding:18px 0 14px}
+.appShell .pageFrame .athleteDate h1{font-size:clamp(2.7rem,12.6vw,4.1rem);margin:3px 0 0;text-transform:none;text-wrap:wrap;max-width:80%}
+.athleteDate button{position:absolute;right:0;top:16px}
+.appShell .pageFrame .home5 .weekLedger{border:0;padding:4px 0 12px;gap:9px}
+.weekLedger .line5 strong,.weekLedger small{font-size:.8rem;color:var(--muted)}
+.appShell .weekLedger .days5 button{color:var(--ink);font-weight:700;border-radius:3px;gap:3px;padding:5px 0;font-size:.83rem;min-height:52px}
+.appShell .weekLedger .days5 b{border:none;outline:none;border-radius:0;font-size:1rem;line-height:1.15;width:auto;height:auto;padding-bottom:3px;background:none;color:inherit}
+.appShell .weekLedger .days5 .due{border-bottom:2px solid var(--accent)}
+.appShell .weekLedger .days5 .hit{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.appShell .weekLedger .days5 button.now{background:var(--action);color:white}
+.appShell .weekLedger .now .due{border-color:white}
+.rankBelt{height:clamp(42px,13vw,72px);background:url(/belt-weave.webp) right center/100% 100% no-repeat;margin:0 -16px 14px}
+.appShell .pageFrame .home5 .hero5{padding:0 0 18px;border:0;background:transparent;border-radius:0;gap:9px;color:var(--ink);box-shadow:none}
+.appShell .hero5:before{content:none}
+.appShell .home5 .hero5 small{font-size:.8rem;font-weight:700;color:var(--accent)}
+.appShell .home5 .hero5 h2{margin:0;font-size:clamp(2.1rem,10.6vw,3.2rem);line-height:1.05}
+.appShell .home5 .hero5 p{font-size:.9rem;color:var(--muted);margin:0;font-weight:650}
+.appShell .home5 .hero5 button,.appShell .workoutSummary .wide,.appShell .trainingControls button.logNow{width:100%;text-transform:uppercase;letter-spacing:.095em;font-size:1rem;min-height:54px;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--action);color:#fff}
+.trainingList{padding:0;margin:4px 0 8px;list-style:none}
+.trainingList li,.liftReview>div{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:45px;border-bottom:1px solid var(--rule);padding:9px 0;font-size:.94rem}
+.trainingList li b{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.035em;font-size:.86rem}
+.trainingList li span:first-child{color:var(--muted);font-size:.82rem}
+.trainingList li span:last-child{font-weight:650}
+.liftReview small{display:block;margin-top:5px}
+.liftReview>div>*{min-width:0;overflow-wrap:anywhere}
+.liftReview span{text-align:right}
+.appShell .workoutSummary .saveStamp,.appShell .workoutSummary .resultValue{color:var(--accent)}
+.saveStamp{display:flex;align-items:center;gap:7px}
+.workoutSummary .resultValue{font:700 clamp(3rem,16vw,6rem)/1.2 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.appShell .pageFrame .workoutSummary{max-width:680px;margin:auto;display:grid;gap:16px}
+.appShell .workoutSummary h2,.appShell .workoutSummary p{margin:0}
+.setOutcome{border-top:1px solid var(--rule);padding-top:18px}
+.setOutcome progress{appearance:none;display:block;width:100%;height:10px;margin-top:9px;accent-color:var(--action);border:none;background:var(--rule)}
+.setOutcome progress::-webkit-progress-bar{background:var(--rule)}
+.setOutcome progress::-webkit-progress-value{background:var(--action)}
+.chartKey b:first-child{color:var(--accent)}
+.chartKey b:last-child{color:#326482}
+.night5 .chartKey b:last-child{color:#a1dbf8}
+.focusedLift{display:flex;flex-direction:column}
+.focusedLift .liftFocus{order:-3}
+.focusedLift .periodTabs{order:-2}
+.focusedLift .liftProgressPanel{order:-1}
+.liftFocus{border-top:4px solid var(--ink);padding:14px 0}
+.liftFocus h2{margin:0}
+.loginPage .loginVisual{background:#121114;color:#fff;border-radius:0}
+.loginPage .loginVisual h1{color:#fff;text-transform:uppercase}
+.loginVisual:after{content:"";display:block;width:100%;height:48px;background:url(/belt-weave.webp) center/100% 100%;margin-top:20px}
+/* Training mode keeps one dominant action in thumb reach. */
+.appShell .page-session .focusedWorkout{gap:10px;max-width:650px;margin:auto;padding-bottom:245px}
+.appShell .page-session .focusedWorkoutTop{padding:6px 0 12px;border-bottom:1px solid var(--ink);background:var(--paper);border-radius:0}
+.appShell .page-session .focusedWorkoutTop h2{font-size:1rem;text-align:center}
+.appShell .page-session .focusedWorkoutTop :is(p,.tag),.appShell .page-session .sessionProgressBar{display:none}
+.appShell .page-session .currentExerciseCard{border:none;padding:6px 0}
+.appShell .page-session .currentExerciseHeader{align-items:center;border-bottom:1px solid var(--rule);padding:0 0 14px}
+.appShell .page-session .currentExerciseHeader h3{font-size:clamp(2.25rem,11vw,3.8rem);line-height:1.08;letter-spacing:-.02em;margin:8px 0}
+.appShell .page-session .currentExerciseHeader p{font-size:.87rem}
+.appShell .page-session .set5{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px;margin:16px 0}
+.appShell .page-session .set5>:not(.counter5){grid-column:1/-1}
+.appShell .page-session .set5>.line5 strong{font-size:.86rem;text-transform:uppercase;letter-spacing:.065em}
+.wovenProgress{display:flex;gap:6px;height:18px}
+.wovenProgress i{flex:1;border-radius:3px;background:var(--rule)}
+.wovenProgress .current,.wovenProgress .filled{background-image:url(/belt-weave.webp);background-size:400% 100%;background-position:left}
+.wovenProgress i.current{background-color:var(--action);background-position:90% 50%;background-size:1200% 100%;background-blend-mode:screen}
+.appShell .page-session .counter5{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-content:start}
+.appShell .page-session .counter5 :is(span,input){grid-column:1/-1;text-align:center;color:var(--ink)}
+.appShell .page-session .counter5 span{grid-row:1;letter-spacing:.095em;font-size:.88rem;font-weight:800;text-transform:uppercase}
+.appShell .page-session .counter5 input{grid-row:2;width:100%;min-width:0;height:auto;padding:3px 0 14px;line-height:1.12;border:none;border-radius:0;background:transparent;font:700 clamp(2.7rem,14vw,4.5rem)/1.18 var(--display);appearance:textfield;scroll-margin:96px 0 220px}
+.appShell .counter5 input::-webkit-inner-spin-button{appearance:none}
+.appShell .page-session .counter5 button{grid-row:3;min-width:0;min-height:48px;width:100%;border:1px solid var(--rule);border-radius:4px 0 0 4px;background:var(--paper);color:var(--ink);font-size:1.55rem;font-weight:500}
+.appShell .page-session .counter5 button:last-child{border-left:0;border-radius:0 4px 4px 0}
+.appShell .counter5 input[aria-invalid=true]{outline:2px solid var(--accent)}
+#set-error{margin:0;color:var(--accent);font-weight:650}
+.appShell .set5>details{border:none;border-top:1px solid var(--rule);background:none;padding:0}
+.appShell .set5>details summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:.91rem;background:none;padding:6px 0}
+.appShell .set5 .exerciseChooser{grid-row:4}
+.appShell .page-session .trainingControls{max-width:650px;padding:6px 10px calc(5px + env(safe-area-inset-bottom))}
+.appShell .page-session .trainingControls .workoutDock{padding:0;border:0;background:none;box-shadow:none;gap:5px}
+.appShell .page-session .trainingControls .restTimer{display:flex;align-items:center;gap:8px;justify-content:flex-start}
+.appShell .page-session .restTimer>div{display:flex;align-items:center;gap:8px}
+.appShell .page-session .restTimer>div span{display:block;font-weight:600;font-size:.82rem}
+.appShell .page-session .restTimer select{margin-left:auto;width:auto;height:40px;min-height:40px;font-size:.9rem}
+.appShell .page-session .restTimer button{min-width:50px}
+.appShell .page-session .restTimer.resting b{color:var(--accent);font-size:1.9rem;font-family:var(--display)}
+.appShell .page-session .liveActions:has([hidden]){grid-template-columns:1fr}
+.appShell .page-session .liveActions button.secondary{background:transparent;border:0;color:var(--muted);min-height:44px;font-size:.87rem}
+.appShell .page-session .liveActions button.primary{min-height:50px}
+.appShell .page-session .finishReview .actions{background:var(--paper)}
+.appShell .page-session .liftReview button{font-size:.82rem}
+.appShell .page-session .logSaved:not(:empty){background:transparent;color:var(--ink);border:0;padding:4px}
+@media(max-width:460px){
+ .appShell .pageFrame{padding-inline:16px}
+ .appShell .tabs5 button span{font-size:.625rem}
+ .appShell .calendarBoard .weekStrip button{min-width:0}
+ .appShell .pageFrame .exercisePickerList button{white-space:normal}
+}
+@media(max-height:720px) and (max-width:540px){
+ .appShell .page-session .set5{gap:7px 14px;margin:8px 0}
+ .appShell .page-session .counter5 input{font-size:2.65rem;padding-bottom:6px}
+ .appShell .page-session .currentExerciseHeader h3{font-size:2rem}
+ .appShell .page-session .currentExerciseHeader{padding-bottom:6px}
+ .appShell .page-session .currentExerciseHeader p{display:inline-block;margin-right:8px}
+ .appShell .page-session .focusedWorkout{gap:5px}
+ .appShell .page-session .restTimer>div span{font-size:.75rem}
+ .appShell .home5 .hero5 h2{font-size:2rem}
+ .athleteDate{padding:9px 0}
+ .appShell .pageFrame .athleteDate h1{font-size:2.6rem}
+ .rankBelt{height:36px;margin-bottom:10px}
+ .trainingList li{min-height:36px;padding:6px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .wovenProgress i.filled{animation:stitch-in .25s ease-out}
+ @keyframes stitch-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
