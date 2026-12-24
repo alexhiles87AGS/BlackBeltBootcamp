@@ -1,7 +1,7 @@
 name: BlackBelt iPhone
 on:
   push:
-    branches: [main, feature/bootcamp-51, feature/bootcamp-52, feature/bootcamp-53, feature/signing-53, feature/signing-runner-53]
+    branches: [main, feature/bootcamp-51, feature/bootcamp-52, feature/bootcamp-53, feature/signing-53, feature/signing-runner-53, feature/outdoor-activities]
     paths: ['native/**', '.github/workflows/iphone.yml']
   workflow_dispatch:
     inputs:
