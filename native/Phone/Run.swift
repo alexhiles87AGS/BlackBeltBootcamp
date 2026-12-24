@@ -54,7 +54,7 @@ struct RunRecord: Codable, Identifiable {
             guard dt > 0 else {return false}
             if dt > 25 { tracks.append([]) }
             else {
-                guard d >= 3, d/dt <= 12 else {return false}
+                guard fix.speed != 0, d >= 3, d/dt <= 12 else {return false}
                 if stats?.riding == true { stats?.buggy += d }
                 let threshold = Double(splits.count+1)*1000
                 if metres+d >= threshold {
@@ -70,6 +70,7 @@ struct RunRecord: Codable, Identifiable {
     }
 }
 
+#if os(iOS)
 @MainActor final class RunTracker:NSObject,ObservableObject,CLLocationManagerDelegate {
     private let gps = CLLocationManager()
     private let sensor = Sensors()
@@ -125,7 +126,7 @@ struct RunRecord: Codable, Identifiable {
                 if self.active && !self.paused {
                     self.run.stats?.record(value, previous:self.bpm, interval:now.timeIntervalSince(self.lastBeat))
                 }
-                self.bpm = value; self.lastBeat = now
+                self.bpm = self.paused ? nil : value; self.lastBeat = now
             }
         }
         sensor.findOutdoor()
@@ -218,7 +219,7 @@ struct RunRecord: Codable, Identifiable {
             let gap = previous.map {fix.timestamp.timeIntervalSince($0.timestamp)} ?? 100
             guard run.append(fix,from:previous,elapsed:time) else {continue}
             previous = fix;message = "GPS ±\(Int(fix.horizontalAccuracy)) m"
-            if gap > 25 { samples.removeAll();livePace = nil;outsideSince = nil;cue = "" }
+            if gap > 12 { samples.removeAll();livePace = nil;outsideSince = nil;cue = "" }
             if count < run.splits.count && voice {
                 audio.play(.kilometre);lastAlert = time
             }
@@ -519,7 +520,8 @@ struct RunScreen: View {
             }
             Text(golf ? "Buggy · "+distance(tracker.run.stats?.buggy ?? 0) : "Avg pace "+paceText(avg)).font(.subheadline.bold())
             if tracker.alerts && !golf {
-                Text("Target "+paceText(Double(tracker.target))+" · "+(tracker.pace(date) == nil ? "–" : tracker.cue)).font(.caption)
+                let status = tracker.pace(date) == nil ? "–" : tracker.cue
+                Text("Target "+paceText(Double(tracker.target))+" · "+status).font(.caption)
             }
         }.padding(16).foregroundStyle(.white)
         .background(LinearGradient(colors:[Color(red:0.03,green:0.06,blue:0.15),Color(red:0.20,green:0.035,blue:0.13),wine],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:22))
@@ -550,3 +552,4 @@ struct RunScreen: View {
         }.font(.headline).lineLimit(1).minimumScaleFactor(0.68).padding(12).background(.regularMaterial)
     }
 }
+#endif
