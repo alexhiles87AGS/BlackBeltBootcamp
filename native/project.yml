@@ -34,8 +34,8 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSLocationWhenInUseUsageDescription: Record distance, pace and your route while you run.
-        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: Track your route and distance during runs, walks and golf rounds.
+        UIBackgroundModes: [location, bluetooth-central]
         CFBundleURLTypes:
           - CFBundleURLSchemes: [blackbeltbootcamp]
         NSFaceIDUsageDescription: Unlock your training session on this iPhone.
