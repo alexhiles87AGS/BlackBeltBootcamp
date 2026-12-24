@@ -1,7 +1,7 @@
 name: BlackBelt iPhone
 on:
   push:
-    branches: [feature/bootcamp-51, feature/bootcamp-52, feature/bootcamp-53]
+    branches: [main, feature/bootcamp-51, feature/bootcamp-52, feature/bootcamp-53]
     paths: ['native/**', '.github/workflows/iphone.yml']
   workflow_dispatch:
     inputs:
@@ -15,24 +15,27 @@ on:
         options:
           - macos-26-intel
           - macos-26
-        default: macos-26-intel
+        default: macos-26
 permissions:
   contents: read
 jobs:
   apple-build:
-    if: github.event_name != 'workflow_dispatch' || !inputs.upload || github.ref != 'refs/heads/main'
-    runs-on: macos-26
+    if: (github.event_name == 'push' && github.ref != 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && !inputs.upload)
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+      - run: bash native/install-generator.sh
       - run: bash native/build.sh
   testflight:
-    if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.upload) ||
+       (github.event_name == 'push' && github.event.before == 'a20e30cd85707202deed57ed04f7b02439f11f1d' && startsWith(github.event.head_commit.message, 'Bootcamp 5.3 private beta [upload-53]') && github.repository == 'alexhiles87AGS/BlackBeltBootcamp'))
     environment: testflight
-    runs-on: ${{ inputs.mac == 'macos-26' && 'macos-26' || 'macos-26-intel' }}
+    runs-on: ${{ inputs.mac == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
@@ -42,7 +45,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm run check
-      - run: HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+      - run: bash native/install-generator.sh
       - run: bash native/build.sh
       - run: bash native/build.sh testflight
         env:
