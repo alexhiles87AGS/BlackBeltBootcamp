@@ -1,3 +1,4 @@
+import {Devices,Readiness,Trends} from "./performance/Devices"
 import {Insight,Check as DailyCheck} from "./v5/Insight"
 import {Pair,PhoneSettings} from "./v5/Connect"
 import {catalogue,readCatalogue,matchesSearch,defaults} from './v5/discovery'
@@ -56,7 +57,7 @@ const NAV: { page: Page; label: string; icon: React.ReactNode; roles?: string[];
   { page: 'import', label: 'Exercise Import', icon: <Database size={18}/>, roles: ['admin','coach'], group: 'Admin' },
 ];
 
-const APP_VERSION = '5.1.0';
+const APP_VERSION = '5.2.0';
 
 const cleanProfiles: AthleteProfile[] = [
   {
@@ -813,6 +814,7 @@ function App() {
       {['calendar','today','builder','library','fma'].includes(page)&&<nav className="trainingNav" aria-label="Training tools">{([['calendar','Calendar',CalendarDays],['builder','Builder',Dumbbell],['library','Exercises',Library],['fma','Classes',Shield]] as const).map(([id,label,Icon])=><button key={id} aria-current={page===id?'page':undefined} className={page===id?'active':''} onClick={()=>go(id)}><Icon size={17}/>{label}</button>)}</nav>}
       {page!=='dashboard' && page!=='session' && <PageIntro page={page} title={activeTitle} profile={profile} />}
       {page==='dashboard'&&finishedSummary&&<WorkoutSummary summary={finishedSummary} onDone={()=>setFinishedSummary(null)} onProgress={()=>{setFinishedSummary(null);go('stats')}}/>}
+      {page==='dashboard'&&!finishedSummary&&<Readiness/>}
       {page==='dashboard'&&!finishedSummary&&!coach&&<AthleteHome {...hub} quick={quick} plans={plans} open={openSession}/>}
       {page==='dashboard'&&!finishedSummary&&coach&&<div className="five duo5"><button onClick={()=>go('journal')}>Coach notes &amp; goals</button><button onClick={()=>go('gym')}>My gym</button></div>}
       {page==='dashboard'&&!finishedSummary&&coach&& <Dashboard logs={visibleLogs} events={visibleEvents} badges={liveBadges} profile={profile} focusText={dashboardFocusText} target={targetForProfile} nutritionEntries={nutritionForProfile} plans={plans} setPage={go} openSession={openSession}/>}
@@ -820,7 +822,8 @@ function App() {
       {page==='gym'&&<Gym exercises={discoverable} logs={visibleLogs} events={visibleEvents} notes={feed.rows.filter(r=>r.athlete_id===profile.remote_id)} onPlay={e=>setVideo({url:safeVideo(e),title:titleCase(e.name)})}/>}
       {page==='dashboard'&&!finishedSummary&&coach&&<DailyCheck/>}
       {page==='stats'&&<><Insight events={visibleEvents} logs={visibleLogs} catalogue={trainingExercises}/><Pair/></>}
-      {page==='profile'&&<PhoneSettings/>}
+      {page==='profile'&&<><Devices/><PhoneSettings/></>}
+      {page==='stats'&&<Trends/>}
       {page==='stats'&&<Milestones {...hub}/>}
       {page==='profile'&&<div className="five tile5"><h3>{profile.name} · {profile.belt_rank||'Athlete'}</h3><div className="duo5"><button onClick={()=>go('journal')}>Journal &amp; goals</button><button onClick={()=>go('badges')}>Achievements</button><button onClick={()=>{setStorage('night5',!night);setNight(!night)}}>{night?'Light':'Dark'} mode</button><button onClick={handleLogout}>Sign out</button><MusicButton label/></div><Usage/></div>}
       {page==='session'&&activeSession&&feed.rows.filter(r=>r.kind==='Coach'&&r.session_id===(activeSession.remote_id||activeSession.id)).map(r=><p key={r.id} className="five tile5">Coach · {r.title} {r.detail}</p>)}
