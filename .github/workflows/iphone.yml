@@ -1,7 +1,7 @@
 name: BlackBelt iPhone
 on:
   push:
-    branches: [main, feature/bootcamp-51, feature/bootcamp-52, feature/bootcamp-53, feature/signing-53]
+    branches: [main, feature/bootcamp-51, feature/bootcamp-52, feature/bootcamp-53, feature/signing-53, feature/signing-runner-53]
     paths: ['native/**', '.github/workflows/iphone.yml']
   workflow_dispatch:
     inputs:
@@ -33,9 +33,9 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.upload) ||
-       (github.event_name == 'push' && github.event.before == '83d59f15746fba4090d022bd4da817724d18328c' && startsWith(github.event.head_commit.message, 'Bootcamp 5.3 private beta [upload-53]') && github.repository == 'alexhiles87AGS/BlackBeltBootcamp'))
+       (github.event_name == 'push' && github.event.before == '3f4bdd73edd7d6827a362d3783843e88839a7292' && startsWith(github.event.head_commit.message, 'Bootcamp 5.3 private beta [upload-53]') && github.repository == 'alexhiles87AGS/BlackBeltBootcamp'))
     environment: testflight
-    runs-on: ${{ inputs.mac == 'macos-26-intel' && 'macos-26-intel' || 'macos-26' }}
+    runs-on: ${{ inputs.mac == 'macos-26' && 'macos-26' || 'macos-26-intel' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
