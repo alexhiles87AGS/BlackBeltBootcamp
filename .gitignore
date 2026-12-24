@@ -8,3 +8,12 @@ qa43/
 qa-original-vite.config.txt
 qa43-original-vite.config.txt
 *.tsbuildinfo
+
+__pycache__/
+*.p8
+*.p12
+*.mobileprovision
+native/*.xcodeproj/
+native/*/Assets.xcassets/
+native/*/Info.plist
+native/Phone/Bootcamp.entitlements
