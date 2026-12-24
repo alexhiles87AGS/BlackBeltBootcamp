@@ -135,7 +135,7 @@ export function Insight({
       </div>
       <div className="choices51 metrics51">
         {[
-          [r.done + "/" + r.total, "Sessions"],
+          [r.done + "/" + r.total, "Attended"],
           [r.days, "Active days"],
           [r.sets, "Sets"],
         ].map(([v, k]) => (
@@ -163,7 +163,7 @@ export function Insight({
           ))}
         </div>
       )}
-      <h3>Muscle recovery map</h3>
+      <h3>Days since training each muscle</h3>
       <p>
         Days since the last logged exercise for each area, as of{" "}
         {dayLabel(r.until)}. Training recency can’t tell you whether you’ve
