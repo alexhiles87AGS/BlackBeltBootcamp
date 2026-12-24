@@ -24,7 +24,10 @@ key="$d/AuthKey_$ASC_KEY_ID.p8"
 printf '%s\n' "$ASC_PRIVATE_KEY" > "$key"
 unset ASC_PRIVATE_KEY
 auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-xcodebuild "${args[@]}" "${auth[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic -archivePath "$d/Bootcamp.xcarchive" archive
+# Preserve target entitlements with local ad hoc signatures during archive.
+# Request Apple distribution signing only at export, without development devices.
+xcodebuild "${args[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+  CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES -archivePath "$d/Bootcamp.xcarchive" archive
 plutil -create xml1 "$d/export.plist"
 plutil -insert method -string app-store-connect "$d/export.plist"
 plutil -insert destination -string upload "$d/export.plist"
