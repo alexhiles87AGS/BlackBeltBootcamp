@@ -764,9 +764,9 @@ function App() {
         </section>
         {target&&<CoachingOverview athletes={roster} events={events} logs={logs} hidePicker/>}
       </div>}
-      {page==='dashboard'&&!finishedSummary&&!coaching&&<Readiness/>}
       {page==='dashboard'&&!finishedSummary&&!coach&&<AthleteHome {...hub} quick={quick} plans={plans} open={openSession}/>}
       {page==='dashboard'&&!finishedSummary&&coach&&!coaching&& <Dashboard logs={visibleLogs} events={visibleEvents} badges={liveBadges} profile={profile} focusText={dashboardFocusText} target={targetForProfile} nutritionEntries={nutritionForProfile} plans={plans} setPage={go} openSession={openSession}/>}
+      {page==='dashboard'&&!finishedSummary&&!coaching&&<Readiness/>}
       {page==='dashboard'&&!finishedSummary&&coach&&!coaching&&<div className="five duo5"><button onClick={()=>go('journal')}>Fight journal</button><button onClick={()=>go('gym')}>My gym</button></div>}
       {page==='journal'&&<Journal {...hub} events={coach?events:visibleEvents} coach={coach} athletes={athletes}/>}
       {page==='bjj'&&<Bjj/>}
