@@ -87,7 +87,7 @@ export function Food({ fill }: { fill: (v: Record<string, string>) => void }) {
     }
   }
   return (
-    <details className="five">
+    <details id="scan53" className="five">
       <summary>Barcode or food photo</summary>
       <label>
         Scan a barcode on this device

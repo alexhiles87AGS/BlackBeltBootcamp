@@ -1,0 +1,90 @@
+.addSessionPanel summary,
+.five.tile5 summary,
+.five details.tile5 summary {
+  font-size: 1.05rem;
+  font-weight: 750;
+  cursor: pointer;
+  padding-block: 8px;
+}
+.five details.tile5:not([open]),
+details.five.tile5:not([open]) {
+  display: block;
+}
+.addSessionPanel .calendarForm,
+.next53 .duo5 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 16px;
+}
+.addSessionPanel .calendarForm > label,
+.next53 label {
+  min-width: 0;
+  grid-column: auto;
+}
+.addSessionPanel .calendarForm > label.fullSpan {
+  grid-column: 1/-1;
+}
+.addSessionPanel .calendarForm :is(input, select),
+.next53 :is(input, select) {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+}
+.libraryToolbarCompact .libraryMode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workoutBuilderV4 > .builderDock {
+  position: fixed;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  width: min(92vw, 560px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+}
+.builderDock summary {
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+}
+.builderDock ol {
+  max-height: 32vh;
+  overflow: auto;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  padding-left: 22px;
+}
+.workoutBuilderV4:has(.builderDock) {
+  padding-bottom: 110px;
+}
+@media (max-width: 540px) {
+  .addSessionPanel .calendarForm,
+  .next53 .duo5 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .addSessionPanel .calendarForm > label {
+    grid-column: 1/-1 !important;
+  }
+}
+body:has(.builderDock) .actionNotice.visible {
+  top: calc(78px + env(safe-area-inset-top));
+  bottom: auto;
+}
+.prompt5 .line5 span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prompt5 .line5 small {
+  display: block;
+}
+.prompt5 .line5 {
+  flex-wrap: wrap;
+}
+.prompt5 .line5 span {
+  flex: 1 1 110px;
+}

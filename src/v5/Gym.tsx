@@ -1,3 +1,4 @@
+import { Coach } from "../next/Coach";
 import React, { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { storage, setStorage } from "../services/cache";
@@ -33,12 +34,13 @@ export function Gym({
 }) {
   const [gear, setGear] = useState(kit),
     [place, pick] = useState(station() || "smith machine"),
-    [total, T] = useState("60"),
-    [bar, B] = useState("");
+    [total, T] = useState(() => storage<string>("plateTotal", "60")),
+    [bar, B] = useState(() => storage<string>("plateBar", ""));
   const [stock, S] = useState(() => storage("pairs", ""));
   const [stack, C] = useState(() => storage("v5stack", "")),
     [search, Q] = useState("");
   const [query, ask] = useState("");
+  const [saved, report] = useState("");
   const pairs =
     bar && +total - +bar <= 200 ? plates(+total, +bar, stock) : null;
   const extra = [...new Set([...gear, ...exercises.map(equipment)])].filter(
@@ -88,9 +90,18 @@ export function Gym({
         .every((x) => e.name.toLowerCase().includes(x.replace(/[^a-z]/g, ""))),
     );
   const recent = sorted.find((l) =>
-      found.some((e) => (e.exercise_id === l.exercise_id || e.previousIds?.includes(l.exercise_id))),
+      found.some(
+        (e) =>
+          e.exercise_id === l.exercise_id ||
+          e.previousIds?.includes(l.exercise_id),
+      ),
     ),
-    ex = found.find((e) => (e.exercise_id === recent?.exercise_id || e.previousIds?.includes(recent?.exercise_id))) || found[0];
+    ex =
+      found.find(
+        (e) =>
+          e.exercise_id === recent?.exercise_id ||
+          e.previousIds?.includes(recent?.exercise_id),
+      ) || found[0];
   const history = (l: WorkoutLog) =>
     l.date +
     " · " +
@@ -117,6 +128,13 @@ export function Gym({
             </button>
           ))}
         </div>
+        <Coach
+          key={query + gear.join()}
+          exercises={exercises}
+          gear={gear}
+          logs={sorted}
+          question={query}
+        />
         {q && (
           <div role="status">
             {q.includes("today") ? (
@@ -156,8 +174,8 @@ export function Gym({
           </div>
         )}
       </section>
-      <section className="tile5">
-        <h3>Home gym</h3>
+      <details className="tile5">
+        <summary>Home gym · {gear.length} equipment types</summary>
         <small>
           {gear.length} selected · Changes apply to this profile on this device.
         </small>
@@ -255,7 +273,11 @@ export function Gym({
           onChange={(e) => Q(e.target.value)}
         />
         {matches.map((e) => {
-          const last = sorted.find((l) => l.exercise_id === e.exercise_id || e.previousIds?.includes(l.exercise_id));
+          const last = sorted.find(
+            (l) =>
+              l.exercise_id === e.exercise_id ||
+              e.previousIds?.includes(l.exercise_id),
+          );
           return (
             <details key={e.exercise_id}>
               <summary>{e.name}</summary>
@@ -272,16 +294,23 @@ export function Gym({
             No direct matches. For accessories, select the main machine or bar.
           </p>
         )}
-      </section>
+      </details>
       <section className="tile5">
         <h3>Plate calculator</h3>
+        <p>
+          Enter the total including the bar. For 60 kg with a 20 kg bar, load 20
+          kg on each side. Include a pair twice if you own four of that plate.
+        </p>
         <div className="duo5">
           <label>
             Total kg
             <input
               type="number"
               value={total}
-              onChange={(e) => T(e.target.value)}
+              onChange={(e) => {
+                T(e.target.value);
+                report("");
+              }}
             />
           </label>
           <label>
@@ -289,7 +318,10 @@ export function Gym({
             <input
               type="number"
               value={bar}
-              onChange={(e) => B(e.target.value)}
+              onChange={(e) => {
+                B(e.target.value);
+                report("");
+              }}
             />
           </label>
         </div>
@@ -300,7 +332,7 @@ export function Gym({
             value={stock}
             onChange={(e) => {
               S(e.target.value);
-              setStorage("pairs", e.target.value);
+              report("");
             }}
           />
         </label>
@@ -315,6 +347,38 @@ export function Gym({
                   : "Empty bar"
                 : "No exact combination"}
         </strong>
+        <button
+          onClick={() => {
+            if (
+              !bar ||
+              +bar < 0 ||
+              !total ||
+              +total < +bar ||
+              +total <= 0 ||
+              (stock.trim() &&
+                (stock.split(",").length > 60 ||
+                  stock
+                    .split(",")
+                    .some((n) => !(+n > 0 && Number.isInteger(+n * 100)))))
+            )
+              return report(
+                "Check weights and enter one positive weight per pair.",
+              );
+            setStorage("plateBar", bar);
+            setStorage("plateTotal", total);
+            setStorage("pairs", stock);
+            report(
+              storage("plateBar", null) === bar &&
+                storage("plateTotal", null) === total &&
+                storage("pairs", null) === stock
+                ? "Saved for this account on this device"
+                : "Unable to save on this device",
+            );
+          }}
+        >
+          Save plate setup
+        </button>
+        <small role="status">{saved}</small>
         <h3>Cable stack</h3>
         <select
           aria-label="Cable stack"

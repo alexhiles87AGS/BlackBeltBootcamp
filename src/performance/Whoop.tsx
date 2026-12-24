@@ -54,6 +54,7 @@ export function WhoopAccount({
       link("");
       enter("");
       change(!!result.linked);
+      if (!result.linked) window.dispatchEvent(new CustomEvent("steps53"));
       say(
         result.linked
           ? "Linked. Open Home for your latest scores."
@@ -77,8 +78,9 @@ export function WhoopAccount({
       <summary>WHOOP account · {enabled ? "Sync enabled" : "Optional"}</summary>
       <p>
         Separately from Bluetooth, allow BlackBelt to fetch recovery, sleep,
-        strain and workout scores on Home. Tokens are stored encrypted on the
-        server. Scores stay in memory.
+        strain, cycle steps and workout scores on Home. Tokens are stored
+        encrypted on the server. Only an optional widget snapshot of steps is
+        saved on this phone.
       </p>
       {enabled ? (
         <button
@@ -149,7 +151,12 @@ export function WhoopScores() {
     say("");
     try {
       const data = await api("sync", owner);
-      if (live.current && getCacheOwner() === owner) set(data.scores);
+      if (live.current && getCacheOwner() === owner) {
+        set(data.scores);
+        window.dispatchEvent(
+          new CustomEvent("steps53", { detail: data.scores }),
+        );
+      }
     } catch (e) {
       if (live.current) {
         set(null);
@@ -179,6 +186,10 @@ export function WhoopScores() {
       {message && <small role="status">{message}</small>}
       {s && (
         <>
+          <p>
+            WHOOP cycle steps ·{" "}
+            <b>{s.steps?.toLocaleString("en-GB") ?? "Unavailable"}</b>
+          </p>
           <small>Latest sleep · {date(s.date)}</small>
           <div className="metrics52">
             {[

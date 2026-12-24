@@ -171,6 +171,7 @@ export function catalogue(base: Exercise[]) {
     const name = renames[id] || raw.name;
     const e: Exercise = {
       ...raw,
+      created_at: raw.created_at || (!baseSet.has(raw) ? "2026-12-24" : undefined),
       name,
       aliases: name === raw.name ? [] : [raw.name],
       goals: goals(name),

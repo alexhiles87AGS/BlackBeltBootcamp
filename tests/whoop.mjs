@@ -32,12 +32,14 @@ const r = scores([
       },
     ],
   },
-  { records: [{ score: { strain: 0 } }] },
+  { records: [{ step_count: 0, score: { strain: 0 } }] },
   { records: [{ score: { strain: 8.2 } }] },
 ]);
 assert.equal(r.recovery, 88);
 assert.equal(r.minutes, 3);
 assert.equal(r.strain, 0);
+assert.equal(r.steps,0);
+for(const x of [null,-2,12.5,8134]) assert.equal(scores([{records:[]},{records:[]},{records:[{step_count:x}]},{records:[]}]).steps,x===8134?x:undefined);
 assert.equal(r.workouts[0].strain, 8.2);
 const empty = scores(Array.from({ length: 4 }, () => ({ records: [] })));
 assert.equal(empty.recovery, undefined);
