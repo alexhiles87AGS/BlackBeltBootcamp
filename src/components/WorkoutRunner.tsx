@@ -183,6 +183,8 @@ export function WorkoutRunner({
   }, [awake]);
   const [buzz, vibrate] = useState(() => storage("v5buzz", false));
   const [busy, setBusy] = useState("");
+  const [invalid, invalidField] = useState<"weight"|"reps"|null>(null);
+  const [unlogged, markUnlogged] = useState<Record<string,ExerciseLogSet[]>>({});
   const [message, setMessage] = useState("");
   const sessionNotes = [draft.reaction, draft.notes.trim()]
     .filter(Boolean)
@@ -341,7 +343,9 @@ export function WorkoutRunner({
   function updateRows(id: string, next: ExerciseLogSet[]) {
     setDraft((prev) => ({ ...prev, rows: { ...prev.rows, [id]: next } }));
   }
+  useEffect(()=>invalidField(null),[draft.index,review]);
   function editRow(index: number, field: "reps" | "weight", value: string) {
+    if (invalid === field) invalidField(null);
     updateRows(
       current.exercise_id,
       rows.map((r, i) =>
@@ -399,14 +403,14 @@ export function WorkoutRunner({
     if (busy) return;
     const row = rows[index];
     if (!String(row.reps || "").match(/^\d+$/) || Number(row.reps) <= 0) {
-      announce("Enter the reps completed, or use Complete without numbers.");
+      invalidField("reps"); document.getElementById("set-reps")?.focus();
       return;
     }
     if (
       row.weight !== "" &&
       (!Number.isFinite(Number(row.weight)) || Number(row.weight) < 0)
     ) {
-      announce("Enter a valid weight of zero or more.");
+      invalidField("weight"); document.getElementById("set-weight")?.focus();
       return;
     }
     setBusy(`set-${index}`);
@@ -490,15 +494,28 @@ export function WorkoutRunner({
   }
   async function quickComplete() {
     if (busy) return;
+    if (!window.confirm("Finish this exercise without logging the remaining sets? Saved sets stay logged. You can undo this before finishing the workout.")) return;
+    markUnlogged(prev=>({...prev,[current.exercise_id]:rows}));
     setBusy("quick");
     try {
       const kept = rows.filter((r) => r.completed);
       updateRows(current.exercise_id, kept);
       const saved = await persist(current, kept, true);
+      if (saved.sync_state==="failed") updateRows(current.exercise_id, rows);
       announce(syncMessage(saved, "Exercise"));
     } finally {
       setBusy("");
     }
+  }
+  async function restoreRows() {
+    const previousRows=unlogged[current.exercise_id];
+    if (!previousRows || busy) return;
+    setBusy("restore");
+    try {
+      updateRows(current.exercise_id,previousRows);
+      const saved=await persist(current,previousRows,false);
+      announce(syncMessage(saved,"Exercise reopened"));
+    } finally { setBusy(""); }
   }
   function nextExercise() {
     setDraft((prev) => ({
@@ -532,6 +549,13 @@ export function WorkoutRunner({
       "Previous performance copied. Check the numbers before completing each set.",
     );
   }
+  const breakdown=exercises.map((e,i)=>{
+    const entries=draft.rows[e.exercise_id]||[];
+    const logged=entries.filter(r=>r.completed);
+    const planned=plan?.exercises[i]?.planned_sets || unlogged[e.exercise_id]?.length || entries.length;
+    const details=logged.map(r=>(r.weight ? r.weight+" kg × " : "")+(r.reps||"–")).join(" · ");
+    return {name:title(e.name),planned,logged:logged.length,details,weighted:logged.some(r=>Number(r.weight)>0),status:logged.length ? logged.length+" of "+planned : finished(e)?"No numbers":"Skipped"};
+  });
   async function finish() {
     if (busy) return;
     setBusy("finish");
@@ -608,6 +632,8 @@ export function WorkoutRunner({
         completed,
         total: exercises.length,
         sets: allSets.length,
+        breakdown,planned:breakdown.reduce((n,r)=>n+r.planned,0),
+        lift:{date:session.date,name:(breakdown.find(r=>r.weighted)||breakdown.find(r=>r.logged))?.name||""},
         skipped: remaining.map((e) => title(e.name)),
         volume,
         minutes: Math.max(
@@ -663,34 +689,12 @@ export function WorkoutRunner({
           }}
         />
       </div>
-      <div className="exerciseQueue" aria-label="Workout exercises">
-        {exercises.map((e, i) => (
-          <button
-            key={e.exercise_id}
-            className={`${i === draft.index ? "current" : ""} ${finished(e) ? "done" : ""}`}
-            onClick={() => {
-              setDraft((p) => ({ ...p, index: i }));
-              window.scrollTo(0, 0);
-            }}
-          >
-            <span>{finished(e) ? "✓" : i + 1}</span>
-            <b>{title(e.name)}</b>
-            <em>
-              {i === draft.index
-                ? "Current"
-                : finished(e)
-                  ? "Complete"
-                  : "Up next"}
-            </em>
-          </button>
-        ))}
-      </div>
       {!review ? (
         <article className="currentExerciseCard">
           <div className="currentExerciseHeader">
             <div>
               <span className="eyebrow">
-                Exercise {draft.index + 1} of {exercises.length}
+                {String(draft.index+1).padStart(2,"0")} / {String(exercises.length).padStart(2,"0")}
               </span>
               <h3>{title(current.name)}</h3>
               <p>
@@ -778,14 +782,17 @@ export function WorkoutRunner({
                   <strong>
                     Set {focus + 1} of {rows.length}
                   </strong>
-                  <small>Check suggested values</small>
+                  <small>Check values</small>
+                </div>
+                <div className="wovenProgress" aria-hidden="true">
+                  {rows.map((r,index)=><i key={index} className={r.completed?"filled":index===focus?"current":""}/>)}
                 </div>
                 {(["weight", "reps"] as const).map((field) => {
                   const step = field === "weight" ? 2.5 : 1;
                   const label = field === "weight" ? "Weight (kg)" : "Reps";
                   return (
                     <div key={field} className="counter5">
-                      <span>{label}</span>
+                      <span>{field==="weight"?"KG":"Reps"}</span>
                       <button
                         disabled={!!busy}
                         aria-label={"Decrease " + label}
@@ -812,6 +819,9 @@ export function WorkoutRunner({
                           ", " +
                           label
                         }
+                        id={"set-"+field}
+                        aria-invalid={invalid===field}
+                        aria-describedby={invalid===field?"set-error":undefined}
                         type="number"
                         inputMode={field === "weight" ? "decimal" : "numeric"}
                         min="0"
@@ -836,16 +846,11 @@ export function WorkoutRunner({
                     </div>
                   );
                 })}
-                <button
-                  className="hot5"
-                  disabled={!!busy}
-                  onClick={() => completeSet(focus)}
-                >
-                  {busy ? "Saving…" : "Complete set"} <CheckCircle2 />
-                </button>
+                {invalid && <p id="set-error" role="alert">{invalid==="reps"?"Enter at least 1 rep.":"Enter a weight of 0 kg or more."}</p>}
               </>
             ) : (
-              <strong>✓ Exercise complete</strong>
+              <div className="line5"><strong>Exercise complete</strong>
+                {unlogged[current.exercise_id] && <button disabled={!!busy} onClick={restoreRows}>Undo finish</button>}</div>
             )}
             {rows.map(
               (r, i) =>
@@ -860,7 +865,7 @@ export function WorkoutRunner({
                 ),
             )}
             <details>
-              <summary>Swap exercise &amp; timer settings</summary>
+              <summary>Set options</summary>
               {native && (
                 <button
                   aria-pressed={live}
@@ -925,8 +930,6 @@ export function WorkoutRunner({
                   Vibrate after rest · {buzz ? "On" : "Off"}
                 </button>
               )}
-            </details>
-          </div>
           <div className="setRowActions">
             <button
               disabled={!!busy}
@@ -960,23 +963,44 @@ export function WorkoutRunner({
               onClick={quickComplete}
               hidden={focus < 0}
             >
-              Complete without numbers
+              Finish exercise without logging remaining sets
             </button>
+          </div>
+            </details>
+            <details className="exerciseChooser">
+              <summary>{draft.index+1<exercises.length ? "Next · "+title(exercises[draft.index+1].name) : "All exercises"}</summary>
+      <div className="exerciseQueue" aria-label="Workout exercises">
+        {exercises.map((e, i) => (
+          <button
+            key={e.exercise_id}
+            className={`${i === draft.index ? "current" : ""} ${finished(e) ? "done" : ""}`}
+            onClick={() => {
+              setDraft((p) => ({ ...p, index: i }));
+              window.scrollTo(0, 0);
+            }}
+          >
+            <span>{finished(e) ? "✓" : i + 1}</span>
+            <b>{title(e.name)}</b>
+            <em>
+              {i === draft.index
+                ? "Current"
+                : finished(e)
+                  ? "Complete"
+                  : "Up next"}
+            </em>
+          </button>
+        ))}
+      </div>
+            </details>
           </div>
         </article>
       ) : (
         <section ref={reviewPanel} tabIndex={-1} className="panel finishReview">
           <h3>Review your session</h3>
-          <p>
-            {completed} of {exercises.length} exercises complete.{" "}
-            {remainingSets} unfinished sets.
-          </p>
-          {remaining.length > 0 && (
-            <div className="status">
-              Finishing now will record these exercises as skipped or partially
-              completed: {remaining.map((e) => title(e.name)).join(", ")}.
-            </div>
-          )}
+          <p>{remainingSets ? remainingSets+" "+(remainingSets===1?"set":"sets")+" left" : "All exercises reviewed"}</p>
+          <div className="liftReview">{breakdown.map((item,i)=>
+            <div key={i}><div><b>{item.name} · {item.status}</b><small>{item.details}</small></div>
+              <button onClick={()=>{setDraft(d=>({...d,index:i}));setReview(false);window.scrollTo(0,0)}}>Edit {item.name}</button></div>)}</div>
           <div className="five duo5">
             {[
               "Too easy",
@@ -1056,7 +1080,7 @@ export function WorkoutRunner({
           {feedback}
           <MusicStrip />
           <div className="workoutDock">
-            <div className="restTimer">
+            <div className={"restTimer"+(rest>0?" resting":"")}>
               <Clock />
               <div>
                 <span>Rest timer</span>
@@ -1101,8 +1125,11 @@ export function WorkoutRunner({
                 {draft.restEnd && rest > 0 ? "Pause" : "Start"}
               </button>
             </div>
+            {focus>=0 && <button className="primary logNow" disabled={!!busy} onClick={()=>completeSet(focus)}>
+              {busy?"Saving…":"Log set "+(focus+1)} <CheckCircle2/></button>}
             <div className="liveActions">
               <button
+                hidden={focus<0 && draft.index===exercises.length-1}
                 className={focus >= 0 ? "secondary" : "primary"}
                 disabled={
                   !!busy || (focus < 0 && draft.index === exercises.length - 1)
@@ -1117,12 +1144,11 @@ export function WorkoutRunner({
                 <ChevronRight />
               </button>
               <button
-                className="primary finishWorkoutButton"
+                className={(focus<0 && draft.index===exercises.length-1?"primary":"secondary")+" finishWorkoutButton"}
                 onClick={() => setReview(true)}
                 disabled={!!busy || review}
               >
-                <Trophy />
-                Finish workout
+                {focus<0 && draft.index===exercises.length-1 ? "Review workout" : "Finish workout"}
               </button>
             </div>
           </div>
@@ -1153,6 +1179,27 @@ export function WorkoutSummary({
   }, []);
   return (
     <section className="panel workoutSummary">
+      <div className="saveStamp" role="status">
+        <CheckCircle2 size={18}/>{summary.sync_state==="saved"?"Saved":"Saved on device · upload pending"} · {summary.skipped.length || summary.sets<summary.planned?"Partial session":"Session recorded"}
+      </div>
+      <h2>{summary.title}</h2>
+      <div className="resultValue">{summary.volume>0 ? summary.volume.toLocaleString("en-GB")+" kg" : summary.minutes+" min"}</div>
+      <strong>{summary.volume>0?"Total volume":"Training time"}</strong>
+      <div className="setOutcome">{summary.sets} of {summary.planned} sets logged
+        <progress max={Math.max(1,summary.planned)} value={summary.sets}/></div>
+      <div className="liftReview">{summary.breakdown.map((r:any,i:number)=><div key={i}><b>{r.name}</b><span>{r.details||r.status}</span></div>)}</div>
+      <p>{summary.minutes} min {summary.effort ? " · Effort "+summary.effort+"/10":""}</p>
+      <button className="primary wide" onClick={onProgress}>View progress</button>
+      {summary.bests.length > 0 && (
+        <div className="status">
+          <b>New working-weight best</b>
+          {summary.bests.map((b: string) => (
+            <p key={b}>{b}</p>
+          ))}
+        </div>
+      )}
+      {summary.notes && <blockquote>{summary.notes}</blockquote>}
+      <Results summary={summary} />
       {(window as any).webkit?.messageHandlers?.bootcamp &&
         !summary.watchManaged &&
         summary.sets > 0 &&
@@ -1170,53 +1217,12 @@ export function WorkoutSummary({
             {health || "Export to Apple Health"}
           </button>
         )}
-      <Trophy size={38} />
-      <span className="eyebrow">Session recorded</span>
-      <h2>{summary.title}</h2>
-      <p>
-        {summary.sync_state === "saved"
-          ? "Saved to your account."
-          : "Retained on this device. Check pending uploads before relying on another device."}
-      </p>
-      <div className="grid three">
-        <div className="kpi">
-          <span>Exercises complete</span>
-          <b>
-            {summary.completed}/{summary.total}
-          </b>
-        </div>
-        <div className="kpi">
-          <span>Completed sets</span>
-          <b>{summary.sets}</b>
-        </div>
-        <div className="kpi">
-          <span>Time</span>
-          <b>{summary.minutes} min</b>
-        </div>
-      </div>
-      <p>
-        {summary.volume.toLocaleString()} kg total volume
-        {summary.effort ? ` · Effort ${summary.effort}/10` : ""}
-      </p>
-      {summary.bests.length > 0 && (
-        <div className="status">
-          <b>New working-weight best</b>
-          {summary.bests.map((b: string) => (
-            <p key={b}>{b}</p>
-          ))}
-        </div>
-      )}
-      {summary.skipped.length > 0 && (
-        <p>Skipped or unfinished: {summary.skipped.join(", ")}</p>
-      )}
-      {summary.notes && <blockquote>{summary.notes}</blockquote>}
-      <Results summary={summary} />
       <WorkoutExport text={summary.exportText} />
       <div className="row actions">
-        <button className="primary" onClick={onDone}>
-          Back to Home
+        <button className="secondary" onClick={onDone}>
+          Back to Today
         </button>
-        <button onClick={onProgress}>View progress</button>
+
       </div>
     </section>
   );
