@@ -78,9 +78,9 @@ struct TrainingView: UIViewRepresentable {
                     try await builder.addMetadata([HKMetadataKeySyncIdentifier: id.uuidString, HKMetadataKeySyncVersion: 1])
                     try await builder.endCollection(at: end)
                     _ = try await builder.finishWorkout()
-                    view.evaluateJavaScript("window.dispatchEvent(new Event('healthSaved'))")
+                    _ = try? await view.evaluateJavaScript("window.dispatchEvent(new Event('healthSaved'))")
                 } catch {
-                    view.evaluateJavaScript("window.dispatchEvent(new Event('healthFailed'))")
+                    _ = try? await view.evaluateJavaScript("window.dispatchEvent(new Event('healthFailed'))")
                 }
             }
         })

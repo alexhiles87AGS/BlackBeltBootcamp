@@ -16,7 +16,7 @@ import UserNotifications
     }
     func send(_ detail: [String:Any]) {
         guard web?.url?.host == "blackbeltbootcamp.netlify.app", web?.url?.scheme == "https" else { return }
-        web?.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('phone51',{detail:data}))", arguments: ["data": detail], in: nil, contentWorld: .page, completionHandler: nil)
+        web?.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('phone51',{detail:data}))", arguments: ["data": detail], in: nil, in: .page, completionHandler: nil)
     }
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
         if optedIn { send(["token": token.map { String(format:"%02x",$0) }.joined()]) }
