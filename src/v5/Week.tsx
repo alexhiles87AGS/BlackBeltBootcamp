@@ -4,38 +4,78 @@ import { assist, kit } from "./Gym";
 import { getCacheOwner } from "../services/cache";
 import { todayISO } from "../services/domain";
 import { days, dates, split } from "../next/split";
-import type { Exercise } from "../types";
-type Day = { day: string; focus: string; items: Exercise[]; missing: string[] };
+import { prescription } from "../next/split";
+import type { ProgrammeExercise, Exercise } from "../types";
+type Day = {
+  day: string;
+  focus: string;
+  items: ProgrammeExercise[];
+  missing: string[];
+};
 export function WeekDraft({
   exercises,
-  open,
+  recipient,
+  profileKey,
+  picker,
+  occupied,
+  expanded,
   schedule,
   coach,
 }: {
   exercises: Exercise[];
-  open: (label: string, items: Exercise[]) => void;
+  recipient?: string;
+  profileKey: string;
+  picker?: React.ReactNode;
+  expanded: boolean;
+  occupied: (date: string, time: string) => string | undefined;
   coach: boolean;
   schedule: (rows: (Day & { date: string })[], time: string) => Promise<string>;
 }) {
-  const [selected, choose] = useState([
-    "Monday",
-    "Tuesday",
-    "Thursday",
-    "Saturday",
-  ]);
-  const [prompt, set] = useState("Strength using home equipment");
-  const [week, show] = useState<Day[]>([]);
-  const [start, from] = useState(todayISO()),
-    [time, at] = useState("18:00"),
-    [weeks, repeat] = useState(1);
+  const key = "week54:" + getCacheOwner() + ":" + profileKey;
+  const cache = React.useMemo(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) || "null");
+    } catch {
+      return null;
+    }
+  }, [key]);
+  const [editing, edit] = useState("");
+  const [selected, choose] = useState<string[]>(
+    cache?.selected ?? ["Monday", "Tuesday", "Thursday", "Saturday"],
+  );
+  const [prompt, set] = useState<string>(
+    cache?.prompt ?? "Strength using home equipment",
+  );
+  const [week, show] = useState<Day[]>(cache?.week ?? []);
+  const [start, from] = useState<string>(cache?.start ?? todayISO()),
+    [time, at] = useState<string>(cache?.time ?? "18:00"),
+    [weeks, repeat] = useState<number>(cache?.weeks ?? 1);
   const [busy, wait] = useState(false),
     [message, say] = useState("");
   const owner = getCacheOwner();
+  React.useEffect(() => {
+    if (owner === getCacheOwner())
+      try {
+        sessionStorage.setItem(
+          key,
+          JSON.stringify({ selected, prompt, week, start, time, weeks }),
+        );
+      } catch {}
+  }, [key, owner, selected, prompt, week, start, time, weeks]);
+  React.useEffect(() => {
+    say("");
+  }, [recipient, time, weeks, start, prompt, selected]);
+  function revise(day: string, items: ProgrammeExercise[]) {
+    say("");
+    show((prev) => prev.map((d) => (d.day === day ? { ...d, items } : d)));
+  }
   const calendar = start ? dates(start, selected, weeks) : [];
   async function prepare(ai: boolean) {
+    if (week.length && !confirm("Replace the current week and its edits?"))
+      return;
+    edit("");
     wait(true);
     say("");
-    show([]);
     try {
       const gear = kit();
       const pool = exercises.filter(
@@ -93,7 +133,9 @@ export function WeekDraft({
         plan.map((d, i) => ({
           ...d,
           day: order[i],
-          items: d.moves.map((id) => pool.find((e) => e.exercise_id === id)!),
+          items: d.moves.map((id) =>
+            prescription(pool.find((e) => e.exercise_id === id)!),
+          ),
         })),
       );
     } finally {
@@ -105,7 +147,11 @@ export function WeekDraft({
       !confirm(
         "Add " +
           calendar.length +
-          " sessions to your calendar? Existing time slots will be skipped.",
+          " sessions for " +
+          (recipient || "my calendar") +
+          " at " +
+          time +
+          "? Occupied slots will be skipped.",
       )
     )
       return;
@@ -127,7 +173,7 @@ export function WeekDraft({
     }
   }
   return (
-    <details className="five tile5 next53">
+    <details open={expanded || undefined} className="five tile5 next53">
       <summary>Draft a training week</summary>
       <p>
         Adult strength template · choose 2–4 days. Two or three use full body
@@ -135,13 +181,22 @@ export function WeekDraft({
         similar sessions.
       </p>
       <fieldset disabled={busy} style={{ border: 0, padding: 0, minWidth: 0 }}>
+        {picker}
         <div className="duo5">
           {days.map((d) => (
             <button
               key={d}
               aria-pressed={selected.includes(d)}
               onClick={() => {
+                if (
+                  week.length &&
+                  !confirm(
+                    "Changing training days clears the current week. Continue?",
+                  )
+                )
+                  return;
                 show([]);
+                edit("");
                 say("");
                 choose(
                   selected.includes(d)
@@ -163,7 +218,6 @@ export function WeekDraft({
               value={start}
               onChange={(e) => {
                 from(e.target.value);
-                show([]);
               }}
             />
           </label>
@@ -187,14 +241,15 @@ export function WeekDraft({
           </select>
         </label>
         <label>
-          Prefer these exercises or equipment
+          {week.length
+            ? "Brief for the next draft"
+            : "Prefer these exercises or equipment"}
           <input
             aria-label="Training brief"
             maxLength={500}
             value={prompt}
             onChange={(e) => {
               set(e.target.value);
-              show([]);
             }}
           />
         </label>
@@ -224,9 +279,10 @@ export function WeekDraft({
         {week.length > 0 && (
           <>
             <p>
-              Two sets of 8–12 reps per lift. Choose hold times and loads
-              yourself. Review with your coach before training. Editing an
-              individual day opens a separate workout.
+              {coach
+                ? "Check equipment, loads and recovery before assigning."
+                : "Check loads and hold times with your coach."}{" "}
+              Edits apply to each repeat.
             </p>
             {week.map((d) => (
               <div key={d.day}>
@@ -241,27 +297,149 @@ export function WeekDraft({
                   </small>
                 )}
                 <button
-                  disabled={!d.items.length}
-                  onClick={() => open(d.day, d.items)}
+                  aria-expanded={editing === d.day}
+                  onClick={() => edit(editing === d.day ? "" : d.day)}
                 >
-                  Review {d.day}
+                  {editing === d.day ? "Done · " : "Review "}
+                  {d.day}
                 </button>
+                {editing === d.day && (
+                  <div className="dayEditor">
+                    {d.items.map((item, i) => (
+                      <div key={item.exercise_id}>
+                        <b>{item.name}</b>
+                        <div className="duo5">
+                          <label>
+                            Sets
+                            <input
+                              type="number"
+                              min={1}
+                              max={20}
+                              value={item.planned_sets || ""}
+                              onChange={(e) =>
+                                revise(
+                                  d.day,
+                                  d.items.map((r, n) =>
+                                    n === i
+                                      ? {
+                                          ...r,
+                                          planned_sets: Number(e.target.value),
+                                        }
+                                      : r,
+                                  ),
+                                )
+                              }
+                            />
+                          </label>
+                          <label>
+                            Reps or time
+                            <input
+                              maxLength={40}
+                              value={item.planned_reps || ""}
+                              onChange={(e) =>
+                                revise(
+                                  d.day,
+                                  d.items.map((r, n) =>
+                                    n === i
+                                      ? { ...r, planned_reps: e.target.value }
+                                      : r,
+                                  ),
+                                )
+                              }
+                            />
+                          </label>
+                          <button
+                            disabled={!i}
+                            onClick={() => {
+                              const next = [...d.items];
+                              next.splice(i, 1);
+                              next.splice(i - 1, 0, item);
+                              revise(d.day, next);
+                            }}
+                          >
+                            Move up
+                          </button>
+                          <button
+                            onClick={() =>
+                              revise(
+                                d.day,
+                                d.items.filter((_, n) => n !== i),
+                              )
+                            }
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    <label>
+                      Add exercise
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const move = exercises.find(
+                            (x) => x.exercise_id === e.target.value,
+                          );
+                          if (move)
+                            revise(d.day, [...d.items, prescription(move)]);
+                        }}
+                      >
+                        <option value="">Choose exercise</option>
+                        {exercises
+                          .filter(
+                            (e) =>
+                              !e.archived &&
+                              !e.is_archived &&
+                              !d.items.some(
+                                (x) => x.exercise_id === e.exercise_id,
+                              ),
+                          )
+                          .map((e) => (
+                            <option key={e.exercise_id} value={e.exercise_id}>
+                              {e.name}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
               </div>
             ))}
-            <details>
-              <summary>{calendar.length} planned dates</summary>
+            <details open>
+              <summary>
+                {calendar.length} planned dates · {recipient || "My calendar"}
+              </summary>
               {calendar.map((x) => (
                 <p key={x.date}>
-                  {x.day} · {x.date} · {time}
+                  {x.day} · {x.date} · {time}{" "}
+                  {occupied(x.date, time)
+                    ? " · Occupied · " + occupied(x.date, time)
+                    : " · Available"}
                 </p>
               ))}
             </details>
             <button
               className="hot5"
-              disabled={!time || week.some((d) => d.items.length < 3)}
+              disabled={
+                !time ||
+                start < todayISO() ||
+                (!!picker && !recipient) ||
+                week.some(
+                  (d) =>
+                    !d.items.length ||
+                    d.items.some(
+                      (i) =>
+                        !Number.isInteger(i.planned_sets) ||
+                        Number(i.planned_sets) < 1 ||
+                        Number(i.planned_sets) > 20,
+                    ),
+                )
+              }
               onClick={save}
             >
-              Add full schedule to my calendar
+              {recipient
+                ? "Assign schedule to " + recipient
+                : "Add full schedule to my calendar"}
             </button>
           </>
         )}

@@ -11,6 +11,7 @@ export type WorkoutDraft = {
   restDuration: number;
   notes: string;
   effort: string;
+  reaction?: string;
 };
 export function useWorkoutDraft(
   sessionId: string,

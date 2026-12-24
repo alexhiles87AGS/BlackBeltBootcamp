@@ -1,4 +1,4 @@
-import {useTracking,Results} from "../performance/Devices";
+import { useTracking, Results } from "../performance/Devices";
 import { readiness, target, movement, cues } from "../v5/intelligence";
 import { todayCheck } from "../v5/Insight";
 import { todayISO } from "../services/domain";
@@ -184,6 +184,10 @@ export function WorkoutRunner({
   const [buzz, vibrate] = useState(() => storage("v5buzz", false));
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
+  const sessionNotes = [draft.reaction, draft.notes.trim()]
+    .filter(Boolean)
+    .join(" · ");
+  const reviewPanel = React.useRef<HTMLElement>(null);
   const [review, setReview] = useState(false);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -209,8 +213,14 @@ export function WorkoutRunner({
   const current = exercises[draft.index];
   const ownSession = session.athlete_id
     ? [profile.id, profile.remote_id].includes(session.athlete_id)
-    : !!session.athlete_email && session.athlete_email.toLowerCase()===profile.email?.toLowerCase();
-  const tracking = useTracking(session.id,current?.name || session.title,draft.restEnd,ownSession);
+    : !!session.athlete_email &&
+      session.athlete_email.toLowerCase() === profile.email?.toLowerCase();
+  const tracking = useTracking(
+    session.id,
+    current?.name || session.title,
+    draft.restEnd,
+    ownSession,
+  );
   const rows = current
     ? draft.rows[current.exercise_id] || planned(current)
     : [];
@@ -339,9 +349,23 @@ export function WorkoutRunner({
       ),
     );
   }
+  useEffect(() => {
+    if (review) {
+      setMessage("");
+      reviewPanel.current?.focus({ preventScroll: true });
+      reviewPanel.current?.scrollIntoView({ block: "start" });
+    }
+  }, [review]);
+  const feedback = (
+    <div
+      role="status"
+      className={message.includes("saved to cloud") ? "logSaved" : "logUpdate"}
+    >
+      {message}
+    </div>
+  );
   function announce(text: string) {
     setMessage(text);
-    window.dispatchEvent(new CustomEvent("bbb-notice", { detail: text }));
   }
   async function persist(
     e: Exercise,
@@ -522,7 +546,7 @@ export function WorkoutRunner({
       }
       const updated = {
         ...session,
-        athlete_notes: draft.notes.trim(),
+        athlete_notes: sessionNotes,
         effort_rating: draft.effort ? Number(draft.effort) : undefined,
         skipped_exercises: remaining.map((e) => e.exercise_id),
       };
@@ -568,7 +592,7 @@ export function WorkoutRunner({
         });
       native?.postMessage({ endLive: true });
       onFinish({
-        ...tracking.finish(session.title,draft.startedAt,volume),
+        ...tracking.finish(session.title, draft.startedAt, volume),
         exportText: workoutText(
           session,
           exercises.map((e) => ({
@@ -592,7 +616,7 @@ export function WorkoutRunner({
         ),
         bests,
         effort: draft.effort,
-        notes: draft.notes,
+        notes: sessionNotes,
         sync_state: saved.sync_state,
       });
     } catch (e: any) {
@@ -938,18 +962,10 @@ export function WorkoutRunner({
             >
               Complete without numbers
             </button>
-            <button
-              className={focus >= 0 ? "secondary" : "primary"}
-              disabled={!!busy || draft.index === exercises.length - 1}
-              onClick={nextExercise}
-            >
-              {focus >= 0 ? "Skip for now" : "Next exercise"}
-              <ChevronRight />
-            </button>
           </div>
         </article>
       ) : (
-        <section className="panel finishReview">
+        <section ref={reviewPanel} tabIndex={-1} className="panel finishReview">
           <h3>Review your session</h3>
           <p>
             {completed} of {exercises.length} exercises complete.{" "}
@@ -967,20 +983,14 @@ export function WorkoutRunner({
               "Just right",
               "Too difficult",
               "Something felt wrong",
-            ].map((label, i) => (
+            ].map((label) => (
               <button
                 key={label}
+                aria-pressed={draft.reaction === label}
                 onClick={() =>
                   setDraft((d) => ({
                     ...d,
-                    effort: ["2", "5", "9", ""][i],
-                    notes:
-                      label +
-                      " · " +
-                      d.notes.replace(
-                        /^(Too easy|Just right|Too difficult|Something felt wrong) · /,
-                        "",
-                      ),
+                    reaction: d.reaction === label ? "" : label,
                   }))
                 }
               >
@@ -1020,7 +1030,14 @@ export function WorkoutRunner({
             />
           </label>
           <div className="row actions">
-            <button disabled={!!busy} onClick={() => setReview(false)}>
+            {feedback}
+            <button
+              disabled={!!busy}
+              onClick={() => {
+                setReview(false);
+                window.scrollTo(0, 0);
+              }}
+            >
               Keep training
             </button>
             <button className="primary" disabled={!!busy} onClick={finish}>
@@ -1034,67 +1051,81 @@ export function WorkoutRunner({
           </div>
         </section>
       )}
-      <div className="trainingControls">
-        <MusicStrip />
-        <div className="workoutDock">
-          <div className="restTimer">
-            <Clock />
-            <div>
-              <span>Rest timer</span>
-              <b>
-                {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
-              </b>
+      {!review && (
+        <div className="trainingControls">
+          {feedback}
+          <MusicStrip />
+          <div className="workoutDock">
+            <div className="restTimer">
+              <Clock />
+              <div>
+                <span>Rest timer</span>
+                <b>
+                  {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
+                </b>
+              </div>
+              <select
+                aria-label="Rest duration"
+                value={draft.restDuration}
+                onChange={(e) => {
+                  const restDuration = Number(e.target.value);
+                  setStorage("bbb_rest_duration", restDuration);
+                  setDraft((p) => ({
+                    ...p,
+                    restDuration,
+                    ...(!restDuration ? { restEnd: null, pausedRest: 0 } : {}),
+                  }));
+                }}
+              >
+                {[0, 30, 45, 60, 90, 120, 180].map((n) => (
+                  <option value={n} key={n}>
+                    {n}s
+                  </option>
+                ))}
+              </select>
+              <button
+                disabled={!draft.restDuration}
+                onClick={() => {
+                  const active = draft.restEnd && rest > 0;
+                  const clock = Date.now();
+                  setNow(clock);
+                  setDraft((p) => ({
+                    ...p,
+                    restEnd: active
+                      ? null
+                      : clock + (p.pausedRest || p.restDuration) * 1000,
+                    pausedRest: active ? rest : 0,
+                  }));
+                }}
+              >
+                {draft.restEnd && rest > 0 ? "Pause" : "Start"}
+              </button>
             </div>
-            <select
-              aria-label="Rest duration"
-              value={draft.restDuration}
-              onChange={(e) => {
-                const restDuration = Number(e.target.value);
-                setStorage("bbb_rest_duration", restDuration);
-                setDraft((p) => ({
-                  ...p,
-                  restDuration,
-                  ...(!restDuration ? { restEnd: null, pausedRest: 0 } : {}),
-                }));
-              }}
-            >
-              {[0, 30, 45, 60, 90, 120, 180].map((n) => (
-                <option value={n} key={n}>
-                  {n}s
-                </option>
-              ))}
-            </select>
-            <button
-              disabled={!draft.restDuration}
-              onClick={() => {
-                const active = draft.restEnd && rest > 0;
-                const clock = Date.now();
-                setNow(clock);
-                setDraft((p) => ({
-                  ...p,
-                  restEnd: active
-                    ? null
-                    : clock + (p.pausedRest || p.restDuration) * 1000,
-                  pausedRest: active ? rest : 0,
-                }));
-              }}
-            >
-              {draft.restEnd && rest > 0 ? "Pause" : "Start"}
-            </button>
+            <div className="liveActions">
+              <button
+                className={focus >= 0 ? "secondary" : "primary"}
+                disabled={
+                  !!busy || (focus < 0 && draft.index === exercises.length - 1)
+                }
+                onClick={() =>
+                  draft.index === exercises.length - 1
+                    ? setReview(true)
+                    : nextExercise()
+                }
+              >
+                {focus >= 0 ? "Skip for now" : "Next exercise"}
+                <ChevronRight />
+              </button>
+              <button
+                className="primary finishWorkoutButton"
+                onClick={() => setReview(true)}
+                disabled={!!busy || review}
+              >
+                <Trophy />
+                Finish workout
+              </button>
+            </div>
           </div>
-          <button
-            className="primary finishWorkoutButton"
-            onClick={() => setReview(true)}
-            disabled={!!busy || review}
-          >
-            <Trophy />
-            Finish workout
-          </button>
-        </div>
-      </div>
-      {message && (
-        <div className="status actionFeedback" role="status">
-          {message}
         </div>
       )}
     </section>
@@ -1179,7 +1210,7 @@ export function WorkoutSummary({
         <p>Skipped or unfinished: {summary.skipped.join(", ")}</p>
       )}
       {summary.notes && <blockquote>{summary.notes}</blockquote>}
-      <Results summary={summary}/>
+      <Results summary={summary} />
       <WorkoutExport text={summary.exportText} />
       <div className="row actions">
         <button className="primary" onClick={onDone}>
