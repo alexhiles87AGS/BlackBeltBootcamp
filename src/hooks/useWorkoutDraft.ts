@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { storage, setStorage, getCacheOwner } from "../services/cache";
 import type { ExerciseLogSet } from "../types";
 export type WorkoutDraft = {
+  unlogged?: Record<string, ExerciseLogSet[]>;
   swaps?: Record<string, string>;
   rows: Record<string, ExerciseLogSet[]>;
   index: number;

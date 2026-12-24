@@ -51,8 +51,8 @@ with sync_playwright() as pw:
  assert '141' in page.locator('.session52').inner_text()
  assert '32' in page.locator('.session52').inner_text()
  snap('live52')
- assert page.get_by_text("Complete set",exact=True).evaluate("(e)=>{const r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+40,r.y+22))}")
- click('Complete set');page.wait_for_timeout(650)
+ assert page.locator('.logNow').evaluate("(e)=>{const r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+40,r.y+22))}")
+ page.locator('.logNow').click();page.wait_for_timeout(650)
  send(dict(hr=148,source='whoop'))
  click('Finish workout')
  assert page.locator('.trainingControls').count()==0
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
   snap('finish'+str(w))
   assert page.get_by_text('Finish with skipped exercises',exact=True).evaluate("(e)=>{let r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+30,r.y+18))}")
  click('Finish with skipped exercises')
- page.get_by_text('Session recorded').wait_for()
+ page.get_by_text('View progress',exact=True).wait_for()
  assert page.get_by_text('Export to Apple Health').count()==0
  assert page.evaluate("mock.some(x=>x.sensor==='stop')")
  snap('report52')

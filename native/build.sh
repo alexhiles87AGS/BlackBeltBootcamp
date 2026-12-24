@@ -10,6 +10,10 @@ for target in Phone Watch; do
   echo '{"images":[{"filename":"Icon.png","idiom":"universal","platform":"'"$platform"'","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$dir/Contents.json"
   cp Icon.png "$dir/"
 done
+mark=Phone/Assets.xcassets/BeltMark.imageset
+mkdir -p "$mark"
+cp ../public/belt-192.png "$mark/mark.png"
+echo '{"images":[{"filename":"mark.png","idiom":"universal","scale":"3x"}],"info":{"author":"xcode","version":1}}' > "$mark/Contents.json"
 xcodegen generate
 args=(-project Bootcamp.xcodeproj -scheme Bootcamp -configuration Release -destination 'generic/platform=iOS' CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}")
 if [[ "${1:-}" != testflight ]]; then

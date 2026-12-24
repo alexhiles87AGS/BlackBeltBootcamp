@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '5.3'
+    MARKETING_VERSION: '5.4'
     CURRENT_PROJECT_VERSION: 1
 targets:
   Bootcamp:
@@ -34,8 +34,8 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSLocationWhenInUseUsageDescription: Record distance, pace and your route while you run.
-        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: Track your route and distance during runs, walks and golf rounds.
+        UIBackgroundModes: [location, bluetooth-central]
         CFBundleURLTypes:
           - CFBundleURLSchemes: [blackbeltbootcamp]
         NSFaceIDUsageDescription: Unlock your training session on this iPhone.

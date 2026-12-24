@@ -164,7 +164,7 @@ final class TimerLink: NSObject, ObservableObject, WCSessionDelegate, HKWorkoutS
             TimelineView(.periodic(from:.now,by:1)) { tick in
                 ScrollView {
                     VStack(spacing:6) {
-                        Label("BlackBelt",systemImage:"heart.fill").foregroundStyle(.pink)
+                        Label("BlackBelt",systemImage:"heart.fill").foregroundStyle(Color(red:1,green:0.38,blue:0.54)).fontWidth(.condensed)
                         let seconds = max(0,Int(ceil(link.deadline.timeIntervalSince(tick.date))))
                         if seconds > 0 {
                             Text(String(format:"Rest %d:%02d",seconds/60,seconds%60)).monospacedDigit()

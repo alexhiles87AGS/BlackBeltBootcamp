@@ -48,7 +48,7 @@ with sync_playwright() as pw:
   snap('calendar'+str(width))
   assert page.locator('.calendarForm').first.evaluate("""e=>{let [a,b]=[...e.querySelectorAll("input")].map(x=>x.getBoundingClientRect());return (a.bottom<=b.top||a.right<=b.left)&&Math.max(a.right,b.right)<=innerWidth}""")
  page.set_viewport_size({'width':375,'height':740})
- go('Gym & assistant')
+ go('My gym')
  assert not page.get_by_text('Home gym ·',exact=False).first.locator('..').evaluate('e=>e.open')
  page.get_by_label('Bar kg').fill('20')
  page.get_by_label('Plates & bumpers',exact=False).last.fill('20,10,5')
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
  go('BJJ study room')
  click('Timing a pin escape');page.get_by_text('Mark reviewed',exact=True).first.click()
  snap('bjj53')
- go('Gym & assistant')
+ go('My gym')
  assert page.get_by_label('Bar kg').input_value()=='20'
  go('Exercise Library')
  page.get_by_label('Sort exercises').select_option('za')
