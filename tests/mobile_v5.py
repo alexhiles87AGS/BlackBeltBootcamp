@@ -40,6 +40,19 @@ with sync_playwright() as pw:
  page.set_viewport_size({'width':390,'height':844});snap('large')
  click('Fight journal');click('Add entry or goal');page.get_by_placeholder('Title or technique').fill('Guard');click('Save journal');page.get_by_text('Guard',exact=True).wait_for();snap('journal')
  click('Gym & assistant');snap('gym')
+ click('Cable attachments · 10/10')
+ page.get_by_label('V-bar',exact=True).uncheck();snap('attachments')
+ click('Today');click('My gym');click('Cable attachments · 9/10')
+ page.get_by_label('V-bar',exact=True).check()
+ page.get_by_label('Station',exact=True).select_option('Viking press')
+ page.get_by_text('Viking press · landmine',exact=True).wait_for()
+ page.get_by_label('Cable stack',exact=True).select_option('smithLeft')
+ page.get_by_placeholder('Enter your machine’s values').fill('5,10')
+ page.get_by_label('Cable stack',exact=True).select_option('multiExtended')
+ assert page.get_by_placeholder('Enter your machine’s values').input_value()==''
+ page.get_by_label('Cable stack',exact=True).select_option('smithLeft')
+ assert page.get_by_placeholder('Enter your machine’s values').input_value()=='5,10'
+ print('Inventory passed')
  for t in ['Profile','Fuel','Progress','Train','Today']:click(t);snap(t)
  click('Log attendance');page.wait_for_timeout(500);assert not errors,errors
  page.reload();page.wait_for_timeout(1400);click('Resume workout') if page.get_by_text('Resume workout',exact=True).count() else click('Start workout')

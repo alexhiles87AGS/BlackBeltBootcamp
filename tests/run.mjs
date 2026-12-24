@@ -5,7 +5,7 @@ import ts from 'typescript';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);const modules=new Map();let checks=0;
 const memory=new Map();const localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
-function load(path){if(modules.has(path))return modules.get(path);const out={};modules.set(path,out);const js=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;const relative=(specifier)=>specifier==='../services/domain'?load('src/services/domain.ts'):specifier==='./cache'||specifier==='../services/cache'?load('src/services/cache.ts'):require(specifier);vm.runInNewContext(`(function(exports,require){${js}\n})`,{localStorage,window:{dispatchEvent(){}},CustomEvent:class{},console,Date,Map,Set,Object,JSON,setTimeout,clearTimeout})(out,relative);return out;}
+function load(path){if(modules.has(path))return modules.get(path);const out={};modules.set(path,out);const js=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;const relative=(specifier)=>specifier==='./inventory'?load('src/v5/inventory.ts'):specifier==='../services/domain'?load('src/services/domain.ts'):specifier==='./cache'||specifier==='../services/cache'?load('src/services/cache.ts'):require(specifier);vm.runInNewContext(`(function(exports,require){${js}\n})`,{localStorage,window:{dispatchEvent(){}},CustomEvent:class{},console,Date,Map,Set,Object,JSON,setTimeout,clearTimeout})(out,relative);return out;}
 const check=(a,b)=>{assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));checks++};
 const cache=load('src/services/cache.ts');cache.setCacheOwner('alex');cache.setStorage('bbb_logs',[{id:'alex-log'}]);cache.setCacheOwner('james');check(cache.storage('bbb_logs',[]),[]);cache.setStorage('bbb_logs',[{id:'james-log'}]);cache.setCacheOwner('alex');check(cache.storage('bbb_logs',[]),[{id:'alex-log'}]);cache.setCacheOwner(null);check(cache.storage('bbb_logs',[]),[]);
 const a={id:'a'},b={id:'b'},c={id:'c',remote_id:'cloud-c'};check(cache.removeExact([a,b,c],a),[b,c]);check(cache.removeExact([a,b,c],c),[a,b]);check(cache.mergeById([a,b],{id:'a',name:'updated'}),[{id:'a',name:'updated'},b]);check(cache.mergePending([{id:'a',sync_state:'saved'},{id:'b',sync_state:'saved'}],[{id:'a',sync_state:'pending',name:'local'}]),[{id:'a',sync_state:'pending',name:'local'},{id:'b',sync_state:'saved'}]);
@@ -49,5 +49,28 @@ const short=build('4 exercises for chest 3 sets of 10 reps')
 check(short.length,4)
 check(short.every(e=>e.planned_sets===3&&e.planned_reps==='10'),true)
 check(build('chest',[]),[])
-console.log(`PASS cache isolation, deletion, merge, dates, rest timer and durable outbox (${checks} checks)`);
+const inv=load('src/v5/inventory.ts')
+const stock=inv.homeKit
+const fullLibrary=[...library,...inv.variants]
+const recommend=(q,gear=stock)=>selectDraft(candidates(q,fullLibrary,gear),[])
+check(Object.keys(inv.groups['Cable attachments']).length,10)
+check(new Set(stock).size,stock.length)
+check(inv.upgrade(null),stock)
+check(inv.upgrade(['barbell','kettlebell']).includes('6 ft bar'),true)
+check(inv.upgrade(['kettlebell']).includes('7 ft bar'),false)
+check(inv.upgrade(['kettlebell']).includes('dumbbell'),false)
+check(inv.upgrade(['kettlebell']).includes('kettlebell'),true)
+check(inv.fits({name:'Treadmill run',equipment:'machine'},stock),false)
+check(inv.fits({name:'Leg press',equipment:'machine'},stock),true)
+check(inv.fits({name:'BOSU squat',equipment:'body weight'},stock),false)
+check(inv.fits({name:'Medicine ball slam',equipment:'medicine ball'},stock),false)
+check(inv.fits({name:'Band curl',equipment:'band'},stock),true)
+check(inv.fits({name:'Barbell curl',equipment:'barbell'},stock.filter(k=>!inv.olympic(k))),false)
+for(const [prompt,item] of [['cable triceps with V bar','V bar'],['viking press','Viking press'],['hammer bar curl','hammer bar'],['ez bar biceps','EZ bar'],['leg curl attachment','leg curl attachment'],['preacher curl attachment','preacher attachment'],['tricep rope','triceps rope'],['legs with ankle bracelet','ankle cuff'],['supinated wide grip bar','supinated wide'],['medicine ball core','medicine ball'],['punch bag','punch bag'],['resistance bands only chest','resistance band']]){
+ const picks=recommend(prompt)
+ check(picks.length>0,true)
+ check(picks.every(p=>inv.toolsFor(fullLibrary.find(e=>p.exercise_id===e.exercise_id)).includes(item)),true)
+ check(recommend(prompt,stock.filter(k=>k!==item)).length,0)
+}
+console.log(`PASS inventory, planner, cache isolation, deletion, merge, dates, rest timer and durable outbox (${checks} checks)`);
 await import('./database.mjs');

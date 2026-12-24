@@ -1,18 +1,6 @@
 import type { CalendarEvent, WorkoutLog } from "../types";
 import { iso, weekDates, startOfWeek, addDays } from "../services/domain";
-export const homeKit = [
-  "body weight",
-  "smith machine",
-  "barbell",
-  "dumbbell",
-  "cable",
-  "plate",
-  "bench",
-  "EZ bar",
-  "hammer bar",
-  "rack",
-  "punch bag",
-];
+export {homeKit} from "./inventory"
 export function week(events: CalendarEvent[]) {
   const days = weekDates().map(iso);
   return events.filter((e) => days.includes(e.date));
