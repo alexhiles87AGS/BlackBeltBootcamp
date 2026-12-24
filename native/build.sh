@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+for target in Phone Watch; do
+  dir="$target/Assets.xcassets/AppIcon.appiconset"
+  mkdir -p "$dir"
+  platform=ios
+  [[ "$target" != Watch ]] || platform=watchos
+  echo '{"info":{"author":"xcode","version":1}}' > "$target/Assets.xcassets/Contents.json"
+  echo '{"images":[{"filename":"Icon.png","idiom":"universal","platform":"'"$platform"'","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$dir/Contents.json"
+  cp Icon.png "$dir/"
+done
+xcodegen generate
+args=(-project Bootcamp.xcodeproj -scheme Bootcamp -configuration Release -destination 'generic/platform=iOS' CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}")
+if [[ "${1:-}" != testflight ]]; then
+  xcodebuild "${args[@]}" CODE_SIGNING_ALLOWED=NO build
+  exit
+fi
+: "${APPLE_TEAM_ID:?}" "${ASC_ISSUER_ID:?}" "${ASC_KEY_ID:?}" "${ASC_PRIVATE_KEY:?}"
+umask 077
+d=$(mktemp -d)
+trap 'rm -rf "$d"' EXIT
+key="$d/AuthKey_$ASC_KEY_ID.p8"
+printf '%s\n' "$ASC_PRIVATE_KEY" > "$key"
+unset ASC_PRIVATE_KEY
+auth=(-allowProvisioningUpdates -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+xcodebuild "${args[@]}" "${auth[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic -archivePath "$d/Bootcamp.xcarchive" archive
+plutil -create xml1 "$d/export.plist"
+plutil -insert method -string app-store-connect "$d/export.plist"
+plutil -insert destination -string upload "$d/export.plist"
+plutil -insert teamID -string "$APPLE_TEAM_ID" "$d/export.plist"
+plutil -insert signingStyle -string automatic "$d/export.plist"
+xcodebuild -exportArchive -archivePath "$d/Bootcamp.xcarchive" -exportOptionsPlist "$d/export.plist" -exportPath "$d/export" "${auth[@]}"

@@ -1,0 +1,63 @@
+.discoverBB {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 10px 0;
+}
+.findBB {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.discoverBB :is(select, button) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  border-radius: 12px;
+}
+.discoverBB button[aria-pressed="true"] {
+  background: #95122c;
+  color: #fff;
+}
+.kitNote {
+  font-size: 0.93rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.bbThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.linkedDemo {
+  width: 100%;
+  max-width: 100%;
+  background: #151518;
+  color: white;
+  text-align: center;
+}
+.linkedDemo iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: none;
+}
+.linkedDemo a {
+  display: block;
+  color: white;
+  padding: 12px;
+}
+.previewMedia:has(.linkedDemo) {
+  height: auto;
+  aspect-ratio: auto;
+}
+@media (max-width: 355px) {
+  .findBB {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

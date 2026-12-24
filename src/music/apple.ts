@@ -1,4 +1,10 @@
-import type { Command, Playing } from "./spotify";
+export type Command = "state" | "play" | "pause" | "previous" | "next";
+export type Playing = {
+  title: string;
+  artist: string;
+  playing: boolean;
+  url?: string;
+};
 const bridge = (window as any).webkit?.messageHandlers?.bootcampMusic;
 export const nativeApple = !!bridge;
 let configured: any;

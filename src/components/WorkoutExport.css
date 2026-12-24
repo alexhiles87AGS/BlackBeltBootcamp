@@ -1,0 +1,45 @@
+.workoutExport,
+.workoutExports {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.workoutExport button,
+.workoutExports select,
+.workoutExport textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.workoutExport button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.workoutExport summary,
+.workoutExports > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.workoutExports select {
+  margin-bottom: 10px;
+  text-overflow: ellipsis;
+}
+.workoutExport textarea {
+  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.workoutExport [role="status"]:not(:empty) {
+  margin-top: 8px;
+}

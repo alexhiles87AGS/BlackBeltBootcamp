@@ -3,18 +3,23 @@ import React, { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { assist, kit } from "./Gym";
 import { candidates, selectDraft } from "./planner";
-import type { Exercise, ProgrammeExercise } from "../types";
+import { promptChoices } from "./discovery";
+import { todayISO } from "../services/domain";
+import type { WorkoutLog, Exercise, ProgrammeExercise } from "../types";
 import { getCacheOwner } from "../services/cache";
 const examples = [
   "Chest at home, 4 exercises",
   "Back and biceps, dumbbells only",
   "Legs and core, 30 minutes",
+  "MMA upper body using Viking press, cables and dumbbells I haven’t used in three weeks",
 ];
 export function Prompt({
   exercises,
+  logs,
   open,
 }: {
   exercises: Exercise[];
+  logs: WorkoutLog[];
   open: (name: string, selected: ProgrammeExercise[]) => void;
 }) {
   const [prompt, set] = useState(""),
@@ -30,7 +35,11 @@ export function Prompt({
   }
   async function build() {
     const owner = getCacheOwner();
-    const plan = candidates(prompt, exercises, inventory);
+    const plan = candidates(
+      prompt,
+      promptChoices(prompt, exercises, logs, todayISO()),
+      inventory,
+    );
     show([]);
     say("");
     if (!plan.pool.length || plan.missing.length) {

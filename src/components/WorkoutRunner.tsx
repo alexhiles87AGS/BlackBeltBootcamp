@@ -1,5 +1,10 @@
-import {MusicButton,MusicStrip} from "../music/Music"
-import {fits} from '../v5/inventory'
+import { readiness, target, movement, cues } from "../v5/intelligence";
+import { todayCheck } from "../v5/Insight";
+import { todayISO } from "../services/domain";
+import { WorkoutExport } from "./WorkoutExport";
+import { workoutText } from "../services/workoutText";
+import { MusicButton, MusicStrip } from "../music/Music";
+import { fits } from "../v5/inventory";
 import { kit } from "../v5/Gym";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -33,6 +38,7 @@ import { syncMessage } from "../services/cloud";
 import { useWorkoutDraft, remainingSeconds } from "../hooks/useWorkoutDraft";
 type Props = {
   catalogue?: Exercise[];
+  events?: CalendarEvent[];
   session: CalendarEvent;
   exercises: Exercise[];
   plan?: WorkoutPlan;
@@ -60,6 +66,7 @@ export function WorkoutRunner({
   session,
   exercises: original,
   catalogue = [],
+  events = [],
   plan,
   logs,
   profile,
@@ -101,7 +108,8 @@ export function WorkoutRunner({
     const last = logs
       .filter(
         (l) =>
-          l.exercise_id === e.exercise_id &&
+          (l.exercise_id === e.exercise_id ||
+            e.previousIds?.includes(l.exercise_id)) &&
           !sessionIds.has(l.session_id) &&
           l.date <= session.date &&
           l.sets?.some((s) => s.completed),
@@ -205,8 +213,11 @@ export function WorkoutRunner({
     ? [...logs]
         .filter(
           (l) =>
-            l.exercise_id === current.exercise_id &&
+            (l.exercise_id === current.exercise_id ||
+              current.previousIds?.includes(l.exercise_id)) &&
             !sessionIds.has(l.session_id) &&
+            l.date < session.date &&
+            l.date <= todayISO() &&
             (l.completed || l.sets?.some((r) => r.completed)),
         )
         .sort((a, b) => b.date.localeCompare(a.date))[0]
@@ -232,14 +243,74 @@ export function WorkoutRunner({
     }
   }, [draft.restEnd, rest]);
   const focus = rows.findIndex((r) => !r.completed);
+  const mode = readiness(todayCheck());
+  const lastSession = previous?.session_id
+    ? events.find(
+        (e) =>
+          e.id === previous.session_id || e.remote_id === previous.session_id,
+      )
+    : undefined;
+  const goal =
+    current &&
+    session.date === todayISO() &&
+    lastSession?.status === "completed" &&
+    !(lastSession.effort_rating >= 8) &&
+    current.exercise_id === original[draft.index]?.exercise_id
+      ? target(
+          previous,
+          plan?.exercises.find((p) => p.exercise_id === current.exercise_id),
+          mode,
+        )
+      : null;
+  useEffect(() => {
+    const onError = (e: CustomEvent) => {
+      if (e.detail.error) {
+        announce(e.detail.error);
+        setLive(false);
+        setStorage("live51", false);
+      }
+    };
+    window.addEventListener("phone51", onError);
+    return () => window.removeEventListener("phone51", onError);
+  }, []);
   const available = kit();
+  const pattern = current && movement(current.name);
+  const native = (window as any).webkit?.messageHandlers?.bootcamp;
+  const [live, setLive] = useState(() => storage("live51", false));
+  useEffect(() => {
+    if (live && current && session.status !== "completed")
+      native?.postMessage({
+        live: session.id,
+        done: completed,
+        total: exercises.length,
+        deadline: draft.restEnd || 0,
+        paused: draft.pausedRest || 0,
+      });
+  }, [
+    session.id,
+    completed,
+    exercises.length,
+    draft.restEnd,
+    draft.pausedRest,
+    live,
+    session.status,
+  ]);
+
   const alternatives = current
     ? catalogue.filter(
         (e) =>
+          !e.duplicateOf &&
+          !e.archived &&
+          !e.is_archived &&
           e.target &&
-          e.target === current.target &&
-          fits(e,available) &&
-          !exercises.some((x) => x.exercise_id === e.exercise_id) &&
+          e.target.toLowerCase() === current.target.toLowerCase() &&
+          (!pattern || movement(e.name) === pattern) &&
+          fits(e, available) &&
+          !exercises.some(
+            (x) =>
+              x.exercise_id === e.exercise_id ||
+              x.duplicateOf === e.exercise_id,
+          ) &&
           !original.some((x) => x.exercise_id === e.exercise_id),
       )
     : [];
@@ -332,17 +403,40 @@ export function WorkoutRunner({
         ...logs
           .filter(
             (l) =>
-              l.exercise_id === current.exercise_id && l.date <= session.date,
+              (l.exercise_id === current.exercise_id ||
+                current.previousIds?.includes(l.exercise_id)) &&
+              l.date <= session.date,
           )
           .flatMap((l) =>
             l.sets.filter((r) => r.completed).map((r) => Number(r.weight) || 0),
+          ),
+      );
+      const bestReps = Math.max(
+        0,
+        ...logs
+          .filter(
+            (l) =>
+              l.date <= session.date &&
+              (l.exercise_id === current.exercise_id ||
+                current.previousIds?.includes(l.exercise_id)),
+          )
+          .flatMap((l) =>
+            (l.sets || [])
+              .filter(
+                (s) =>
+                  s.completed &&
+                  Number(s.weight || 0) === Number(row.weight || 0),
+              )
+              .map((s) => Number(s.reps) || 0),
           ),
       );
       announce(
         syncMessage(saved, `Set ${index + 1}`) +
           (best && Number(row.weight) > best
             ? " · Personal best! " + best + " → " + row.weight + " kg"
-            : ""),
+            : bestReps && Number(row.reps) > bestReps
+              ? " · Rep record! " + row.reps + " reps"
+              : ""),
       );
     } catch (e: any) {
       announce(e.message);
@@ -448,7 +542,9 @@ export function WorkoutRunner({
         const historical = logs
           .filter(
             (l) =>
-              l.exercise_id === e.exercise_id && !sessionIds.has(l.session_id),
+              (l.exercise_id === e.exercise_id ||
+                e.previousIds?.includes(l.exercise_id)) &&
+              !sessionIds.has(l.session_id),
           )
           .flatMap((l) =>
             (l.sets || [])
@@ -465,7 +561,16 @@ export function WorkoutRunner({
         (window as any).webkit?.messageHandlers?.bootcamp?.postMessage({
           rest: 0,
         });
+      native?.postMessage({ endLive: true });
       onFinish({
+        exportText: workoutText(
+          session,
+          exercises.map((e) => ({
+            exercise_name: title(e.name),
+            sets: draft.rows[e.exercise_id] || [],
+            completed: finished(e),
+          })),
+        ),
         workout: session.remote_id || session.id,
         start: draft.startedAt,
         finish: Date.now(),
@@ -518,7 +623,7 @@ export function WorkoutRunner({
             exercises complete
           </p>
         </div>
-        <MusicButton/>
+        <MusicButton />
       </div>
       <div className="sessionProgressBar">
         <i
@@ -582,6 +687,10 @@ export function WorkoutRunner({
               Demo
             </button>
           </div>
+          {current.source_label?.includes("synthetic") && (
+            <small>AI-generated illustration · check form with a coach</small>
+          )}
+          {mode === "recover" && <p role="status">{cues.recover}</p>}
           {previous && (
             <div className="previousPerformance">
               <span>Last session · {formatDate(previous.date)}</span>
@@ -591,10 +700,35 @@ export function WorkoutRunner({
                   .map((r) => `${r.weight || "0"} kg × ${r.reps || "—"}`)
                   .join(" · ") || "Completed without numbers"}
               </b>
+              {goal && focus === 0 && (
+                <button
+                  disabled={!!busy}
+                  onClick={() =>
+                    updateRows(
+                      current.exercise_id,
+                      rows.map((r, i) =>
+                        i === focus
+                          ? {
+                              ...r,
+                              reps: String(goal.reps),
+                              weight: String(goal.weight),
+                            }
+                          : r,
+                      ),
+                    )
+                  }
+                >
+                  Try first set · {goal.weight} kg × {goal.reps}
+                </button>
+              )}
+              {mode === "steady" && <span>{cues.steady}</span>}
               <button onClick={usePrevious} disabled={!!busy}>
                 Use last session
               </button>
             </div>
+          )}
+          {current.description && current.category === "conditioning" && (
+            <p>{current.description}</p>
           )}
           {!!current.instructions?.length && (
             <details className="workoutInstructions">
@@ -696,6 +830,18 @@ export function WorkoutRunner({
             )}
             <details>
               <summary>Swap exercise &amp; timer settings</summary>
+              {native && (
+                <button
+                  aria-pressed={live}
+                  onClick={() => {
+                    if (live) native.postMessage({ endLive: true });
+                    setStorage("live51", !live);
+                    setLive(!live);
+                  }}
+                >
+                  Lock Screen progress · {live ? "On" : "Off"}
+                </button>
+              )}
               {!rows.some((r) => r.completed) && focus >= 0 && (
                 <select
                   aria-label="Swap exercise"
@@ -704,7 +850,9 @@ export function WorkoutRunner({
                 >
                   <option value="">
                     {alternatives.length
-                      ? "Same muscle · home equipment"
+                      ? pattern
+                        ? "Similar movement · home kit"
+                        : "Same muscle · home equipment"
                       : "No matching substitutes"}
                   </option>
                   {alternatives.map((e) => (
@@ -880,62 +1028,62 @@ export function WorkoutRunner({
         </section>
       )}
       <div className="trainingControls">
-      <MusicStrip/>
-      <div className="workoutDock">
-        <div className="restTimer">
-          <Clock />
-          <div>
-            <span>Rest timer</span>
-            <b>
-              {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
-            </b>
+        <MusicStrip />
+        <div className="workoutDock">
+          <div className="restTimer">
+            <Clock />
+            <div>
+              <span>Rest timer</span>
+              <b>
+                {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
+              </b>
+            </div>
+            <select
+              aria-label="Rest duration"
+              value={draft.restDuration}
+              onChange={(e) => {
+                const restDuration = Number(e.target.value);
+                setStorage("bbb_rest_duration", restDuration);
+                setDraft((p) => ({
+                  ...p,
+                  restDuration,
+                  ...(!restDuration ? { restEnd: null, pausedRest: 0 } : {}),
+                }));
+              }}
+            >
+              {[0, 30, 45, 60, 90, 120, 180].map((n) => (
+                <option value={n} key={n}>
+                  {n}s
+                </option>
+              ))}
+            </select>
+            <button
+              disabled={!draft.restDuration}
+              onClick={() => {
+                const active = draft.restEnd && rest > 0;
+                const clock = Date.now();
+                setNow(clock);
+                setDraft((p) => ({
+                  ...p,
+                  restEnd: active
+                    ? null
+                    : clock + (p.pausedRest || p.restDuration) * 1000,
+                  pausedRest: active ? rest : 0,
+                }));
+              }}
+            >
+              {draft.restEnd && rest > 0 ? "Pause" : "Start"}
+            </button>
           </div>
-          <select
-            aria-label="Rest duration"
-            value={draft.restDuration}
-            onChange={(e) => {
-              const restDuration = Number(e.target.value);
-              setStorage("bbb_rest_duration", restDuration);
-              setDraft((p) => ({
-                ...p,
-                restDuration,
-                ...(!restDuration ? { restEnd: null, pausedRest: 0 } : {}),
-              }));
-            }}
-          >
-            {[0, 30, 45, 60, 90, 120, 180].map((n) => (
-              <option value={n} key={n}>
-                {n}s
-              </option>
-            ))}
-          </select>
           <button
-            disabled={!draft.restDuration}
-            onClick={() => {
-              const active = draft.restEnd && rest > 0;
-              const clock = Date.now();
-              setNow(clock);
-              setDraft((p) => ({
-                ...p,
-                restEnd: active
-                  ? null
-                  : clock + (p.pausedRest || p.restDuration) * 1000,
-                pausedRest: active ? rest : 0,
-              }));
-            }}
+            className="primary finishWorkoutButton"
+            onClick={() => setReview(true)}
+            disabled={!!busy || review}
           >
-            {draft.restEnd && rest > 0 ? "Pause" : "Start"}
+            <Trophy />
+            Finish workout
           </button>
         </div>
-        <button
-          className="primary finishWorkoutButton"
-          onClick={() => setReview(true)}
-          disabled={!!busy || review}
-        >
-          <Trophy />
-          Finish workout
-        </button>
-      </div>
       </div>
       {message && (
         <div className="status actionFeedback" role="status">
@@ -1023,6 +1171,7 @@ export function WorkoutSummary({
         <p>Skipped or unfinished: {summary.skipped.join(", ")}</p>
       )}
       {summary.notes && <blockquote>{summary.notes}</blockquote>}
+      <WorkoutExport text={summary.exportText} />
       <div className="row actions">
         <button className="primary" onClick={onDone}>
           Back to Home

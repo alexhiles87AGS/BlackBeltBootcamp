@@ -5,8 +5,36 @@ import ts from 'typescript';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);const modules=new Map();let checks=0;
 const memory=new Map();const localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
-function load(path){if(modules.has(path))return modules.get(path);const out={};modules.set(path,out);const js=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;const relative=(specifier)=>specifier==='./inventory'?load('src/v5/inventory.ts'):specifier==='../services/domain'?load('src/services/domain.ts'):specifier==='./cache'||specifier==='../services/cache'?load('src/services/cache.ts'):require(specifier);vm.runInNewContext(`(function(exports,require){${js}\n})`,{localStorage,window:{dispatchEvent(){}},CustomEvent:class{},console,Date,Map,Set,Object,JSON,setTimeout,clearTimeout})(out,relative);return out;}
+function load(path){if(modules.has(path))return modules.get(path);const out={};modules.set(path,out);const js=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;const relative=(specifier)=>specifier.endsWith('.json')?{default:JSON.parse(fs.readFileSync('src/data/'+specifier.split('/').pop(),'utf8'))}:specifier==='./inventory'?load('src/v5/inventory.ts'):specifier==='../services/domain'?load('src/services/domain.ts'):specifier==='./cache'||specifier==='../services/cache'?load('src/services/cache.ts'):require(specifier);vm.runInNewContext(`(function(exports,require){${js}\n})`,{localStorage,window:{dispatchEvent(){}},CustomEvent:class{},console,Date,Map,Set,Object,JSON,setTimeout,clearTimeout})(out,relative);return out;}
 const check=(a,b)=>{assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));checks++};
+
+{
+ const {readiness,report,movement,target}=load('src/v5/intelligence.ts')
+ const day='2026-12-24',c={day,energy:2,sleep:2,soreness:0}
+ check(readiness(c,day),'ready');check(readiness(c,'2026-12-25'),'unknown')
+ check(readiness({...c,energy:0},day),'recover');check(readiness({...c,soreness:1},day),'steady')
+ const l={completed:true,date:day,exercise_id:'bench',exercise_name:'Bench Press',sets:[{completed:true,weight:'30',reps:'10'}]}
+ check(target(l,undefined,'ready'),{weight:30,reps:11})
+ check(target(l,{planned_reps:'8-10'},'ready'),{weight:30.5,reps:8})
+ check(target(l,{planned_reps:'8-10',planned_weight:'30'},'ready'),null)
+ check(target(l,{planned_reps:'10'},'ready'),null)
+ check(target(l,undefined,'recover'),null);check(target({...l,rpe:9},undefined,'ready'),null)
+ check(movement('Smith bench press'),movement('Dumbbell chest press'))
+ const e={status:'completed',date:day,type:'BJJ',title:'Sparring'}
+ const r=report([e,e,{...e,date:'2026-12-25'}],[l,{...l,date:'2026-12-17',sets:[{completed:true,weight:'30',reps:'9'}]}],[],day,day)
+ check([r.days,r.done,r.sets,r.disciplines.Combat,r.zones[0].age],[1,2,1,2,0]);check(r.wins,['Bench Press · 9 → 10 reps at 30 kg'])
+}
+const {workoutText,workoutExports}=load('src/services/workoutText.ts');
+{
+ const session={title:'Gym',date:'2026-12-24',id:'local',remote_id:'remote',status:'completed'};
+ const entry={exercise_name:'Row',session_id:'remote',completed:false,sets:[{completed:true,weight:'12.5',reps:'8',set_number:1},{completed:false,weight:'90',reps:'10',set_number:2}]};
+ check(workoutText(session,[entry]),'Gym - 2026-12-24\n\nRow\nSet 1 - 12.5 kg x 8 reps');
+ check(workoutText(session,[{...entry,sets:[]}]),'');
+ check(workoutText(session,[{...entry,completed:true,sets:[]}]),'Gym - 2026-12-24\n\nRow\nCompleted without numbers');
+ check(workoutText(session,[{...entry,sets:[{completed:true,reps:'1'},{completed:true,weight:0,reps:5}]}]),'Gym - 2026-12-24\n\nRow\nSet 1 - 1 rep\nSet 2 - 0 kg x 5 reps');
+ check(workoutExports([session],[entry,{...entry,session_id:'other'}])[0].text,workoutText(session,[entry]));
+ check(workoutExports([{...session,status:'planned'}],[entry]),[]);
+}
 const cache=load('src/services/cache.ts');cache.setCacheOwner('alex');cache.setStorage('bbb_logs',[{id:'alex-log'}]);cache.setCacheOwner('james');check(cache.storage('bbb_logs',[]),[]);cache.setStorage('bbb_logs',[{id:'james-log'}]);cache.setCacheOwner('alex');check(cache.storage('bbb_logs',[]),[{id:'alex-log'}]);cache.setCacheOwner(null);check(cache.storage('bbb_logs',[]),[]);
 const a={id:'a'},b={id:'b'},c={id:'c',remote_id:'cloud-c'};check(cache.removeExact([a,b,c],a),[b,c]);check(cache.removeExact([a,b,c],c),[a,b]);check(cache.mergeById([a,b],{id:'a',name:'updated'}),[{id:'a',name:'updated'},b]);check(cache.mergePending([{id:'a',sync_state:'saved'},{id:'b',sync_state:'saved'}],[{id:'a',sync_state:'pending',name:'local'}]),[{id:'a',sync_state:'pending',name:'local'},{id:'b',sync_state:'saved'}]);
 check(cache.mergePending([{id:'a',sync_state:'saved',sync_version:2}],[{id:'a',sync_state:'pending'}],new Set()),[{id:'a',sync_state:'saved',sync_version:2}]);
@@ -51,7 +79,54 @@ check(short.every(e=>e.planned_sets===3&&e.planned_reps==='10'),true)
 check(build('chest',[]),[])
 const inv=load('src/v5/inventory.ts')
 const stock=inv.homeKit
+const disc=load('src/v5/discovery.ts')
+const cat=disc.catalogue(library),visible=cat.filter(e=>!e.duplicateOf), pack=visible.filter(e=>e.exercise_id.startsWith('bb2-'))
+console.log('discovery stats',cat.length,visible.length,pack.length,pack.filter(e=>inv.fits(e,stock)).length)
+check(cat.length-visible.length,199)
+check(visible.filter(e=>e.name.toLowerCase()==='barbell back squat').length,1)
+check(cat.find(e=>e.exercise_id==='0243').duplicateOf,'0054')
+check(visible.filter(e=>/wall plank –/.test(e.name.toLowerCase())).length,2)
+check(visible.filter(e=>/goblet squat/.test(e.name.toLowerCase())).length>=2,true)
+check(visible.filter(e=>e.name.toLowerCase().includes('smith machine squat'))[0].equipment,'smith machine')
+check(new Set(cat.map(e=>e.exercise_id)).size,cat.length)
+check(pack.every(e=>inv.fits(e,stock)),true)
+check(pack.every(e=>e.video_url||e.instructions?.length),true)
+check(pack.filter(e=>e.video_url?.startsWith('/demos/')).every(e=>fs.existsSync('public'+e.video_url)&&fs.existsSync('public'+e.thumbnail_url)),true)
+check(visible.filter(e=>disc.matchesSearch(e,'rope hammer')).some(e=>e.name==='Rope hammer curl'),true)
+const used=[{date:'2026-12-22',exercise_id:'0243',completed:true}]
+const untouched=disc.promptChoices('movements I haven’t used in three weeks',visible,used,'2026-12-24')
+check(untouched.some(e=>e.exercise_id==='0054'),false)
+check(disc.promptChoices('never tried',visible,[{...used[0],completed:false}],'2026-12-24').length,visible.length)
+const mixed=candidates('45 minute MMA upper body using Viking press cables and dumbbells',untouched,stock)
+const session2=selectDraft(mixed,[])
+console.log('Mixed draft',session2.map(e=>e.name))
+for(const tool of ['Viking press','cable','dumbbell'])check(session2.some(x=>inv.toolsFor(cat.find(e=>e.exercise_id===x.exercise_id)).includes(tool)),true)
+check(candidates('fight conditioning',visible,stock).pool.every(e=>e.goals.includes('Fight conditioning')),true)
+const dbMock={from(){return this},select(){return this},eq(){return this},order(){return this},range(i,j){return {data:library.slice(i,Math.min(j+1,i+270)),count:library.length}}}
+check((await disc.readCatalogue(dbMock,()=>true)).data.length,library.length)
+check((await disc.readCatalogue({...dbMock,range(i,j){return i?{error:new Error('offline')}:dbMock.range(i,j)}},()=>true)).data,null)
 const fullLibrary=[...library,...inv.variants]
+check(pack.length,223)
+check(visible.filter(e=>e.name.toLowerCase()==='dumbbell goblet squat').length,1)
+check(visible.some(e=>e.name==='Seated dumbbell rear delt fly'),true)
+check(visible.some(e=>e.name==='Standing bent over dumbbell rear delt fly'),true)
+check(cat.find(e=>e.exercise_id==='0243').video_path,cat.find(e=>e.exercise_id==='0054').video_path)
+check(disc.catalogue(library.filter(e=>e.exercise_id!=='0054')).find(e=>e.exercise_id==='0243').duplicateOf||'', '')
+check(pack.filter(e=>e.source_file?.endsWith('.mp4')).length,20)
+check(pack.filter(e=>e.video_url?.startsWith('https://www.youtube.com/')).length,51)
+check(pack.filter(e=>e.video_url?.startsWith('https://')).every(e=>/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(e.video_url)),true)
+check(pack.filter(e=>e.requiredTools.includes('punch bag')).length,12)
+for(const goal of disc.objectives)check(pack.some(e=>e.goals.includes(goal)),true)
+for(const tool of Object.keys(inv.groups['Cable attachments']))check(visible.some(e=>disc.discover(e,{...disc.defaults,station:tool,checked:true},stock,new Map(),'2026-01-01',true)),true)
+check(cat.find(e=>e.exercise_id==='1358').duplicateOf,'0061')
+check(cat.find(e=>e.exercise_id==='0039').duplicateOf||'', '')
+check(visible.filter(e=>['1561','1621','0154','0155','1431','0003'].includes(e.exercise_id)).length,6)
+const simulated={exercise_id:"custom",equipment:"dumbbell",target:"biceps",name:"Example",video_url:"/demo.mp4"}
+check(disc.catalogue([simulated,{...simulated,exercise_id:"duplicate"}]).find(e=>e.exercise_id==="duplicate").duplicateOf,"custom")
+check(disc.catalogue([simulated,{...simulated,exercise_id:"different",equipment:"cable"}]).find(e=>e.exercise_id==="different").duplicateOf||'','')
+const recording={...simulated,instructions:['Rest both arms on the pad and curl the bar until the forearms are upright.']}
+check(disc.catalogue([recording,{...recording,exercise_id:'refilm',video_url:'/another.mp4'}]).find(e=>e.exercise_id==='refilm').duplicateOf,'custom')
+check((await disc.readCatalogue(dbMock,()=>false)).data,null)
 const recommend=(q,gear=stock)=>selectDraft(candidates(q,fullLibrary,gear),[])
 check(Object.keys(inv.groups['Cable attachments']).length,10)
 check(new Set(stock).size,stock.length)

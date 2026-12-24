@@ -6,13 +6,13 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '5.0'
+    MARKETING_VERSION: '5.1'
     CURRENT_PROJECT_VERSION: 1
 targets:
   Bootcamp:
     type: application
     platform: iOS
-    sources: [Phone]
+    sources: [Phone, Shared]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: uk.bootcamp.athlete
@@ -20,15 +20,21 @@ targets:
       path: Phone/Bootcamp.entitlements
       properties:
         com.apple.developer.healthkit: true
+        aps-environment: development
     info:
       path: Phone/Info.plist
       properties:
         UILaunchScreen: {}
+        NSFaceIDUsageDescription: Unlock your training session on this iPhone.
+        NSSupportsLiveActivities: true
+        CFBundleDisplayName: BlackBelt
         NSAppleMusicUsageDescription: Control the current Music queue when you connect Apple Music during training.
         NSHealthUpdateUsageDescription: Save a completed workout to Apple Health when you choose to export it.
         NSCameraUsageDescription: Photograph a barcode or a meal when you choose to.
         NSPhotoLibraryUsageDescription: Choose an image for meal logging.
     dependencies:
+      - target: TrainingLive
+        embed: true
       - target: BootcampWatch
         embed: true
   BootcampWatch:
@@ -43,3 +49,24 @@ targets:
       properties:
         WKApplication: true
         WKCompanionAppBundleIdentifier: uk.bootcamp.athlete
+  TrainingLive:
+    type: app-extension
+    platform: iOS
+    sources: [Shared, Live]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uk.bootcamp.athlete.live
+        SKIP_INSTALL: YES
+    info:
+      path: Live/Info.plist
+      properties:
+        CFBundleDisplayName: Training
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+schemes:
+  Bootcamp:
+    build:
+      targets:
+        Bootcamp: all
+    archive:
+      config: Release

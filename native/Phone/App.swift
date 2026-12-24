@@ -5,7 +5,8 @@ import MediaPlayer
 import WatchConnectivity
 
 @main struct Bootcamp: App {
-    var body: some Scene { WindowGroup { TrainingView() } }
+    @UIApplicationDelegateAdaptor(Device.self) var device
+    var body: some Scene { WindowGroup { ProtectedTraining() } }
 }
 
 private let host = "blackbeltbootcamp.netlify.app"
@@ -16,6 +17,7 @@ struct TrainingView: UIViewRepresentable {
         config.userContentController.add(context.coordinator, name: "bootcamp")
         config.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "bootcampMusic")
         let view = WKWebView(frame: .zero, configuration: config)
+        view.uiDelegate = context.coordinator
         view.navigationDelegate = context.coordinator
         view.load(URLRequest(url: URL(string: "https://"+host+"/")!))
         return view
@@ -23,7 +25,7 @@ struct TrainingView: UIViewRepresentable {
     func updateUIView(_ view: WKWebView, context: Context) {}
 }
 
-final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, WCSessionDelegate {
+@MainActor final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, @preconcurrency WCSessionDelegate {
     private let health = HKHealthStore()
     private var writing = false
     override init() {
@@ -49,6 +51,7 @@ final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, WCSe
         guard message.frameInfo.isMainFrame, message.frameInfo.securityOrigin.host == host,
               message.frameInfo.securityOrigin.protocol == "https",
               let payload = message.body as? [String:Any] else { return }
+        Device.current?.handle(payload,view:message.webView)
         if let end = payload["rest"] as? Double, WCSession.isSupported(),
            WCSession.default.activationState == .activated {
             try? WCSession.default.updateApplicationContext(["rest": end])
@@ -75,9 +78,9 @@ final class Bridge: NSObject, WKNavigationDelegate, WKScriptMessageHandler, WCSe
                     try await builder.addMetadata([HKMetadataKeySyncIdentifier: id.uuidString, HKMetadataKeySyncVersion: 1])
                     try await builder.endCollection(at: end)
                     _ = try await builder.finishWorkout()
-                    view.evaluateJavaScript("window.dispatchEvent(new Event('healthSaved'))")
+                    _ = try? await view.evaluateJavaScript("window.dispatchEvent(new Event('healthSaved'))")
                 } catch {
-                    view.evaluateJavaScript("window.dispatchEvent(new Event('healthFailed'))")
+                    _ = try? await view.evaluateJavaScript("window.dispatchEvent(new Event('healthFailed'))")
                 }
             }
         })
@@ -116,5 +119,21 @@ extension Bridge: WKScriptMessageHandlerWithReply {
         }
         replyHandler(["title": item.title ?? "Apple Music", "artist": item.artist ?? "",
                       "playing": player.playbackState == .playing] as [String: Any], nil)
+    }
+}
+
+extension Bridge: WKUIDelegate {
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        guard frame.isMainFrame, let vc = webView.window?.rootViewController, vc.presentedViewController == nil else {completionHandler(false);return}
+        let alert = UIAlertController(title:"BlackBelt",message:message,preferredStyle:.alert)
+        alert.addAction(UIAlertAction(title:"Cancel",style:.cancel) { _ in completionHandler(false) })
+        alert.addAction(UIAlertAction(title:"Continue",style:.default) { _ in completionHandler(true) })
+        vc.present(alert,animated:true)
+    }
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        guard frame.isMainFrame, let vc = webView.window?.rootViewController, vc.presentedViewController == nil else {completionHandler();return}
+        let alert = UIAlertController(title:"BlackBelt",message:message,preferredStyle:.alert)
+        alert.addAction(UIAlertAction(title:"OK",style:.default) { _ in completionHandler() })
+        vc.present(alert,animated:true)
     }
 }

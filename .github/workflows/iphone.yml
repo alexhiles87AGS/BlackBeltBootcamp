@@ -1,0 +1,44 @@
+name: BlackBelt iPhone
+on:
+  push:
+    branches: [feature/bootcamp-51]
+    paths: ['native/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload signed build to TestFlight
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  apple-build:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - run: bash native/build.sh
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'
+    needs: apple-build
+    environment: testflight
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci && npm run check
+      - run: brew install xcodegen
+      - run: bash native/build.sh testflight
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}

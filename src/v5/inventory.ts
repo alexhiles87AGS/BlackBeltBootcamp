@@ -104,6 +104,7 @@ export const equipment = (e: Exercise) =>
 export const olympic = (id: string) =>
   ["barbell", "6 ft bar", "7 ft bar"].includes(id);
 export function toolsFor(e: Exercise) {
+  if (e.requiredTools?.length) return e.requiredTools;
   const n = e.name.toLowerCase().replace(/[-_]/g, " ");
   let base = equipment(e);
   if (/\bez (curl )?bar/.test(n)) base = "EZ bar";
@@ -205,7 +206,9 @@ export function atStation(e: Exercise, id: string) {
     (id === "smith machine" && keys.includes("cable")) ||
     (id === "multi gym" &&
       keys.includes("cable") &&
-      !/crossover|cross lat|standing chest press/i.test(e.name))
+      !/cross.?over|cross lat|standing chest press|dual |alternating cable|incline cable chest|low pulley rear delt|flat bench cable fly|incline bench low pulley|incline bench dual|seated cable shoulder|single arm flat bench/i.test(
+        e.name,
+      ))
   );
 }
 

@@ -17,6 +17,7 @@ const muscles: Record<string, string> = {
   cardio: "cardio|cardiovascular",
 };
 const kitWords: Record<string, string> = {
+  landmine: "landmine",
   "wooden balance ball": "(?:wooden )?balance ball",
   "U-Clips": "u ?clips?",
   "punch bag": "(?:punch|punching|heavy) bag",
@@ -77,25 +78,31 @@ export function candidates(
     (k) => has(positive, kitWords[k]) && !["bench", "rack"].includes(k),
   );
   const specific = requested.filter((k) => !["cable", "barbell"].includes(k));
-  const matchKeys = specific.some((k) =>
-    [
-      "V bar",
-      "straight bar",
-      "wide lat bar",
-      "triceps rope",
-      "row handle",
-      "ankle cuff",
-      "stirrup handles",
-      "stirrup attachments",
-      "supinated wide",
-      "supinated narrow",
-      "EZ bar",
-      "hammer bar",
-      "Viking press",
-    ].includes(k),
-  )
-    ? specific
-    : requested;
+  const matchKeys =
+    requested.includes("cable") &&
+    specific.some((k) =>
+      ["Viking press", "dumbbell", "smith machine", "landmine"].includes(k),
+    )
+      ? requested
+      : specific.some((k) =>
+            [
+              "V bar",
+              "straight bar",
+              "wide lat bar",
+              "triceps rope",
+              "row handle",
+              "ankle cuff",
+              "stirrup handles",
+              "stirrup attachments",
+              "supinated wide",
+              "supinated narrow",
+              "EZ bar",
+              "hammer bar",
+              "Viking press",
+            ].includes(k),
+          )
+        ? specific
+        : requested;
   const only =
     requested.some(
       (k) =>
@@ -116,7 +123,25 @@ export function candidates(
   if (targets.includes("lats") && !has(positive, "back"))
     targets = targets.filter((k) => k !== "back");
   if (has(positive, "arms?")) targets.push("biceps", "triceps");
-  if (!targets.length && requested.length) {
+  const combat =
+    /\b(mma|combat|bjj|boxing|fight|grappling|takedown|punching)\b/.test(q);
+  const goal = /grappling|grip strength/.test(q)
+    ? "Grappling & grip"
+    : /takedown/.test(q)
+      ? "Takedown preparation"
+      : /punching power/.test(q)
+        ? "Punching power"
+        : /rotational|rotation/.test(q)
+          ? "Rotation"
+          : /mobility/.test(q)
+            ? "Mobility"
+            : /core stability/.test(q)
+              ? "Core stability"
+              : /fight conditioning|bag round|shadowboxing/.test(q)
+                ? "Fight conditioning"
+                : "";
+  const broad = has(positive, "upper body|lower body|full body");
+  if (!targets.length && requested.length && !broad && !goal && !combat) {
     const implicit: Record<string, string[]> = {
       "punch bag": ["cardio"],
       "leg curl attachment": ["hamstrings"],
@@ -137,8 +162,13 @@ export function candidates(
     targets = requested.flatMap((k) => implicit[k] || []);
   }
   if (requested.includes("punch bag")) targets = ["cardio"];
-  if (requested.includes("Viking press") && !has(positive, "core|rotation|abs"))
+  if (
+    requested.length === 1 &&
+    requested.includes("Viking press") &&
+    !has(positive, "core|rotation|abs")
+  )
     targets = ["shoulders"];
+  if (!targets.length && (goal || combat) && !broad) targets = ["combat"];
   if (!targets.length) {
     if (has(q, "push")) targets = ["chest", "shoulders", "triceps"];
     else if (has(q, "pull")) targets = ["back", "biceps"];
@@ -200,7 +230,8 @@ export function candidates(
   }));
   const seen = new Set<string>();
   for (const e of exercises) {
-    if (e.archived || e.is_archived || !e.exercise_id) continue;
+    if (e.duplicateOf || e.archived || e.is_archived || !e.exercise_id)
+      continue;
     const name = clean(e.name),
       gear = equipment(e);
     if (
@@ -229,8 +260,11 @@ export function candidates(
       )
     )
       continue;
+    if (goal && !e.goals?.includes(goal)) continue;
     const group = groups.find((g) =>
-      has(clean(e.target || e.body_part), muscles[g.t]),
+      g.t === "combat"
+        ? !!e.goals?.length
+        : has(clean(e.target || e.body_part), muscles[g.t]),
     );
     if (!group) continue;
     if (
@@ -254,14 +288,14 @@ export function candidates(
       continue;
     if (
       group.t === "legs" &&
-      !/squat|lunge|deadlift|hip thrust|calf raise|glute bridge|step up|leg curl|leg press|leg extension|kickback|abduction/.test(
+      !/squat|lunge|deadlift|hip thrust|calf raise|glute bridge|step up|leg curl|leg press|leg extension|kickback|abduction|adduction|knee drive/.test(
         name,
       )
     )
       continue;
     if (
       group.t === "core" &&
-      !/crunch|plank|sit up|dead bug|russian twist|leg raise|woodchop|rotation|walking lunge twist/.test(
+      !/crunch|plank|sit up|dead bug|russian twist|leg raise|wood ?chop|cable lift|cable chop|pallof|rotation|walking lunge twist/.test(
         name,
       )
     )
@@ -282,6 +316,8 @@ export function candidates(
     if (seen.has(sig)) continue;
     seen.add(sig);
     const score =
+      (combat && e.goals?.length ? 11 : 0) +
+      (e.checkedKit ? 2 : 0) +
       (/^(barbell bench press flat|dumbbell bench press|barbell squat|goblet squat|push ups|dumbbell row|barbell bent over row|plank|dead bug)$/.test(
         name,
       )
@@ -314,6 +350,21 @@ export function candidates(
   for (let i = 0; i < 16; i++)
     for (const g of groups)
       if (g.rows[i] && pool.length < 16) pool.push(g.rows[i].e);
+  // Include each requested station in the ranking pool even if one has many matches.
+  const priorities: Exercise[] = [];
+  for (const tool of matchKeys) {
+    const best = groups
+      .flatMap((g) => g.rows)
+      .filter((r) => toolsFor(r.e).includes(tool))
+      .sort((a, b) => b.score - a.score)[0]?.e;
+    if (best && !priorities.includes(best)) priorities.push(best);
+  }
+  if (matchKeys.length > 1)
+    pool.splice(
+      0,
+      pool.length,
+      ...Array.from(new Set([...priorities, ...pool])).slice(0, 16),
+    );
   const sets = Math.min(
     5,
     Math.max(
@@ -333,7 +384,16 @@ export function candidates(
     sets,
     prescription,
     title,
-    missing: groups.filter((g) => !g.rows.length).map((g) => g.t),
+    matchKeys,
+    missing: [
+      ...groups
+        .filter(
+          (g) =>
+            !g.rows.length && !(broad && groups.some((h) => h.rows.length)),
+        )
+        .map((g) => g.t),
+      ...matchKeys.filter((k) => !pool.some((e) => toolsFor(e).includes(k))),
+    ],
     targets,
   };
 }
@@ -346,7 +406,20 @@ export function selectDraft(
     (i) => Number.isInteger(i) && !!pool[i],
   );
   const chosen: number[] = [];
+  if (plan.matchKeys.length > 1)
+    for (const k of plan.matchKeys) {
+      if (chosen.some((i) => toolsFor(pool[i]).includes(k))) continue;
+      const i = indices.find((i) => toolsFor(pool[i]).includes(k));
+      if (i !== undefined) chosen.push(i);
+    }
   for (const t of targets) {
+    if (
+      t === "combat" ||
+      chosen.some((i) =>
+        has(clean(pool[i].target || pool[i].body_part), muscles[t]),
+      )
+    )
+      continue;
     const n = indices.find(
       (i) =>
         has(clean(pool[i].target || pool[i].body_part), muscles[t]) &&
@@ -376,9 +449,11 @@ export function selectDraft(
     exercise_id: pool[i].exercise_id,
     name: pool[i].name,
     planned_sets: sets,
-    planned_reps: /plank|hold|cardio|punch bag/i.test(pool[i].name)
-      ? ""
-      : prescription,
+    planned_reps:
+      pool[i].category === "conditioning" ||
+      /plank|hold|carry|march|mobilization|cardio|punch bag/i.test(pool[i].name)
+        ? ""
+        : prescription,
     planned_weight: "",
   }));
 }

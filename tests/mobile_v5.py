@@ -10,6 +10,10 @@ def route(r):
  req=r.request; path=urlparse(req.url).path;table=path.split('/')[-1]
  if req.method=='OPTIONS':r.fulfill(status=204);return
  data=user if path.startswith('/auth/') else db.get(table,[])
+ if table=='bbb_pair':
+  action=req.post_data_json['action']
+  data=dict(joined=True,days=2,last=1,partner=3,previous=2) if action=='join' else None
+  r.fulfill(content_type='application/json',body=json.dumps(data));return
  if '/rpc/' in path:data=dict(req.post_data_json['p_row'],sync_version=2)
  if table=='athlete_activity' and req.method=='POST':
   data=dict(req.post_data_json,author=u,created_at='2026-12-24');db[table]=[data]
@@ -29,8 +33,13 @@ with sync_playwright() as pw:
   page.wait_for_timeout(400);page.screenshot(path='/tmp/'+name+'.png');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),name;print(name,'pass')
  def click(t):page.get_by_text(t,exact=True).last.click()
  snap('home')
+ click('Daily check-in');click('Low');click('Fair');click('Mild');click('Save check-in')
+ page.get_by_text('Recovery focus',exact=True).wait_for()
+ click('Recovery focus');page.get_by_role('group',name='energy').get_by_text('High').click()
+ click('Good');click('None');click('Save check-in')
+ page.get_by_text('Ready to train',exact=True).wait_for()
  click('Start workout');snap('run');assert page.get_by_text("Complete set",exact=True).evaluate("(e)=>{const r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+40,r.y+22))}")
- if os.environ.get("VITE_SPOTIFY_CLIENT_ID")=="mock-client":
+ if os.environ.get("SKIP_MUSIC")!="1":
   from music_mobile import test_music
   test_music(page,click,snap)
  click('Complete set');page.wait_for_timeout(500);snap('set')
@@ -39,7 +48,39 @@ with sync_playwright() as pw:
  page.context.set_offline(True);click('Complete set');page.wait_for_timeout(400);page.get_by_text('Set 3 of 3').wait_for();page.context.set_offline(False);page.wait_for_timeout(700)
  page.reload();page.wait_for_timeout(1300);click('Resume workout');page.get_by_text('Set 3 of 3').wait_for()
  click('Finish workout');click('Just right');click('Save and finish') if not page.get_by_text('Finish with skipped exercises').count() else click('Finish with skipped exercises')
- snap('finish');click('Back to Home')
+ snap('finish')
+ page.context.grant_permissions(['clipboard-read','clipboard-write'])
+ click('Copy for WHOOP')
+ page.get_by_text('Copied. Paste into WHOOP.').wait_for()
+ exported=page.evaluate('navigator.clipboard.readText()')
+ assert exported.endswith('Bench Press\nSet 1 - 35 kg x 10 reps\nSet 2 - 35 kg x 10 reps'),exported
+ assert 'Incline' not in exported
+ click('Preview workout text')
+ assert page.get_by_label('Workout text',exact=True).input_value()==exported
+ snap('export')
+ click('Back to Home')
+ click('Progress')
+ page.get_by_text('Muscle recovery map').wait_for()
+ snap('report51')
+ page.get_by_role('button',name='Chest Same day').click()
+ page.get_by_text('Chest · Recently trained.',exact=False).wait_for()
+ snap('recovery51')
+ click('Family challenge · active days')
+ page.get_by_placeholder('Partner’s invite code').wait_for()
+ page.get_by_placeholder('Partner’s invite code').fill(uid())
+ click('Join challenge')
+ page.get_by_text('Partner · 3d').wait_for()
+ snap('family51')
+ click('Share weekly report')
+ assert '2 sets' in page.get_by_label('Weekly report',exact=True).input_value()
+ click('Export a workout for WHOOP')
+ page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined}); true")
+ click('Copy for WHOOP')
+ page.get_by_text('Use Copy on the selected text, then paste into WHOOP.').wait_for()
+ assert page.get_by_label('Workout text',exact=True).input_value()==exported
+ snap('history')
+ page.evaluate("delete navigator.clipboard")
+ click('Today')
  page.set_viewport_size({'width':390,'height':844});snap('large')
  click('Fight journal');click('Add entry or goal');page.get_by_placeholder('Title or technique').fill('Guard');click('Save journal');page.get_by_text('Guard',exact=True).wait_for();snap('journal')
  click('Gym & assistant');snap('gym')
@@ -74,6 +115,29 @@ with sync_playwright() as pw:
  page.get_by_placeholder('Message for athlete').fill('Check technique')
  click('Save coach');page.get_by_text('Check technique',exact=True).wait_for();snap('coach')
  click('Train');click('Builder')
+ page.route("https://i.ytimg.com/**",lambda r:r.abort())
+ page.route('https://www.youtube-nocookie.com/**',lambda r:r.fulfill(body='<p>Mock embedded player</p>',content_type='text/html'))
+ station=page.get_by_label('Station or attachment',exact=True)
+ station.select_option('triceps rope')
+ page.get_by_label('Search builder exercises').fill('rope hammer')
+ page.get_by_role('button',name='Preview',exact=True).first.click()
+ page.locator('iframe[title*="demonstration"]').wait_for()
+ snap('linkedDemo')
+ page.get_by_label('Close exercise preview').click()
+ click('Reset discovery')
+ page.get_by_label('Search builder exercises').fill('cable external rotation')
+ page.get_by_role('button',name='Preview',exact=True).first.click()
+ page.locator('.previewMedia video').wait_for()
+ snap('localDemo')
+ click('Similar exercises')
+ page.get_by_text('Reset discovery',exact=False).last.click()
+ page.get_by_label('Training goal',exact=True).select_option('Fight conditioning')
+ page.get_by_label('Training history',exact=True).select_option('never')
+ page.get_by_label('Search builder exercises').fill('jab')
+ page.get_by_text('Bag Round – Jab And Reset',exact=False).first.wait_for()
+ snap('combat')
+ click('Reset discovery')
+ page.get_by_label('Search builder exercises').fill('')
  page.get_by_label('Describe your workout').fill('Build me a chest workout using the equipment in my home gym')
  click('Build my workout');page.get_by_text('Review & edit workout',exact=True).wait_for();snap('prompt')
  click('Review & edit workout');snap('generated');click('Find exercises');click('Draft a training week');click('Local draft')
