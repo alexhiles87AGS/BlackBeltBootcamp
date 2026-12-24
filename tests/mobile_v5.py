@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 def uid():return str(uuid.uuid4())
 u,a,s,p=uid(),uid(),uid(),uid()
 user={'id':u,'email':'test@example.test','role':'authenticated','app_metadata':{},'user_metadata':{}}
-ath={'id':a,'auth_user_id':u,'name':'James','role':'athlete','email':user['email']}
+ath={'id':a,'auth_user_id':u,'name':'Test Athlete','role':'athlete','email':user['email']}
 db={'athlete_profiles':[ath],'user_profiles':[dict(ath,athlete_id=a)],'training_sessions':[dict(id=s,athlete_id=a,session_date=datetime.datetime.now(datetime.timezone.utc).date().isoformat(),title='Upper Body Strength',session_type='Home',status='planned',programme_id=p,start_time='17:00')],'exercises':[dict(exercise_id=str(i),name=name,equipment='barbell',target='chest') for i,name in enumerate(['bench press','incline press','floor press'])],'workout_programmes':[dict(id=p,name='Upper Body Strength')],'workout_programme_exercises':[dict(programme_id=p,exercise_id=str(i),exercise_name=name,planned_sets=3,planned_weight='35',planned_reps='10') for i,name in enumerate(['Bench press','Incline press'])]}
 def route(r):
  req=r.request; path=urlparse(req.url).path;table=path.split('/')[-1]
@@ -138,6 +138,7 @@ with sync_playwright() as pw:
  snap('combat')
  click('Reset discovery')
  page.get_by_label('Search builder exercises').fill('')
+ click('AI workout builder')
  page.get_by_label('Describe your workout').fill('Build me a chest workout using the equipment in my home gym')
  click('Build my workout');page.get_by_text('Review & edit workout',exact=True).wait_for();snap('prompt')
  click('Review & edit workout');snap('generated');click('Find exercises');click('Draft a training week');click('Local draft')

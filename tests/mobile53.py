@@ -66,6 +66,7 @@ with sync_playwright() as pw:
  page.get_by_label('Sort exercises').select_option('za')
  click('Recently added');snap('recent53')
  go('Workout Builder')
+ click('AI workout builder')
  page.get_by_label('Describe your workout').fill('chest, 1 exercise')
  click('Build my workout')
  page.get_by_text('AI-ranked draft',exact=False).wait_for()

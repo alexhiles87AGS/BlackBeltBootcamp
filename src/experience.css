@@ -1,0 +1,435 @@
+/* Shared training and coaching surfaces */
+html:not(.night5) {
+  --bg: #f3f4f7;
+  --panel2: #edf0f4;
+  --line: #dce1e9;
+  --text: #172033;
+  --muted: #505d70;
+  --accent: #a10e36;
+  --accent2: #a10e36;
+  --shadow: 0 4px 16px #11214206;
+}
+.appShell.v4Shell {
+  background: var(--bg);
+  color: var(--text);
+}
+.appShell .topbar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.appShell :is(button, select, input, textarea, summary):focus-visible {
+  outline: 3px solid #3871bf;
+  outline-offset: 2px;
+}
+.appShell .pageFrame :is(.panel, .tile5, .featureCard, .currentExerciseCard) {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.pageFrame .compactPageHeader {
+  margin-block: 12px 18px;
+  border-inline-start: 4px solid var(--accent);
+  padding: 0 0 0 13px;
+}
+.pageFrame .compactPageHeader h2,
+.coachHome h1,
+.home5 h1,
+.homeGreeting h1 {
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+  margin: 0;
+}
+.pageFrame .compactPageHeader p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.appShell .bottomNav.tabs5 {
+  border-radius: 21px;
+  box-shadow: 0 5px 24px #1521381a;
+  background: var(--panel);
+}
+.bottomNav.tabs5 button {
+  border-radius: 14px;
+  min-height: 48px;
+  font-size: 0.76rem;
+}
+.pageFrame :is(.trainingNav, .workspaceTabs),
+.modeSwitch,
+.toolNav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel2);
+  border-radius: 15px;
+  min-width: 0;
+  max-width: 100%;
+}
+.modeSwitch {
+  margin: 0 auto 18px;
+  max-width: 540px;
+  border: 1px solid var(--line);
+}
+.pageFrame
+  :is(.trainingNav, .workspaceTabs, .modeSwitch, .toolNav)
+  > :is(button, select) {
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+  padding: 5px 2px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 680;
+  box-shadow: none;
+  line-height: 1.2;
+}
+.pageFrame
+  :is(.trainingNav, .workspaceTabs, .modeSwitch, .toolNav)
+  > :is(
+    .active,
+    [aria-pressed="true"],
+    select:has(option:checked:not([disabled]))
+  ) {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #1b24371a;
+}
+.modeSwitch button,
+.coachActions button,
+.aiFold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.modeSwitch svg,
+.coachActions svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.coachHome {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.coachLead,
+.pageFrame .home5 .hero5,
+.pageFrame .nextSessionCard.compactNextSession {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 75%,
+      #ffffff09 75% 80%,
+      transparent 80% 82%,
+      #ffffff09 82% 87%,
+      transparent 87%
+    ),
+    linear-gradient(135deg, #141c30, #342037 78%, #561833);
+  color: white;
+  border-radius: 20px;
+  padding: clamp(18px, 4vw, 32px);
+  border: 0;
+}
+.pageFrame .home5 .hero5 :is(small, p),
+.pageFrame .compactNextSession :is(h2, span, p),
+.coachLead label {
+  color: #faf2f5;
+}
+.pageFrame :is(.hero5, .compactNextSession) h2 {
+  font-size: clamp(1.65rem, 6vw, 2.5rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin-block: 14px;
+  color: white;
+}
+.pageFrame .home5 .hero5 button,
+.coachActions button:first-child,
+.pageFrame .compactNextSession button.primary {
+  color: #861033;
+  background: #fff;
+  border: none;
+}
+.coachLead label {
+  margin: 15px 0;
+  font-size: 0.85rem;
+}
+.coachLead select {
+  color: #161e2d;
+  background-color: white;
+  font-weight: 700;
+  border: 0;
+}
+.coachActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.coachActions button {
+  color: white;
+  background: #ffffff10;
+  border: 1px solid #ffffff42;
+  padding: 10px 4px;
+  border-radius: 12px;
+  min-height: 48px;
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+.coachingHeader h2,
+.adminConsole h2 {
+  font-size: 1.3rem;
+  margin: 0 0 4px;
+  letter-spacing: -0.035em;
+}
+.pageFrame :is(.coachHome, .adminConsole) .coachingFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pageFrame :is(.coachHome, .adminConsole) .coachingFilters button {
+  flex: auto;
+  min-height: 42px;
+  font-size: 0.83rem;
+}
+.pageFrame
+  :is(.adminConsole, .coachHome, .focusedWorkout)
+  :is(
+    .eyebrow,
+    .tag,
+    .kpi span,
+    .exerciseQueue button,
+    .exerciseQueue span,
+    .setRowActions button,
+    .restTimer span,
+    .currentExerciseHeader p,
+    .coachSession p,
+    .compactSessionMeta span
+  ) {
+  font-size: 0.83rem;
+  line-height: 1.35;
+}
+.coachHome .grid.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.coachHome .kpi {
+  padding: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.assignFields {
+  padding: 0;
+  border: none;
+  margin: 14px 0;
+  min-width: 0;
+}
+.conflict,
+.dayEditor {
+  padding: 14px;
+  background: var(--panel2);
+  border-radius: 12px;
+  margin-block: 10px;
+}
+.conflict summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.buildOptions:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.buildOptions > .strip5 {
+  grid-row: 2;
+  grid-column: 1/-1;
+}
+.buildOptions:has(details[open]) > .strip5 {
+  grid-row: auto;
+  order: 2;
+}
+.buildOptions > details[open] {
+  grid-column: 1/-1;
+}
+.buildOptions > details:not([open]) {
+  padding: 0;
+  border-radius: 14px;
+}
+.buildOptions .next53:not([open]) summary,
+.aiFold > summary {
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 52px;
+  background: var(--panel);
+  color: var(--accent);
+  padding: 8px;
+  border-radius: 14px;
+  text-align: center;
+}
+.aiFold {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.pageFrame .prompt5 small,
+.pageFrame .prompt5 .line5 small {
+  color: var(--muted);
+}
+.pageFrame .prompt5 .hot5 small {
+  color: #fff;
+}
+.pageFrame .next53 fieldset {
+  margin: 0;
+}
+.dayEditor .duo5 button {
+  background: var(--panel);
+}
+.dayEditor > div {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.page-session .trainingControls,
+.page-session .finishReview .actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 16;
+  padding: 5px 0 calc(6px + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+.page-session .finishReview .actions {
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.page-session .finishReview {
+  scroll-margin-top: 90px;
+  overflow: visible;
+}
+.page-session .finishReview textarea {
+  scroll-margin-bottom: 175px;
+}
+.page-session .trainingControls .workoutDock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px;
+}
+.page-session .trainingControls .restTimer {
+  width: 100%;
+  justify-content: space-between;
+}
+.page-session .liveActions {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.page-session :is(.liveActions, .finishReview .actions) button {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  white-space: normal;
+  padding: 7px;
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+.logSaved:not(:empty),
+.logUpdate:not(:empty) {
+  font-size: 0.87rem;
+  line-height: 1.3;
+  max-height: 4.5em;
+  overflow: auto;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  background: var(--panel2);
+  border-radius: 10px;
+}
+.logSaved:not(:empty) {
+  color: #185146;
+  background: #def3ec;
+}
+@media (max-width: 440px) {
+  .pageFrame .trainingNav button {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pageFrame .toolNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  .pageFrame .toolNav select {
+    text-align: center;
+  }
+  .pageFrame .workspaceTabs button {
+    flex-wrap: wrap;
+  }
+  .pageFrame .coachActions button {
+    flex-direction: column;
+  }
+  .page-session .liveActions svg {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .coachHome {
+    grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+.page-session
+  .focusedWorkout
+  :is(
+    .exerciseQueue em,
+    .exerciseQueue b,
+    .focusedWorkoutTop p,
+    .restTimer button,
+    .setRowActions button,
+    .set5 small
+  ) {
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+.page-session .focusedWorkout .restTimer button {
+  min-height: 42px;
+}
+.page-session .trainingControls:has(.logSaved:not(:empty)) .workoutDock {
+  padding-top: 3px;
+}
+.pageFrame .compactNextSession .primary span {
+  color: inherit;
+}
+.pageFrame .compactNextSession :is(.compactSessionMeta, .cardLabel) span {
+  color: #fff;
+}
+.pageFrame .homeGreeting :is(span, p),
+.pageFrame .homeQuickActions button,
+.pageFrame .compactNextSession .compactSessionMeta span,
+.pageFrame .adminConsole label {
+  font-size: 0.87rem;
+}
+.pageFrame .homeGreeting h1 {
+  margin: 5px 0;
+}
+.pageFrame .homeGreeting {
+  margin-top: 16px;
+}
+.pageFrame .compactNextSession button {
+  font-size: 1rem;
+}
+.pageFrame .compactNextSession .primary {
+  color: #8a1032;
+}
+.pageFrame .home5 .hero5 button {
+  min-height: 50px;
+}
+.pageFrame .workspaceTabs button span {
+  font-size: 0.82rem;
+}

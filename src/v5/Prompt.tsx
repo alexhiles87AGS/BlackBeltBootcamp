@@ -130,7 +130,7 @@ export function Prompt({
   return (
     <section className="five tile5 prompt5">
       <h3>
-        <Sparkles size={19} /> AI workout builder
+        <Sparkles size={19} /> Session brief
       </h3>
       <textarea
         rows={2}

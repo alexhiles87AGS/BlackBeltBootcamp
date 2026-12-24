@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 def uid():return str(uuid.uuid4())
 u,a,s,p=uid(),uid(),uid(),uid()
 user={'id':u,'email':'test@example.test','role':'authenticated','app_metadata':{},'user_metadata':{}}
-ath={'id':a,'auth_user_id':u,'name':'James','role':'athlete','email':user['email']}
+ath={'id':a,'auth_user_id':u,'name':'Test Athlete','role':'athlete','email':user['email']}
 db={'athlete_profiles':[ath],'user_profiles':[dict(ath,athlete_id=a)],'training_sessions':[dict(id=s,athlete_id=a,session_date=datetime.datetime.now(datetime.timezone.utc).date().isoformat(),title='Upper Body Strength',session_type='Home',status='planned',programme_id=p,start_time='17:00')],'exercises':[dict(exercise_id=str(i),name=name,equipment='barbell',target='chest') for i,name in enumerate(['bench press','incline press','floor press'])],'workout_programmes':[dict(id=p,name='Upper Body Strength')],'workout_programme_exercises':[dict(programme_id=p,exercise_id=str(i),exercise_name=name,planned_sets=3,planned_weight='35',planned_reps='10') for i,name in enumerate(['Bench press','Incline press'])]}
 def route(r):
  req=r.request; path=urlparse(req.url).path;table=path.split('/')[-1]
@@ -54,7 +54,19 @@ with sync_playwright() as pw:
  assert page.get_by_text("Complete set",exact=True).evaluate("(e)=>{const r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+40,r.y+22))}")
  click('Complete set');page.wait_for_timeout(650)
  send(dict(hr=148,source='whoop'))
- click('Finish workout');click('Just right');click('Finish with skipped exercises')
+ click('Finish workout')
+ assert page.locator('.trainingControls').count()==0
+ page.locator('.finishReview select').select_option('7')
+ page.locator('.finishReview textarea').fill('Keep this note')
+ click('Just right')
+ assert page.locator('.finishReview select').input_value()=='7'
+ assert page.locator('.finishReview textarea').input_value()=='Keep this note'
+ for w in [320,390,402]:
+  page.set_viewport_size(dict(width=w,height=667))
+  page.evaluate("document.documentElement.style.fontSize='120%'")
+  snap('finish'+str(w))
+  assert page.get_by_text('Finish with skipped exercises',exact=True).evaluate("(e)=>{let r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+30,r.y+18))}")
+ click('Finish with skipped exercises')
  page.get_by_text('Session recorded').wait_for()
  assert page.get_by_text('Export to Apple Health').count()==0
  assert page.evaluate("mock.some(x=>x.sensor==='stop')")
