@@ -38,7 +38,7 @@ struct HomeCard: View {
             VStack(spacing:4) {
                 Image(systemName:icon).font(.body.bold())
                 Text(label).font(.caption2.bold())
-            }.frame(maxWidth:.infinity,minHeight:45).background(.white.opacity(0.14),in:RoundedRectangle(cornerRadius:12))
+            }.frame(maxWidth:.infinity,minHeight:45).background(.white.opacity(0.14),in:RoundedRectangle(cornerRadius:5))
         }
     }
     var body: some View {
@@ -55,11 +55,11 @@ struct HomeCard: View {
                     action("workout","Train","play.fill")
                     action("scan","Scan","barcode.viewfinder")
                     action("water","Water","drop.fill")
-                    action("run","Run","figure.run")
+                    action("run","Outdoors","figure.run")
                 }
             }
         }.frame(maxWidth:.infinity,alignment:.leading).foregroundStyle(.white)
-        .containerBackground(for:.widget) { LinearGradient(colors:[Color(red:0.58,green:0.04,blue:0.19),Color(red:0.22,green:0.05,blue:0.13)],startPoint:.topLeading,endPoint:.bottomTrailing) }
+        .containerBackground(for:.widget) { Color(red:0.12,green:0.045,blue:0.065) }
         .widgetURL(url("workout"))
     }
 }
