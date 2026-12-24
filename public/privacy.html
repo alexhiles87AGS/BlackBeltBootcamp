@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Privacy | BlackBelt Bootcamp</title>
+<style>body{margin:0;background:#f6f6f9;color:#20202c;font:17px/1.6 system-ui,sans-serif}main{max-width:43rem;margin:auto;padding:2rem clamp(1.1rem,5vw,3.5rem) 4rem;background:white;border-top:5px solid #9c123c}header,a{color:#941439;font-weight:700}header{display:flex;gap:.8rem;align-items:center}h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:2.5rem;margin-bottom:.4rem}h2{font-size:1.38rem;margin-top:2rem}small{color:#626272}aside{border-left:3px solid #941439;background:#fbf2f5;padding:1rem;margin:1.5rem 0}</style></head>
+<body><main><header><img src="/belt-192.png" width="44" height="44" alt="">BlackBelt Bootcamp</header>
+<h1>Privacy in the private beta</h1><small>Updated 24 December 2026</small>
+<p>The private beta organiser runs BlackBelt Bootcamp to help athletes and coaches plan sessions and review training. You can use BlackBelt without connecting WHOOP.</p>
+<h2>Your training account</h2>
+<p>We use your email and profile to sign you in and provide your training plan. Information you choose to log may include workouts, attendance, notes, body measurements, recovery, food and hydration. Coaches and administrators with access to your profile can review shared training records. The app stores records in Supabase and uses local storage for drafts, preferences, cached data and changes awaiting sync.</p>
+<h2>What connecting WHOOP does</h2>
+<p>When you authorise the connection, WHOOP gives BlackBelt read access to your cycles, recovery, sleep and workouts. BlackBelt can refresh access until you disconnect. It does not need your WHOOP password and does not write workouts back to WHOOP.</p>
+<p>When you open the connected dashboard or choose <b>Sync WHOOP</b>, we request recent records to show cycle steps and strain, recovery, heart rate variability, resting heart rate, sleep duration and performance, respiratory rate and workout times, strain and heart rates. We use workout times to compare sessions on your device. The connection does not give your coach a feed of your WHOOP scores.</p>
+<h2>Where the data goes</h2>
+<p>Netlify hosts the app and processes WHOOP requests over HTTPS. Supabase manages sign-in and stores the account link and encrypted access and refresh tokens. The server processes recent WHOOP records to return scores without saving a history of those scores in the connection tables. Temporary linking codes expire after ten minutes. Expired requests are cleared during subsequent connection attempts. Hosting services may process technical logs such as request times and IP addresses.</p>
+<p>If you enable the steps widget, the phone stores a snapshot that may be visible outside the app. Live Bluetooth tracking is separate. If you enable local history, session summaries remain on that device. Apple Health and Watch features use the permissions you grant on your device.</p>
+<aside><b>To stop WHOOP sync</b><br>Open Profile → Connected devices → WHOOP account → Disconnect WHOOP. This removes the saved account link and tokens. Check your connected apps in WHOOP and revoke access there too if needed. Turn off the steps widget to clear its snapshot. Disconnecting does not delete your separate training records.</aside>
+<h2>Other features and retention</h2>
+<p>We keep your training records for use in the beta until you delete them or the organiser removes your account. If you choose an online training assistant, the app sends the request and relevant exercise information for processing. Avoid putting sensitive personal information into prompts. TestFlight feedback and diagnostic reports are handled by Apple and may be shared with the beta organiser.</p>
+<h2>Questions or deletion requests</h2>
+<p>Contact the beta organiser through your invitation channel or use <b>Send Beta Feedback</b> in TestFlight to request access, correction or deletion. Include your account email, but never send passwords, linking codes or detailed health information.</p>
+<p><a href="https://www.whoop.com/privacy/full-privacy-policy/">WHOOP privacy policy</a> · <a href="/">Return to BlackBelt</a></p>
+</main></body></html>
