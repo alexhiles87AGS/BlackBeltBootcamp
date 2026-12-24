@@ -5,6 +5,19 @@ import WebKit
 
 // Only the currently displayed, first-party workout can receive live data.
 @MainActor final class Sensors: NSObject, @preconcurrency CBCentralManagerDelegate, @preconcurrency CBPeripheralDelegate {
+    // An outdoor session owns a separate central and never forwards readings to WebKit.
+    var outdoorEvent: (([String:Any]) -> Void)?
+    func findOutdoor() { scan() }
+    func chooseOutdoor(_ uid:String) {
+        guard let sensor = found[uid], central?.state == .poweredOn else { return }
+        closeBLE()
+        selected = sensor
+        sensor.delegate = self
+        central?.connect(sensor)
+        notice("Connecting…")
+        armTimeout("Connection timed out. Scan again.")
+    }
+    func endOutdoor() { closeBLE(); outdoorEvent = nil }
     private weak var page: WKWebView?
     private var central: CBCentralManager?
     private var found = [String:CBPeripheral]()
@@ -18,6 +31,7 @@ import WebKit
     private let service = CBUUID(string: "180D")
     private let measurement = CBUUID(string: "2A37")
     private func send(_ detail: [String:Any]) {
+        if let outdoorEvent { outdoorEvent(detail); return }
         guard let page, page.url?.scheme == "https", page.url?.host == "blackbeltbootcamp.netlify.app" else { return }
         page.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('sensor52',{detail:data}))",
                                   arguments: ["data":detail], in:nil, in:.page, completionHandler:nil)
@@ -67,13 +81,7 @@ import WebKit
         switch action {
         case "scan": scan()
         case "select":
-            guard let uid = p["device"] as? String, let sensor = found[uid], central?.state == .poweredOn else { return }
-            closeBLE()
-            selected = sensor
-            sensor.delegate = self
-            central?.connect(sensor)
-            notice("Connecting…")
-            armTimeout("Connection timed out. Scan again.")
+            if let uid = p["device"] as? String { chooseOutdoor(uid) }
         case "stop":
             closeBLE()
             watch = false
