@@ -14,7 +14,7 @@ struct TrainingView: UIViewRepresentable {
     func makeCoordinator() -> Bridge { Bridge() }
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.userContentController.addUserScript(WKUserScript(source: "window.bootcamp52 = true;window.bootcamp53 = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        config.userContentController.addUserScript(WKUserScript(source: "window.bootcamp52 = true;window.bootcamp53 = true;window.outdoors54 = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(context.coordinator, name: "bootcamp")
         config.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "bootcampMusic")
         let view = WKWebView(frame: .zero, configuration: config)
