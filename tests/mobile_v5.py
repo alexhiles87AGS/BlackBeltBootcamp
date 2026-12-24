@@ -30,6 +30,9 @@ with sync_playwright() as pw:
  def click(t):page.get_by_text(t,exact=True).last.click()
  snap('home')
  click('Start workout');snap('run');assert page.get_by_text("Complete set",exact=True).evaluate("(e)=>{const r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.x+40,r.y+22))}")
+ if os.environ.get("VITE_SPOTIFY_CLIENT_ID")=="mock-client":
+  from music_mobile import test_music
+  test_music(page,click,snap)
  click('Complete set');page.wait_for_timeout(500);snap('set')
  click('Undo');page.wait_for_timeout(500)
  click('Complete set');page.wait_for_timeout(400)

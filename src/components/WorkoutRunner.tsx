@@ -1,3 +1,4 @@
+import {MusicButton,MusicStrip} from "../music/Music"
 import {fits} from '../v5/inventory'
 import { kit } from "../v5/Gym";
 import React, { useEffect, useMemo, useState } from "react";
@@ -517,6 +518,7 @@ export function WorkoutRunner({
             exercises complete
           </p>
         </div>
+        <MusicButton/>
       </div>
       <div className="sessionProgressBar">
         <i
@@ -877,6 +879,8 @@ export function WorkoutRunner({
           </div>
         </section>
       )}
+      <div className="trainingControls">
+      <MusicStrip/>
       <div className="workoutDock">
         <div className="restTimer">
           <Clock />
@@ -931,6 +935,7 @@ export function WorkoutRunner({
           <Trophy />
           Finish workout
         </button>
+      </div>
       </div>
       {message && (
         <div className="status actionFeedback" role="status">

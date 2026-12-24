@@ -1,3 +1,4 @@
+import {MusicProvider,MusicButton} from "./music/Music"
 import {pad2,dateOnly,normaliseTime,toGmtSessionDate,localDateString,todayISO,dateFromIso,addDays,startOfWeek,weekDates,iso,dayLabel,titleCase,sentence,bodyOf,bmi,getWeightUnit,kgToStLb,stLbToKg,kgToStoneDecimal,formatWeight,classNameForType,normalise,percent,parseNumeric,estimateOneRepMax,nutritionTotals,clampPercent,displaySyncTime,getInitials,type WeightUnit} from './services/domain';
 import React, { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -783,7 +784,7 @@ function App() {
   const activeTitle = page === 'session' ? (activeSession?.class_name || activeSession?.type === 'FMA' ? 'Class Session' : 'Complete Workout') : visibleNav.find(n=>n.page===page)?.label || 'Home';
 
   function guard<T>(setter:React.Dispatch<React.SetStateAction<T>>):React.Dispatch<React.SetStateAction<T>>{const owner=currentUser!.id;return value=>{if(userRef.current?.id===owner)setter(value)}}
-  return <div className="appShell v4Shell">
+  return <MusicProvider key={currentUser.id}><div className="appShell v4Shell">
     <header className="topbar v4Topbar">
       <button className="iconButton navTrigger" onClick={()=>setDrawerOpen(true)} aria-label="Open menu" aria-expanded={drawerOpen} aria-controls="app-drawer"><Menu size={25}/></button>
       <button className="topBrand" onClick={()=>go('dashboard')} aria-label="Go home"><Brand/></button>
@@ -813,7 +814,7 @@ function App() {
       {page==='journal'&&<Journal {...hub} events={coach?events:visibleEvents} coach={coach} athletes={athletes}/>}
       {page==='gym'&&<Gym exercises={trainingExercises} logs={visibleLogs} events={visibleEvents} notes={feed.rows.filter(r=>r.athlete_id===profile.remote_id)} onPlay={e=>setVideo({url:safeVideo(e),title:titleCase(e.name)})}/>}
       {page==='stats'&&<Milestones {...hub}/>}
-      {page==='profile'&&<div className="five tile5"><h3>{profile.name} · {profile.belt_rank||'Athlete'}</h3><div className="duo5"><button onClick={()=>go('journal')}>Journal &amp; goals</button><button onClick={()=>go('badges')}>Achievements</button><button onClick={()=>{setStorage('night5',!night);setNight(!night)}}>{night?'Light':'Dark'} mode</button><button onClick={handleLogout}>Sign out</button></div><Usage/></div>}
+      {page==='profile'&&<div className="five tile5"><h3>{profile.name} · {profile.belt_rank||'Athlete'}</h3><div className="duo5"><button onClick={()=>go('journal')}>Journal &amp; goals</button><button onClick={()=>go('badges')}>Achievements</button><button onClick={()=>{setStorage('night5',!night);setNight(!night)}}>{night?'Light':'Dark'} mode</button><button onClick={handleLogout}>Sign out</button><MusicButton label/></div><Usage/></div>}
       {page==='session'&&activeSession&&feed.rows.filter(r=>r.kind==='Coach'&&r.session_id===(activeSession.remote_id||activeSession.id)).map(r=><p key={r.id} className="five tile5">Coach · {r.title} {r.detail}</p>)}
       {page==='library' && <ExerciseLibrary exercises={trainingExercises} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} />}
       {page==='import'&&currentUser.role!=='athlete' && <Importer setExercises={setExercises} reloadSupabase={()=>loadFromSupabase('import')} exercises={exercises} />}
@@ -838,7 +839,7 @@ function App() {
     </nav>
     <ActionNotice key={currentUser.id}/>
     {video && <VideoModal title={video.title} url={video.url} onClose={()=>setVideo(null)} />}
-  </div>;
+  </div></MusicProvider>;
 }
 
 function PageIntro({page,title,profile}:{page:Page;title:string;profile:AthleteProfile}){
