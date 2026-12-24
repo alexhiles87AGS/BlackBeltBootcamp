@@ -34,6 +34,7 @@ targets:
         NSSupportsLiveActivities: true
         CFBundleDisplayName: BlackBelt
         NSAppleMusicUsageDescription: Control the current Music queue when you connect Apple Music during training.
+        NSHealthShareUsageDescription: BlackBelt uses Apple Health only to save workouts you choose to export. It does not read your existing health data.
         NSHealthUpdateUsageDescription: Save a completed workout to Apple Health when you choose to export it.
         NSCameraUsageDescription: Photograph a barcode or a meal when you choose to.
         NSPhotoLibraryUsageDescription: Choose an image for meal logging.
