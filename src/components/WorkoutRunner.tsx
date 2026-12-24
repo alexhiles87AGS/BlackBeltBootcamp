@@ -184,7 +184,7 @@ export function WorkoutRunner({
   const [buzz, vibrate] = useState(() => storage("v5buzz", false));
   const [busy, setBusy] = useState("");
   const [invalid, invalidField] = useState<"weight"|"reps"|null>(null);
-  const [unlogged, markUnlogged] = useState<Record<string,ExerciseLogSet[]>>({});
+  const unlogged = draft.unlogged ?? {};
   const [message, setMessage] = useState("");
   const sessionNotes = [draft.reaction, draft.notes.trim()]
     .filter(Boolean)
@@ -495,7 +495,7 @@ export function WorkoutRunner({
   async function quickComplete() {
     if (busy) return;
     if (!window.confirm("Finish this exercise without logging the remaining sets? Saved sets stay logged. You can undo this before finishing the workout.")) return;
-    markUnlogged(prev=>({...prev,[current.exercise_id]:rows}));
+    setDraft(prev=>({...prev,unlogged:{...prev.unlogged,[current.exercise_id]:rows}}));
     setBusy("quick");
     try {
       const kept = rows.filter((r) => r.completed);
@@ -512,7 +512,11 @@ export function WorkoutRunner({
     if (!previousRows || busy) return;
     setBusy("restore");
     try {
-      updateRows(current.exercise_id,previousRows);
+      setDraft(prev=>{
+        const remaining={...prev.unlogged};
+        delete remaining[current.exercise_id];
+        return {...prev,unlogged:remaining,rows:{...prev.rows,[current.exercise_id]:previousRows}};
+      });
       const saved=await persist(current,previousRows,false);
       announce(syncMessage(saved,"Exercise reopened"));
     } finally { setBusy(""); }
