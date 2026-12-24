@@ -55,7 +55,7 @@ const NAV: { page: Page; label: string; icon: React.ReactNode; roles?: string[];
   { page: 'builder', label: 'Workout Builder', icon: <Dumbbell size={18}/>, group: 'Training' },
   { page: 'library', label: 'Exercise Library', icon: <Library size={18}/>, group: 'Training' },
   {page:'bjj',label:'BJJ study room',group:'Training',icon:<Shield size={18}/>},
-  {page:'run',label:'Running',group:'Training',icon:<Activity size={18}/>},
+  {page:'run',label:(window as any).outdoors54?'Outdoor activities':'Running',group:'Training',icon:<Activity size={18}/>},
   { page: 'fma', label: 'FMA Classes', icon: <Shield size={18}/>, group: 'Training' },
   { page: 'nutrition', label: 'Nutrition', icon: <Utensils size={18}/>, group: 'Progress' },
   { page: 'stats', label: 'Progress', icon: <BarChart3 size={18}/>, group: 'Progress' },
