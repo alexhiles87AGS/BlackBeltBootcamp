@@ -129,7 +129,7 @@ export function Running() {
           {outdoors ? "Open outdoor tracker" : "Open run tracker"}
         </button>
       ) : (
-        <p>Requires the BlackBelt 5.3 iPhone app.</p>
+        <p>Open BlackBelt 5.4 on iPhone to record runs, walks and golf.</p>
       )}
     </section>
   );
