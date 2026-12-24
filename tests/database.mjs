@@ -29,6 +29,7 @@ try{
  expect((await pg.query("select count(*)::int n from information_schema.columns where table_schema='public' and table_name='workout_logs' and column_name in ('created_at','exercise_id','log_date','sets')")).rows[0].n,4);
  expect((await pg.query("select count(*)::int n from pg_constraint where conrelid='workout_logs'::regclass and confrelid='training_sessions'::regclass")).rows[0].n,1);
 
+ await pg.exec(fs.readFileSync('supabase/migration_v5.sql','utf8'))
  const a='10000000-0000-4000-8000-000000000001',j='10000000-0000-4000-8000-000000000002';
  await pg.query(`insert into auth.users(id,email)values($1,'alex.hiles.ags@gmail.com'),($2,'james.hiles@blackbeltbootcamp.app')`,[a,j]);
  const profiles=(await pg.query('select id,email from athlete_profiles')).rows;
@@ -46,7 +47,15 @@ try{
  await assert.rejects(save({...plan,name:'Stale edit'},exercises,1,'30000000-0000-4000-8000-000000000003'),/BBB_CONFLICT/);checks++;
  await assert.rejects(save({...plan,name:'Broken transaction'},[{...exercises[0],planned_sets:0}],2,'30000000-0000-4000-8000-000000000004'),/Sets must/);checks++;
  expect((await pg.query('select name,sync_version from workout_programmes where id=$1',[id])).rows[0],{name:'Updated',sync_version:2});expect((await pg.query('select count(*)::int as n from workout_programme_exercises where programme_id=$1',[id])).rows[0].n,1);
+ const activity=(owner,kind)=>pg.query("insert into athlete_activity(id,athlete_id,kind,title) values(gen_random_uuid(),$1,$2,'Example')",[owner,kind])
+ await activity(ap,'Coach');await activity(jp,'Coach')
  await as(j,'james.hiles@blackbeltbootcamp.app');
+ await activity(jp,'Technique')
+ expect((await pg.query('select count(*)::int n from athlete_activity')).rows[0].n,2)
+ await assert.rejects(activity(jp,'Coach'),/row-level security/);checks++
+ await assert.rejects(activity(ap,'Journal'),/row-level security/);checks++
+ expect((await pg.query('delete from athlete_activity returning id')).rows.length,1)
+
  await assert.rejects(save({...plan,name:'Athlete changed template'},exercises,2,'30000000-0000-4000-8000-000000000005'),/not permitted|row-level security|BBB_CONFLICT/);checks++;
  await assert.rejects(pg.query('update workout_programme_exercises set planned_sets=99 where programme_id=$1 returning *',[id]).then(r=>{if(!r.rows.length)throw new Error('not permitted')}),/not permitted|row-level/);checks++;
  const personal={...plan,id:'20000000-0000-4000-8000-000000000002',owner_athlete_id:jp,is_template:false};row=await save(personal,exercises,null,'30000000-0000-4000-8000-000000000006');expect(row.owner_athlete_id,jp);
