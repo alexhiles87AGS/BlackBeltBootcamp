@@ -127,7 +127,7 @@ body{background:var(--paper);color:var(--ink);caret-color:var(--accent)}
 .appShell .set5>details{border:none;border-top:1px solid var(--rule);background:none;padding:0}
 .appShell .set5>details summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:.91rem;background:none;padding:6px 0}
 .appShell .set5 .exerciseChooser{grid-row:4}
-.appShell .page-session .trainingControls{max-width:650px;padding:6px 10px calc(5px + env(safe-area-inset-bottom))}
+.appShell .page-session .trainingControls{position:fixed;inset:auto 0 0;margin-inline:auto;width:100%;max-width:650px;padding:6px 10px calc(5px + env(safe-area-inset-bottom))}
 .appShell .page-session .trainingControls .workoutDock{padding:0;border:0;background:none;box-shadow:none;gap:5px}
 .appShell .page-session .trainingControls .restTimer{display:flex;align-items:center;gap:8px;justify-content:flex-start}
 .appShell .page-session .restTimer>div{display:flex;align-items:center;gap:8px}
