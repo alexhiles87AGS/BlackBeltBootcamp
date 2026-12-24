@@ -96,8 +96,8 @@ body{background:var(--paper);color:var(--ink);caret-color:var(--accent)}
 .focusedLift .liftProgressPanel{order:-1}
 .liftFocus{border-top:4px solid var(--ink);padding:14px 0}
 .liftFocus h2{margin:0}
-.loginPage .loginVisual{background:#121114;color:#fff;border-radius:0}
-.loginPage .loginVisual h1{color:#fff;text-transform:uppercase}
+.loginPage{background:#fff;color:#141215}
+.loginPage .loginVisual h1{color:inherit;text-transform:uppercase}
 .loginVisual:after{content:"";display:block;width:100%;height:48px;background:url(/belt-weave.webp) center/100% 100%;margin-top:20px}
 /* Training mode keeps one dominant action in thumb reach. */
 .appShell .page-session .focusedWorkout{gap:10px;max-width:650px;margin:auto;padding-bottom:245px}
