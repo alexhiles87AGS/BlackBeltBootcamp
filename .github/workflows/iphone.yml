@@ -27,6 +27,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Test outdoor activity metrics
+        run: |
+          xcrun swiftc native/Phone/Run.swift tests/OutdoorTests.swift -o "$RUNNER_TEMP/outdoor-tests"
+          "$RUNNER_TEMP/outdoor-tests"
       - run: bash native/install-generator.sh
       - run: bash native/build.sh
   testflight:
