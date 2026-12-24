@@ -43,6 +43,7 @@ export function scores([recovery, sleep, cycles, workouts]) {
   return {
     date: s?.end ?? r?.created_at,
     cycle: day?.start,
+    steps: Number.isSafeInteger(day?.step_count) && day.step_count >= 0 ? day.step_count : undefined,
     recovery: ready?.recovery_score,
     hrv: ready?.hrv_rmssd_milli,
     rhr: ready?.resting_heart_rate,

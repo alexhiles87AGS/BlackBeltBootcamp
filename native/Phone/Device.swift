@@ -8,6 +8,9 @@ import UserNotifications
     static weak var current: Device?
     weak var web: WKWebView?
     var optedIn = false
+    var pending:String?
+    var account:String?
+    var allowSteps = false
     var liveTask: Task<Void,Never>?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Self.current = self
@@ -27,6 +30,7 @@ import UserNotifications
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions { [.banner,.list] }
     func handle(_ p:[String:Any], view:WKWebView?) {
         web = view
+        home(p)
         if p["settings"] != nil { send(["locked":UserDefaults.standard.bool(forKey:"locked")]) }
         if let enabled = p["lock"] as? Bool {
             Task {
@@ -79,13 +83,17 @@ struct ProtectedTraining: View {
     @State private var unlocked = false
     @State private var busy = false
     @State private var attempted = false
+    @State private var runner:String?
+    @State private var epoch = 0
     @State private var loaded = false
     private func unlock() {
         guard enabled,!busy,!unlocked,phase == .active else {return}
         busy = true
         attempted = true
+        let request = epoch
         Task { @MainActor in
             let success = (try? await LAContext().evaluatePolicy(.deviceOwnerAuthentication,localizedReason:"Unlock your training session")) == true
+            guard request == epoch else { return }
             if success && phase != .background { unlocked = true;loaded = true }
             busy = false
         }
@@ -94,15 +102,22 @@ struct ProtectedTraining: View {
         let covered = enabled && (!unlocked || phase != .active)
         ZStack {
             if loaded || !enabled { TrainingView().disabled(covered).accessibilityHidden(covered) }
+            if let owner = runner {
+                RunScreen(owner:owner) { runner = nil }.id(owner).disabled(covered).accessibilityHidden(covered)
+            }
             if covered {
                 Color.black.ignoresSafeArea()
-                Button(action:unlock) { Label("Unlock BlackBelt",systemImage:"faceid") }
-                    .buttonStyle(.borderedProminent).tint(.pink).disabled(busy)
+                if attempted && !busy && !unlocked && phase == .active {
+                    Button(action:unlock) { Label("Try again",systemImage:"faceid") }
+                    .buttonStyle(.borderedProminent).tint(.pink)
+                } else { ProgressView().tint(.white) }
             }
-        }.onChange(of:phase,initial:true) { _,value in
+        }.onOpenURL { Device.current?.shortcut($0) }
+        .onReceive(NotificationCenter.default.publisher(for:.runner53)) { runner = $0.object as? String }
+        .onChange(of:phase,initial:true) { _,value in
             if !enabled {loaded = true}
-            if value == .background { unlocked = false;attempted = false }
-            if value == .active && !attempted { unlock() }
-        }.onChange(of:enabled) { _,_ in unlocked = true;loaded = true }
+            if value == .background { epoch += 1; busy = false; unlocked = false;attempted = false }
+            if value == .active { Device.current?.deliver(); if !attempted { unlock() } }
+        }.onChange(of:enabled) { _,_ in unlocked = phase != .background;loaded = true }
     }
 }

@@ -27,7 +27,35 @@ export function Prompt({
     [message, say] = useState(""),
     [draft, show] = useState<ProgrammeExercise[]>([]),
     [title, label] = useState("");
+  const [swaps, offer] = useState<ProgrammeExercise[]>([]);
   const inventory = kit();
+  function swap(row: ProgrammeExercise) {
+    const target = (id: string) =>
+      exercises.find((e) => e.exercise_id === id)?.target;
+    const next = swaps.find(
+      (s) =>
+        target(s.exercise_id) &&
+        target(s.exercise_id) === target(row.exercise_id),
+    );
+    if (!next) {
+      say(
+        "No more matching alternatives for " +
+          row.name +
+          ". Try a wider brief.",
+      );
+      return;
+    }
+    show(draft.map((d) => (d === row ? next : d)));
+    offer([...swaps.filter((s) => s !== next), row]);
+    say(
+      "Swapped " +
+        row.name +
+        " for " +
+        next.name +
+        " · " +
+        target(next.exercise_id),
+    );
+  }
   function edit(value: string) {
     set(value);
     show([]);
@@ -83,6 +111,11 @@ export function Prompt({
     }
     if (owner !== getCacheOwner()) return;
     const selected = selectDraft(plan, order);
+    offer(
+      selectDraft({ ...plan, count: plan.pool.length }, order).filter(
+        (x) => !selected.some((y) => y.exercise_id === x.exercise_id),
+      ),
+    );
     show(selected);
     label(plan.title);
     say(
@@ -140,10 +173,35 @@ export function Prompt({
           <strong>{title}</strong>
           {draft.map((e) => (
             <div className="line5" key={e.exercise_id}>
-              <span>{e.name}</span>
+              <span>
+                {e.name}
+                <small>
+                  {
+                    exercises.find((x) => x.exercise_id === e.exercise_id)
+                      ?.equipment
+                  }
+                </small>
+                <small>
+                  {(() => {
+                    const last = logs
+                      .filter(
+                        (l) => l.completed && l.exercise_id === e.exercise_id,
+                      )
+                      .sort((a, b) => b.date.localeCompare(a.date))[0];
+                    return last
+                      ? "Last logged · " + last.date
+                      : "New to your log";
+                  })()}
+                </small>
+              </span>
               <b style={{ whiteSpace: "nowrap" }}>
                 {e.planned_sets} × {e.planned_reps || "set time"}
               </b>
+              {swaps.length > 0 && (
+                <button aria-label={"Swap " + e.name} onClick={() => swap(e)}>
+                  Swap
+                </button>
+              )}
             </div>
           ))}
           <button className="hot5" onClick={() => open(title, draft)}>

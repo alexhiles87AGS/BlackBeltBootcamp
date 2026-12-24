@@ -1,3 +1,6 @@
+import {Shortcuts,WidgetOptions,Running} from "./next/Shortcuts"
+import { Bjj } from "./next/Bjj"
+import { prescription } from "./next/split"
 import {Devices,Readiness,Trends} from "./performance/Devices"
 import {Insight,Check as DailyCheck} from "./v5/Insight"
 import {Pair,PhoneSettings} from "./v5/Connect"
@@ -19,6 +22,7 @@ import summary from './data/video_sort_summary.json';
 import type { AppUser, AthleteProfile, AthleteMetric, Badge, BadgeDefinition, AchievementType, CalendarEvent, Exercise, ExerciseLogSet, MealType, NutritionEntry, NutritionTarget, ProgrammeExercise, SessionType, WorkoutLog, WorkoutPlan } from './types';
 import './styles.css';
 import './v5/theme.css';
+import './next/compact.css';
 import {AthleteHome,Milestones,Journal,useActivity} from './v5/Hub'
 import {Usage,track} from './v5/Usage'
 import {Prompt} from './v5/Prompt'
@@ -39,7 +43,7 @@ let localCatalogue:Exercise[]=[];
 let cataloguePromise:Promise<Exercise[]>|null=null;
 function loadCatalogue(){return cataloguePromise||=import('./data/exercise_catalogue.json').then(module=>{localCatalogue=module.default as Exercise[];return localCatalogue})}
 
-type Page = 'journal'|'gym'|'dashboard' | 'calendar' | 'today' | 'library' | 'builder' | 'fma' | 'nutrition' | 'stats' | 'badges' | 'profile' | 'admin' | 'import' | 'session';
+type Page = 'bjj' | 'run' | 'journal'|'gym'|'dashboard' | 'calendar' | 'today' | 'library' | 'builder' | 'fma' | 'nutrition' | 'stats' | 'badges' | 'profile' | 'admin' | 'import' | 'session';
 
 const NAV: { page: Page; label: string; icon: React.ReactNode; roles?: string[]; group?: string }[] = [
   {page:'journal',label:'Journal & goals',group:'Training',icon:<Shield size={18}/>},
@@ -49,6 +53,8 @@ const NAV: { page: Page; label: string; icon: React.ReactNode; roles?: string[];
   { page: 'today', label: "Today's Training", icon: <Activity size={18}/>, group: 'Training' },
   { page: 'builder', label: 'Workout Builder', icon: <Dumbbell size={18}/>, group: 'Training' },
   { page: 'library', label: 'Exercise Library', icon: <Library size={18}/>, group: 'Training' },
+  {page:'bjj',label:'BJJ study room',group:'Training',icon:<Shield size={18}/>},
+  {page:'run',label:'Running',group:'Training',icon:<Activity size={18}/>},
   { page: 'fma', label: 'FMA Classes', icon: <Shield size={18}/>, group: 'Training' },
   { page: 'nutrition', label: 'Nutrition', icon: <Utensils size={18}/>, group: 'Progress' },
   { page: 'stats', label: 'Progress', icon: <BarChart3 size={18}/>, group: 'Progress' },
@@ -57,40 +63,11 @@ const NAV: { page: Page; label: string; icon: React.ReactNode; roles?: string[];
   { page: 'import', label: 'Exercise Import', icon: <Database size={18}/>, roles: ['admin','coach'], group: 'Admin' },
 ];
 
-const APP_VERSION = '5.2.0';
+const APP_VERSION = '5.3.0';
 
-const cleanProfiles: AthleteProfile[] = [
-  {
-    id: 'alex-admin',
-    name: 'Alex Hiles',
-    email: 'alex.hiles.ags@gmail.com',
-    role: 'admin',
-    gym: 'BlackBeltBootcamp',
-    goal: 'Manage James’s training platform, programmes and progress.',
-    weight_unit: 'kg',
-  },
-  {
-    id: 'james-athlete',
-    name: 'James Hiles',
-    email: 'james.hiles@blackbeltbootcamp.app',
-    role: 'athlete',
-    age: 14,
-    height_cm: 170,
-    weight_kg: 65,
-    belt_rank: 'Black Belt',
-    gym: 'FMA Chester',
-    goal: 'Build complete MMA athleticism and long-term professional fighter habits.',
-    competition_weight_kg: 66,
-    weight_unit: 'kg',
-  },
-];
-
-const cleanUsers: AppUser[] = [
-  { id: 'admin-alex', email: 'alex.hiles.ags@gmail.com', name: 'Alex Hiles', role: 'admin', athlete_id: 'alex-admin' },
-  { id: 'athlete-james', email: 'james.hiles@blackbeltbootcamp.app', name: 'James Hiles', role: 'athlete', athlete_id: 'james-athlete' },
-];
-
-const defaultProfile: AthleteProfile = cleanProfiles[1];
+const cleanProfiles: AthleteProfile[] = [];
+const cleanUsers: AppUser[] = [];
+const defaultProfile: AthleteProfile = {id:'',name:'Athlete',role:'athlete',weight_unit:'kg'};
 
 const starter: Exercise[] = [
   { exercise_id: 'starter-1', name: 'bench press', description: 'A compound upper body pressing exercise.', equipment:'barbell, bench', category:'strength', difficulty:'intermediate', body_part:'chest', target:'pectorals', location:'Gym', secondary_muscles:['anterior delts','triceps'], instructions:['Set your eyes under the bar and plant your feet.','Squeeze shoulder blades together and brace.','Lower the bar with control and press smoothly.'] },
@@ -123,7 +100,7 @@ const initialBadges: BadgeDefinition[] = [
 
 const defaultNutritionTarget: NutritionTarget = {
   id: 'default-nutrition-target',
-  athlete_id: 'james-athlete',
+  athlete_id: '',
   calories: 2400,
   protein_g: 180,
   carbs_g: 250,
@@ -178,7 +155,7 @@ function findLinkedAthleteUser(profile: AthleteProfile, users: AppUser[]){
   return users.find(u => (
     (profile.id && u.athlete_id === profile.id) ||
     (!!email && normalise(u.email) === email) ||
-    (!!name && normalise(u.name) === name)
+    (!email && !profile.id && !!name && normalise(u.name) === name)
   ));
 }
 function resolveAssignmentProfile(profile: AthleteProfile, users: AppUser[], athletes: AthleteProfile[]){
@@ -223,19 +200,9 @@ function eventMatchesAthlete(event: CalendarEvent, athlete: AthleteProfile, user
   const names = new Set([normalise(athlete.name), normalise(linkedUser?.name)].filter(Boolean));
   if (event.athlete_id && ids.has(event.athlete_id)) return true;
   if (event.athlete_email && emails.has(normalise(event.athlete_email))) return true;
-  if (event.athlete_name && names.has(normalise(event.athlete_name))) return true;
+  if (!event.athlete_id && !event.athlete_email && event.athlete_name && names.has(normalise(event.athlete_name))) return true;
   return false;
 }
-function isJamesCalendarEvent(event: CalendarEvent){
-  const id = normalise(event.athlete_id);
-  const email = normalise(event.athlete_email);
-  const name = normalise(event.athlete_name);
-  // Older builds created unassigned sessions that appeared on James's diary.
-  // Treat those as James-visible legacy sessions and clear them for the final clean start.
-  if (!id && !email) return true;
-  return id === 'james-athlete' || email === 'james.hiles@blackbeltbootcamp.app' || name === 'james hiles';
-}
-
 function last14Days(){ return Array.from({length:14},(_,i)=>iso(addDays(new Date(), i-13))); }
 
 function calcStreak(logs:WorkoutLog[], events:CalendarEvent[]){
@@ -267,58 +234,13 @@ function getInitialEvents(): CalendarEvent[] {
   ];
 }
 
-function isCanonicalJamesIdentity(id?: string | null, email?: string | null, name?: string | null){
-  const nId = normalise(id);
-  const nEmail = normalise(email);
-  const nName = normalise(name);
-  return nId === 'james-athlete' || nEmail === 'james.hiles@blackbeltbootcamp.app' || nEmail === 'james@blackbeltbootcamp.app';
-}
-function canonicaliseUsers(rawUsers: AppUser[]){
-  const extras = rawUsers.filter(u => {
-    const email = normalise(u.email);
-    const name = normalise(u.name);
-    if (email === 'alex.hiles.ags@gmail.com' || name === 'alex hiles') return false;
-    if (isCanonicalJamesIdentity(u.athlete_id, u.email, u.name)) return false;
-    return true;
-  });
-  return [cleanUsers[0], cleanUsers[1], ...extras];
-}
-function canonicaliseAthletes(rawAthletes: AthleteProfile[]){
-  const extras = rawAthletes.filter(a => {
-    const email = normalise(a.email);
-    const name = normalise(a.name);
-    if (email === 'alex.hiles.ags@gmail.com' || name === 'alex hiles' || a.id === 'alex-admin') return false;
-    if (isCanonicalJamesIdentity(a.id, a.email, a.name)) return false;
-    return true;
-  });
-  return [...cleanProfiles.map(seed=>({...seed,...rawAthletes.find(a=>normalise(a.email)===normalise(seed.email)),id:seed.id})),...extras];
-}
-function canonicaliseEvents(rawEvents: CalendarEvent[]){
-  return rawEvents.map(event => {
-    if (isCanonicalJamesIdentity(event.athlete_id, event.athlete_email, event.athlete_name)) {
-      return {
-        ...event,
-        athlete_id: 'james-athlete',
-        athlete_email: 'james.hiles@blackbeltbootcamp.app',
-        athlete_name: 'James Hiles',
-      };
-    }
-    return event;
-  });
-}
-function canonicaliseCurrentUser(user: AppUser | null){
-  if (!user) return null;
-  if (normalise(user.email) === 'alex.hiles.ags@gmail.com' || normalise(user.name) === 'alex hiles') return cleanUsers[0];
-  if (isCanonicalJamesIdentity(user.athlete_id, user.email, user.name)) return cleanUsers[1];
-  return user;
-}
 function getAthleteOptions(athletes: AthleteProfile[]){
   const seen = new Set<string>();
-  const combined = [...cleanProfiles, ...athletes];
+  const combined = athletes;
   return combined
     .filter(a => ['admin','coach','athlete'].includes(a.role))
     .filter(a => {
-      const key = isCanonicalJamesIdentity(a.id, a.email, a.name) ? 'james-athlete' : (normalise(a.email) === 'alex.hiles.ags@gmail.com' || normalise(a.name) === 'alex hiles' || a.id === 'alex-admin') ? 'alex-admin' : `${normalise(a.email)}|${normalise(a.name)}|${a.id}`;
+      const key = a.remote_id || a.id;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -331,8 +253,6 @@ function profileForUser(user: AppUser | null, athletes: AthleteProfile[]){
   const byEmail = athletes.find(a=>normalise(a.email)===normalise(user.email));
   
   if(byId||byEmail)return byId||byEmail!;
-  if (normalise(user.email)==='alex.hiles.ags@gmail.com') return cleanProfiles[0];
-  if (isCanonicalJamesIdentity(user.athlete_id, user.email, user.name)) return cleanProfiles[1];
   return { id: user.athlete_id || user.id, name: user.name, email: user.email, role: user.role, gym: 'BlackBeltBootcamp', goal: 'Personal training profile.' } as AthleteProfile;
 }
 
@@ -347,8 +267,6 @@ function remoteAthleteDisplayName(a: any){ return a?.name || a?.full_name || a?.
 function remoteAthleteIsActive(a: any){ return a?.is_active === undefined || a?.is_active === null || a?.is_active === true; }
 function mapRemoteAthleteToLocal(a: any): AthleteProfile {
   const remoteName = remoteAthleteDisplayName(a);
-  if (isCanonicalJamesIdentity(a?.id,a?.email,remoteName)) return {...a,id:'james-athlete',name:remoteName||'James Hiles',email:'james.hiles@blackbeltbootcamp.app',remote_id:a.id};
-  if(normalise(a?.email)==='alex.hiles.ags@gmail.com')return {...a,id:'alex-admin',name:remoteName||'Alex Hiles',remote_id:a.id};
   return {
     id: a?.id,
     remote_id: a?.id,
@@ -575,8 +493,8 @@ function App() {
   function hydrateAccount(user:AppUser){
     if(userRef.current?.id===user.id){setCurrentUser(user);return;}
     setCacheOwner(user.id);feed.reset();setNight(storage('night5',false));userRef.current=user;setSyncIssue('');setSyncing(false);
-    const cachedAthletes=storage<AthleteProfile[]>('bbb_athletes',cleanProfiles);
-    setAthletes(cachedAthletes);setUsers(storage('bbb_users',cleanUsers));setProfile(profileForUser(user,cachedAthletes));
+    const cachedAthletes=storage<AthleteProfile[]>('bbb_athletes',cleanProfiles).filter(a=>isUuid(a.id)||isUuid(a.remote_id||'')).map(a=>({...a,id:a.remote_id||a.id}));
+    setAthletes(cachedAthletes);setUsers(storage<AppUser[]>('bbb_users',cleanUsers).filter(u=>isUuid(u.athlete_id||'')));setProfile(profileForUser(user,cachedAthletes));
     setEvents(storage('bbb_events',[]));setLogs(storage('bbb_logs',[]));setPlans(storage('bbb_plans',[]));setMetrics(storage('bbb_metrics',[]));setNutritionTargets(storage('bbb_nutrition_targets',[]));setNutritionEntries(storage('bbb_nutrition_entries',[]));setBadgeDefinitions(storage('bbb_badges',initialBadges));setActiveSession(null);setFinishedSummary(null);setPage(station()?'gym':'dashboard');setCurrentUser(user);
   }
   useEffect(()=>{
@@ -654,7 +572,7 @@ function App() {
       if(!sameAccount())return;
       if (!athleteLoadError) {
         const mappedAthletes = (remoteAthletes || []).filter(remoteAthleteIsActive).map(mapRemoteAthleteToLocal);
-        const canonical = canonicaliseAthletes(mappedAthletes.length ? mappedAthletes : cleanProfiles);
+        const canonical = mappedAthletes;
         setAthletes(prev=>mergePending(canonical,prev,queuedIds()));
         const current = canonical.find(a => a.id === currentUser.athlete_id) || canonical.find(a => normalise(a.email) === normalise(currentUser.email));
         if(current)setProfile(prev=>pendingWrites().some(j=>j.payload.table==='athlete_profiles'&&j.payload.row.id===current.remote_id)?prev:current);
@@ -694,7 +612,7 @@ function App() {
             status:(e.status || 'planned') as CalendarEvent['status'], class_name:e.class_name || undefined,
           };
         });
-        setEvents(prev=>mergePending(canonicaliseEvents(mappedEvents),prev,queuedIds()));
+        setEvents(prev=>mergePending(mappedEvents,prev,queuedIds()));
       }
 
       const { data: remoteLogs, error: logsError } = await supabase.from('workout_logs').select('*').order('created_at', { ascending:false });
@@ -810,7 +728,7 @@ function App() {
       <button className="logoutButton" onClick={handleLogout}><LogOut size={18}/> Sign out</button>
     </aside>
 
-    <main className={`pageFrame v4PageFrame page-${page}`}><SyncBanner key={currentUser.id}/>{syncIssue&&<div className="status" role="alert">{syncIssue}<button onClick={()=>requestSync('retry')} disabled={syncing}>Retry Sync</button></div>}
+    <main className={`pageFrame v4PageFrame page-${page}`}><Shortcuts key={currentUser.id} profile={currentUser.id} events={visibleEvents} go={go} open={openSession}/>{page==='run'&&<Running/>}<SyncBanner key={currentUser.id}/>{syncIssue&&<div className="status" role="alert">{syncIssue}<button onClick={()=>requestSync('retry')} disabled={syncing}>Retry Sync</button></div>}
       {['calendar','today','builder','library','fma'].includes(page)&&<nav className="trainingNav" aria-label="Training tools">{([['calendar','Calendar',CalendarDays],['builder','Builder',Dumbbell],['library','Exercises',Library],['fma','Classes',Shield]] as const).map(([id,label,Icon])=><button key={id} aria-current={page===id?'page':undefined} className={page===id?'active':''} onClick={()=>go(id)}><Icon size={17}/>{label}</button>)}</nav>}
       {page!=='dashboard' && page!=='session' && <PageIntro page={page} title={activeTitle} profile={profile} />}
       {page==='dashboard'&&finishedSummary&&<WorkoutSummary summary={finishedSummary} onDone={()=>setFinishedSummary(null)} onProgress={()=>{setFinishedSummary(null);go('stats')}}/>}
@@ -819,10 +737,11 @@ function App() {
       {page==='dashboard'&&!finishedSummary&&coach&&<div className="five duo5"><button onClick={()=>go('journal')}>Coach notes &amp; goals</button><button onClick={()=>go('gym')}>My gym</button></div>}
       {page==='dashboard'&&!finishedSummary&&coach&& <Dashboard logs={visibleLogs} events={visibleEvents} badges={liveBadges} profile={profile} focusText={dashboardFocusText} target={targetForProfile} nutritionEntries={nutritionForProfile} plans={plans} setPage={go} openSession={openSession}/>}
       {page==='journal'&&<Journal {...hub} events={coach?events:visibleEvents} coach={coach} athletes={athletes}/>}
+      {page==='bjj'&&<Bjj/>}
       {page==='gym'&&<Gym exercises={discoverable} logs={visibleLogs} events={visibleEvents} notes={feed.rows.filter(r=>r.athlete_id===profile.remote_id)} onPlay={e=>setVideo({url:safeVideo(e),title:titleCase(e.name)})}/>}
       {page==='dashboard'&&!finishedSummary&&coach&&<DailyCheck/>}
       {page==='stats'&&<><Insight events={visibleEvents} logs={visibleLogs} catalogue={trainingExercises}/><Pair/></>}
-      {page==='profile'&&<><Devices/><PhoneSettings/></>}
+      {page==='profile'&&<><Devices/><WidgetOptions/><PhoneSettings/></>}
       {page==='stats'&&<Trends/>}
       {page==='stats'&&<Milestones {...hub}/>}
       {page==='profile'&&<div className="five tile5"><h3>{profile.name} · {profile.belt_rank||'Athlete'}</h3><div className="duo5"><button onClick={()=>go('journal')}>Journal &amp; goals</button><button onClick={()=>go('badges')}>Achievements</button><button onClick={()=>{setStorage('night5',!night);setNight(!night)}}>{night?'Light':'Dark'} mode</button><button onClick={handleLogout}>Sign out</button><MusicButton label/></div><Usage/></div>}
@@ -885,7 +804,7 @@ function LoginScreen({setCurrentUser}:{users:AppUser[]; setCurrentUser:(u:AppUse
     const {error}=await supabase.auth.resetPasswordForEmail(target,{redirectTo:window.location.origin});
     setStatus(error?error.message:`Password reset email sent to ${target}.`);
   }
-  return <main className="loginPage v4Login"><section className="loginVisual"><Brand className="brandIdentityHero"/><h1>Built for<br/>the work.</h1><p>Your training. Your progress. Every session counts.</p><div className="loginPromises"><span><CheckCircle2/>Cloud synced</span><span><CheckCircle2/>Coach assigned</span><span><CheckCircle2/>Athlete focused</span></div></section><section className="loginCard"><div className="loginBrand"><div><h2>Welcome back</h2><p>Sign in to continue your training.</p></div></div><form onSubmit={login} className="loginForm"><label>Email<input value={email} onChange={e=>setEmail(e.target.value)} type="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" placeholder="you@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" placeholder="Enter your password"/></label>{status&&<div className={`status ${/unable|error|invalid/i.test(status)?'error':''}`}>{status}</div>}<button className="primary big wide" type="submit" disabled={!email||!password||busy}>{busy?'Signing in…':'Sign in'}<ChevronRight/></button></form><button className="forgotButton" onClick={()=>setShowReset(v=>!v)}>Forgot your password?</button>{showReset&&<div className="passwordResetBox"><label>Password reset email<input value={resetEmail} onChange={e=>setResetEmail(e.target.value)} placeholder="Use login email if blank"/></label><button onClick={resetPassword}><KeyRound size={16}/>Send reset link</button></div>}<p className="secureNote"><Shield size={15}/>Private account · training connected across devices</p></section></main>
+  return <main className="loginPage v4Login"><section className="loginVisual"><Brand className="brandIdentityHero"/><h1>Built for<br/>the work.</h1><p>Your training. Your progress. Every session counts.</p><div className="loginPromises"><span><CheckCircle2/>Cloud synced</span><span><CheckCircle2/>Coach assigned</span><span><CheckCircle2/>Athlete focused</span></div></section><section className="loginCard"><div className="loginBrand"><div><h2>Welcome back</h2><p>Sign in to continue your training.</p></div></div><form onSubmit={login} className="loginForm"><label>Email<input value={email} onChange={e=>setEmail(e.target.value)} type="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" placeholder="athlete@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" placeholder="Enter your password"/></label>{status&&<div className={`status ${/unable|error|invalid/i.test(status)?'error':''}`}>{status}</div>}<button className="primary big wide" type="submit" disabled={!email||!password||busy}>{busy?'Signing in…':'Sign in'}<ChevronRight/></button></form><button className="forgotButton" onClick={()=>setShowReset(v=>!v)}>Forgot your password?</button>{showReset&&<div className="passwordResetBox"><label>Password reset email<input value={resetEmail} onChange={e=>setResetEmail(e.target.value)} placeholder="Use login email if blank"/></label><button onClick={resetPassword}><KeyRound size={16}/>Send reset link</button></div>}<p className="secureNote"><Shield size={15}/>Private account · training connected across devices</p></section></main>
 }
 function Dashboard({logs,events,badges,profile,focusText,target,nutritionEntries,plans,setPage,openSession}:{logs:WorkoutLog[];events:CalendarEvent[];badges:Badge[];profile:AthleteProfile;focusText:string;target:NutritionTarget;nutritionEntries:NutritionEntry[];plans:WorkoutPlan[];setPage:(p:Page)=>void;openSession:(e:CalendarEvent)=>void}) {
   const today = todayISO();
@@ -945,7 +864,9 @@ function ExerciseLibrary({logs,exercises,onPlay}:{logs:WorkoutLog[];exercises:Ex
   const [q,setQ]=useState(''); const [category,setCategory]=useState('all'); const [body,setBody]=useState('all'); const [muscle,setMuscle]=useState('all');
   const discovery=useDiscovery(logs)
   const [limit,more]=useState(60)
-  const [mode,setMode]=useState<'all'|'favorites'|'recent'>('all');
+  const [order,sortBy]=useState('az')
+  const added=(e:Exercise)=>Date.parse(e.created_at||'')||0
+  const [mode,setMode]=useState<'all'|'favorites'|'recent'|'new'>('all');
   const [favoriteIds,setFavoriteIds]=useState<string[]>(()=>storage('bbb_favorite_exercises',[]));
   const [recentIds,setRecentIds]=useState<string[]>(()=>storage('bbb_recent_exercises',[]));
   const [equipment,setEquipment]=useState('all');
@@ -968,14 +889,14 @@ function ExerciseLibrary({logs,exercises,onPlay}:{logs:WorkoutLog[];exercises:Ex
   const filtered=exercises.filter(e=>discovery.accept(e)&&
     (equipment==='all'||(e.equipment||'body weight')===equipment)&&(category==='all'||e.category===category) && (body==='all'||bodyOf(e)===body) &&
     (muscle==='all'||e.target===muscle||(e.secondary_muscles||[]).includes(muscle)) &&
-    (mode==='all'||mode==='favorites'&&favoriteIds.includes(e.exercise_id)||mode==='recent'&&recentIds.includes(e.exercise_id)) &&
+    (mode==='all'||mode==='new'&&added(e)>=Date.now()-30*86400000||mode==='favorites'&&favoriteIds.includes(e.exercise_id)||mode==='recent'&&recentIds.includes(e.exercise_id)) &&
     matchesSearch(e,q)
-  ).sort((a,b)=>mode==='recent'?recentIds.indexOf(a.exercise_id)-recentIds.indexOf(b.exercise_id):a.name.localeCompare(b.name));
+  ).sort((a,b)=>mode==='recent'?recentIds.indexOf(a.exercise_id)-recentIds.indexOf(b.exercise_id):((mode==='new'||order==='date'?added(b)-added(a):order==='za'?b.name.localeCompare(a.name):0)||a.name.localeCompare(b.name)));
   const selectedInstructions=(selected?.instructions||[]).filter(x=>x&&!/no written instructions stored yet/i.test(x));
   const duplicateNameCounts=useMemo(()=>exercises.reduce<Record<string,number>>((acc,e)=>{const key=normalise(e.name);acc[key]=(acc[key]||0)+1;return acc;},{}),[exercises]);
   const libraryName=(ex:Exercise)=>duplicateNameCounts[normalise(ex.name)]>1 ? `${titleCase(ex.name)} · ${titleCase(ex.equipment||ex.target||bodyOf(ex)||'Variant')}` : titleCase(ex.name);
   return <section className="libraryCompact">
-    <div className="libraryToolbarCompact"><div className="searchBox"><Search/><input placeholder="Search exercises" value={q} onChange={e=>setQ(e.target.value)}/></div><div className="libraryMode"><button className={mode==='all'?'active':''} onClick={()=>setMode('all')}>All</button><button className={mode==='favorites'?'active':''} onClick={()=>setMode('favorites')}><Star/>Favourites</button><button className={mode==='recent'?'active':''} onClick={()=>setMode('recent')}><Clock/>Recent</button></div><div className="libraryFilters"><select aria-label="Library equipment" value={equipment} onChange={e=>setEquipment(e.target.value)}><option value="all">All equipment</option>{equipmentOptions.map(eq=><option value={eq} key={eq}>{titleCase(eq)}</option>)}</select><select aria-label="Body area" value={body} onChange={e=>setBody(e.target.value)}>{bodies.map(c=><option key={c} value={c}>{c==='all'?'All body parts':titleCase(c)}</option>)}</select><select aria-label="Target muscle" value={muscle} onChange={e=>setMuscle(e.target.value)}>{muscleOptions.map(c=><option key={c} value={c}>{c==='all'?'All muscles':titleCase(c)}</option>)}</select><select aria-label="Exercise category" value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c} value={c}>{c==='all'?'All types':titleCase(c)}</option>)}</select></div></div>
+    <div className="libraryToolbarCompact"><div className="searchBox"><Search/><input placeholder="Search exercises" value={q} onChange={e=>setQ(e.target.value)}/></div><div className="libraryMode"><button className={mode==='all'?'active':''} onClick={()=>setMode('all')}>All</button><button className={mode==='favorites'?'active':''} onClick={()=>setMode('favorites')}><Star/>Favourites</button><button className={mode==='recent'?'active':''} onClick={()=>setMode('recent')}><Clock/>Viewed</button><button className={mode==='new'?'active':''} onClick={()=>setMode('new')}>Recently added</button></div>{mode==='new'?<small>Added in the last 30 days · newest first</small>:mode!=='recent'&&<select aria-label="Sort exercises" value={order} onChange={e=>sortBy(e.target.value)}><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="date">Newest first · undated last</option></select>}<div className="libraryFilters"><select aria-label="Library equipment" value={equipment} onChange={e=>setEquipment(e.target.value)}><option value="all">All equipment</option>{equipmentOptions.map(eq=><option value={eq} key={eq}>{titleCase(eq)}</option>)}</select><select aria-label="Body area" value={body} onChange={e=>setBody(e.target.value)}>{bodies.map(c=><option key={c} value={c}>{c==='all'?'All body parts':titleCase(c)}</option>)}</select><select aria-label="Target muscle" value={muscle} onChange={e=>setMuscle(e.target.value)}>{muscleOptions.map(c=><option key={c} value={c}>{c==='all'?'All muscles':titleCase(c)}</option>)}</select><select aria-label="Exercise category" value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c} value={c}>{c==='all'?'All types':titleCase(c)}</option>)}</select></div></div>
     <DiscoveryPanel state={discovery}/>
     {selected&&<section className="libraryDetailPanel"><div className="row between"><div><span className="tag">{titleCase(selected.equipment||'Exercise')}</span><h3>{libraryName(selected)}</h3><p>{[bodyOf(selected),selected.target,...(selected.secondary_muscles||[]).slice(0,3)].filter(Boolean).map(titleCase).join(' · ')}</p></div><button className="iconButton" aria-label="Close exercise details" onClick={()=>setSelected(null)}><X/></button></div><KitNote e={selected}/>{selected.description&&<p>{sentence(selected.description)}</p>}<div className="row actions"><button className="primary" disabled={!safeVideo(selected)} onClick={()=>onPlay(selected)}><PlayCircle/>Watch demo</button><button onClick={()=>toggleFavorite(selected.exercise_id)}><Star/>{favoriteIds.includes(selected.exercise_id)?'Remove favourite':'Add favourite'}</button><button onClick={()=>{setQ("");setBody("all");setMuscle("all");setEquipment("all");setMode("all");setCategory("all");discovery.set({...defaults,similar:selected.target||""});setSelected(null)}}>Similar exercises</button></div>{selectedInstructions.length>0&&<details><summary>Instructions</summary><ol>{selectedInstructions.map((line,i)=><li key={i}>{sentence(line)}</li>)}</ol></details>}</section>}
     <p className="resultCount">{filtered.length} movements</p>{!filtered.length&&<div className="emptyDraft"><Search/><h4>No exercises found</h4><p>Try another search or change your filters.</p></div>}<div className="exerciseCompactList">{filtered.slice(0,limit).map(ex=><div className="exerciseCompactRow" key={ex.exercise_id}><button className="exerciseCompactMain" onClick={()=>openExercise(ex)}><span className="exerciseCompactThumb"><Thumb e={ex}/></span><span className="exerciseCompactCopy"><b>{libraryName(ex)}</b><em>{titleCase(ex.equipment||'Body weight')} · {titleCase(ex.target||bodyOf(ex))}</em></span><ChevronRight/></button><button className={`favoriteButton ${favoriteIds.includes(ex.exercise_id)?'active':''}`} aria-label={`${favoriteIds.includes(ex.exercise_id)?'Remove':'Add'} ${titleCase(ex.name)} ${favoriteIds.includes(ex.exercise_id)?'from':'to'} favourites`} onClick={()=>toggleFavorite(ex.exercise_id)}><Star/></button></div>)}</div>{filtered.length>limit&&<button className="loadMore" onClick={()=>more(limit+60)}>Show more exercises</button>}
@@ -1032,7 +953,7 @@ function TrainingCalendar({events,allEvents,setEvents,openSession,currentUser,pr
     </section>
 
 
-    <section className="panel compact addSessionPanel"><div className="row between"><div><h3>Add Session</h3><p className="muted">Add a class, ad-hoc session or an existing saved workout to this profile.</p></div><Plus/></div><div className="formGrid calendarForm"><label>Date<input type="date" value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><label>Time<input type="time" value={newTime} onChange={e=>setNewTime(e.target.value)}/></label><label>Type<select value={newType} onChange={e=>setNewType(e.target.value as SessionType)}>{sessionTypes.map(t=><option key={t}>{t}</option>)}</select></label><label>Saved Workout<select value={newPlanId} onChange={e=>setNewPlanId(e.target.value)}><option value="none">No saved workout</option>{plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label className="fullSpan">Title<input value={newTitle} onChange={e=>setNewTitle(e.target.value)}/></label></div><div className="formActions"><button type="button" className="primary wide" onClick={add} disabled={adding}><Plus size={16}/>{adding?'Adding…':'Add to calendar'}</button></div>{addStatus&&<div className="status">{addStatus}</div>}</section>
+    <details className="panel compact addSessionPanel"><summary>Add Session</summary><div className="formGrid calendarForm"><label>Date<input type="date" value={newDate} onChange={e=>setNewDate(e.target.value)}/></label><label>Time<input type="time" value={newTime} onChange={e=>setNewTime(e.target.value)}/></label><label>Type<select value={newType} onChange={e=>setNewType(e.target.value as SessionType)}>{sessionTypes.map(t=><option key={t}>{t}</option>)}</select></label><label>Saved Workout<select value={newPlanId} onChange={e=>setNewPlanId(e.target.value)}><option value="none">No saved workout</option>{plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label className="fullSpan">Title<input value={newTitle} onChange={e=>setNewTitle(e.target.value)}/></label></div><div className="formActions"><button type="button" className="primary wide" onClick={add} disabled={adding}><Plus size={16}/>{adding?'Adding…':'Add to calendar'}</button></div>{addStatus&&<div className="status">{addStatus}</div>}</details>
   </div>
 }
 const sessionTypes: SessionType[] = ['Home','Gym','FMA','MMA','BJJ','Boxing','Kickboxing','Cardio','Mobility','Physio','Recovery','Strength'];
@@ -1085,7 +1006,7 @@ function getSessionExercises(session: CalendarEvent, exercises: Exercise[], plan
   return pickExercisesForSession(session, exercises.filter(e=>!e.duplicateOf));
 }
 
-function QuickCompletion({exercises,logs,setLogs,onPlay}:{exercises:Exercise[];logs:WorkoutLog[];setLogs:React.Dispatch<React.SetStateAction<WorkoutLog[]>>;onPlay:(e:Exercise)=>void}){ const picks=exercises.slice(0,3); return <div className="quickBox"><h3>Quick Exercise Completion</h3><p className="muted">Use this when James completes a standalone drill outside a planned session.</p><div className="grid three">{picks.map(e=><div className="miniExercise" key={e.exercise_id}><b>{titleCase(e.name)}</b><span>{titleCase(bodyOf(e))}</span><div className="row actions"><button onClick={()=>onPlay(e)}>Demo</button><button className="primary" onClick={()=>setLogs([{id:crypto.randomUUID(),date:todayISO(),session_type:'Home',exercise_id:e.exercise_id,exercise_name:titleCase(e.name),sets:[],completed:true},...logs])}>Complete</button></div></div>)}</div></div> }
+function QuickCompletion({exercises,logs,setLogs,onPlay}:{exercises:Exercise[];logs:WorkoutLog[];setLogs:React.Dispatch<React.SetStateAction<WorkoutLog[]>>;onPlay:(e:Exercise)=>void}){ const picks=exercises.slice(0,3); return <div className="quickBox"><h3>Quick Exercise Completion</h3><p className="muted">Use this when an athlete completes a standalone drill outside a planned session.</p><div className="grid three">{picks.map(e=><div className="miniExercise" key={e.exercise_id}><b>{titleCase(e.name)}</b><span>{titleCase(bodyOf(e))}</span><div className="row actions"><button onClick={()=>onPlay(e)}>Demo</button><button className="primary" onClick={()=>setLogs([{id:crypto.randomUUID(),date:todayISO(),session_type:'Home',exercise_id:e.exercise_id,exercise_name:titleCase(e.name),sets:[],completed:true},...logs])}>Complete</button></div></div>)}</div></div> }
 
 function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,users,events,setEvents,onPlay}:{logs:WorkoutLog[];exercises:Exercise[];plans:WorkoutPlan[];setPlans:React.Dispatch<React.SetStateAction<WorkoutPlan[]>>;currentUser:AppUser;athletes:AthleteProfile[];users:AppUser[];events:CalendarEvent[];setEvents:React.Dispatch<React.SetStateAction<CalendarEvent[]>>;onPlay:(e:Exercise)=>void}){
   const draftKey=`bbb_builder_draft_${currentUser.id}_${currentUser.athlete_id||''}`;
@@ -1161,11 +1082,34 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
       setEditingPlanId('');setName(title+' · Home');setFocus(title);setSessionType('Home');setSelected(rows);openWorkspace('review')
     }}/>
     <button className="strip5"  aria-pressed={homeOnly} onClick={()=>limitKit(!homeOnly)}>{homeOnly?'✓ Home equipment only':'Filter to home equipment'}</button>
-    {currentUser.role!=='athlete'&&<WeekDraft exercises={choices} open={(day,items)=>{
+    <WeekDraft exercises={choices} coach={currentUser.role!=='athlete'} schedule={async (rows,time)=>{
+      const owner=currentUser.id
+      const assigned=resolveAssignmentProfile(selfProfile,users,athletes)
+      const prepared=new Map<string,WorkoutPlan>()
+      let count=0,skipped=0
+      for(const row of rows){
+        if(owner!==getCacheOwner())break
+        if(events.some(e=>eventMatchesAthlete(e,{...selfProfile,...assigned},users)&&dateOnly(e.date)===row.date&&normaliseTime(e.time)===time)){skipped++;continue}
+        let plan=prepared.get(row.day)
+        if(!plan){
+          plan=await saveProgrammeWithState({id:crypto.randomUUID(),name:row.focus+' · '+row.day,session_type:'Home',focus:row.focus,exercises:row.items.map(prescription),created_by_user_id:owner,owner_athlete_id:selfProfile.remote_id||selfProfile.id,is_template:false})
+          if(owner!==getCacheOwner())break
+          setPlans(prev=>mergeById(prev,plan))
+          if(plan.sync_state!=='saved')return count+' added. Workout save pending or failed. Check Sync before retrying.'
+          prepared.set(row.day,plan)
+        }
+        const saved=await saveRemoteSession({id:crypto.randomUUID(),athlete_id:assigned.id,athlete_name:assigned.name,athlete_email:assigned.email,assigned_by_user_id:owner,workout_plan_id:plan.id,title:plan.name,type:'Home',status:'planned',date:row.date,time},plan,selfProfile)
+        if(owner!==getCacheOwner())break
+        setEvents(prev=>mergeById(prev,saved))
+        if(saved.sync_state!=='saved')return count+' added. Check Sync for '+row.date+' before retrying.'
+        count++
+      }
+      return count+' sessions added · '+skipped+' occupied slots skipped.'
+    }} open={(day,items)=>{
       if(selected.length&&!confirm('Replace the open builder draft? Save any changes first.'))return
       setEditingPlanId('');setName(day+' training');setFocus('Coach review');setSessionType('Home')
-      setSelected(items.map(e=>({exercise_id:e.exercise_id,name:e.name,planned_sets:1,planned_reps:''})));openWorkspace('review')
-    }}/>}</>}
+      setSelected(items.map(prescription));openWorkspace('review')
+    }}/></>}
     <div className="workspaceTabs" aria-label="Workout builder views"><button className={workspace==='build'?'active':''} aria-pressed={workspace==='build'} onClick={()=>openWorkspace('build')}>Find exercises</button><button className={workspace==='review'?'active':''} aria-pressed={workspace==='review'} onClick={()=>openWorkspace('review')}>Review <span>{selected.length}</span></button><button className={workspace==='saved'?'active':''} aria-pressed={workspace==='saved'} onClick={()=>openWorkspace('saved')}>Saved <span>{visibleSavedPlans.length}</span></button></div>
     <h3 ref={workspaceTitle} tabIndex={-1} className="srOnly">{workspace==='build'?'Find exercises':workspace==='review'?'Review workout':'Saved workouts'}</h3>
     {workspace!=='saved'&&<details className="panel builderMeta"><summary><span><b>{name || 'Untitled workout'}</b><small>{sessionType} · {selected.length} exercises</small></span><Edit3 size={18}/></summary><div className="builderStepTitle"><Target/><div><span>Workout details</span><h3>Build the session</h3></div></div><div className="grid three"><label>Workout Name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>Training Focus<input value={focus} onChange={e=>setFocus(e.target.value)}/></label><label>Session Type<select value={sessionType} onChange={e=>setSessionType(e.target.value as SessionType)}>{sessionTypes.map(t=><option key={t}>{t}</option>)}</select></label></div></details>}
@@ -1178,7 +1122,7 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
       <div className="draftFooter"><div className="draftStats"><span><Clock/>~{Math.max(15,selected.length*8)} min</span><span><Dumbbell/>{selected.length} exercises</span><span><ListChecks/>{totalSets} sets</span></div><button className="primary saveWorkoutButton" onClick={savePlan} disabled={!selected.length||saving}><Save/>{saving?'Saving…':editingPlanId?'Update workout':'Save workout'}<ChevronRight/></button></div><button className="secondaryWide" onClick={()=>openWorkspace('build')}><Plus size={18}/>Add more exercises</button>{editingPlanId&&<button className="secondaryWide" onClick={resetDraft}>Start a new workout</button>}{builderStatus&&<div className="status" role="status">{builderStatus}</div>}</section>}
 
     {workspace==='saved'&&<section className="panel savedWorkoutsPanel"><div className="row between"><div><span className="eyebrow">Your library</span><h3>Saved Workouts</h3></div><div className="scheduleInputs"><input type="date" value={scheduleDate} onChange={e=>setScheduleDate(e.target.value)}/><input type="time" value={scheduleTime} onChange={e=>setScheduleTime(e.target.value)}/></div></div>{visibleSavedPlans.length===0?<p className="muted">No saved workouts available yet.</p>:<div className="savedWorkoutGrid">{visibleSavedPlans.map(plan=><article className="savedWorkoutCard" key={plan.id}><div><span className={classNameForType(plan.session_type||'Gym')}>{plan.session_type||'Gym'}</span><h4>{plan.name}</h4><p>{plan.focus}</p><em>{plan.exercises.length} exercises</em></div><div className="savedWorkoutActions"><button onClick={()=>currentUser.role==='athlete'&&!ownsPlan(plan)?createProfileCopy(plan):editPlan(plan)}><Edit3/>{currentUser.role==='athlete'&&!ownsPlan(plan)?'Customise a copy':'View / edit'}</button>{currentUser.role==='athlete'&&<button onClick={()=>createProfileCopy(plan)}><Plus/>Make my copy</button>}<button className="primary" disabled={scheduling} onClick={()=>addToMyCalendar(plan)}><CalendarDays/>Add to calendar</button>{(currentUser.role!=='athlete'||ownsPlan(plan))&&<button className="dangerIcon" aria-label={`Delete ${plan.name}`} onClick={()=>deletePlan(plan)}><Trash2/></button>}</div></article>)}</div>}</section>}
-    {workspace==='build'&&selected.length>0&&<div className="builderDock"><div><b>{selected.length} {selected.length===1?'exercise':'exercises'}</b><span>{totalSets} sets · Unsaved draft</span></div><button className="primary" disabled={!selected.length} onClick={()=>openWorkspace('review')}>Review workout<ArrowRight size={18}/></button></div>}
+    {workspace==='build'&&selected.length>0&&<div className="builderDock"><details><summary aria-label="Show selected exercises"><b>{selected.length} {selected.length===1?'exercise':'exercises'}</b><span>{totalSets} sets · View list ▴</span></summary><ol>{selected.map((row,i)=><li key={row.exercise_id+i}>{row.name} · {row.planned_sets} sets</li>)}</ol></details><button className="primary" disabled={!selected.length} onClick={()=>openWorkspace('review')}>Review workout<ArrowRight size={18}/></button></div>}
 
     {previewing&&<ExercisePreviewSheet similar={()=>{discovery.set({...defaults,similar:previewing.target||''});setBody('full body');setMuscle('all');setEquipment('all');setQ('');setPreviewing(null)}} exercise={previewing} onClose={()=>setPreviewing(null)} isAdded={selected.some(item=>(item.exercise_id===previewing.exercise_id||previewing.previousIds?.includes(item.exercise_id)))} onAdd={()=>{addExercise(previewing);setPreviewing(null)}}/>}
   </div>
@@ -1208,7 +1152,7 @@ function FmaClasses({events,setEvents,openSession,profile,currentUser}:{events:C
     const updated = [...classOptions.filter(c=>c.name.toLowerCase()!==name.toLowerCase()), newClass];
     if(!supabase){setStatus('Cloud unavailable. Class type was not created.');return;}const {error}=await supabase.from('fma_classes').insert({class_name:name,class_type:'FMA',focus});if(error){setStatus(`Class type was not saved: ${error.message}`);return;}setClassOptions(updated);setStatus('Class type saved to cloud.');setSelectedName(name); setNewClassName(''); setNewClassFocus('');
   }
-  return <div className="fmaLayout"><section className="panel"><h3>FMA Chester Classes</h3><p className="muted">Select a class, choose a date and time, then add it to James’s calendar as a class session. Class sessions track attendance only — no sets, reps or exercise log required.</p><div className="classList">{classOptions.map(c=><button className={selected?.name===c.name?'selected':''} onClick={()=>setSelectedName(c.name)} key={c.name}><b>{c.name}</b><span>{c.focus}</span></button>)}</div>{currentUser.role!=='athlete'&&<div className="panel inner newClassPanel"><h3>Add New Class Type</h3><p className="muted">Create additional class types for the FMA list. These are still class sessions and do not require sets, reps or exercise logs.</p><div className="formGrid two"><label>Class Name<input value={newClassName} onChange={e=>setNewClassName(e.target.value)} placeholder="e.g. Wrestling"/></label><label>Class Description<input value={newClassFocus} onChange={e=>setNewClassFocus(e.target.value)} placeholder="Short class focus"/></label></div><div className="formActions"><button onClick={addClassType} disabled={!newClassName.trim()}><Plus size={16}/>Add class type</button></div></div>}</section><section className="panel fmaSchedulePanel"><h3>Add {selected.name}</h3><p>{selected.focus}</p><div className="formGrid two"><label>Class Date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Class Time<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label></div><div className="formActions"><button type="button" className="primary big" disabled={adding} onClick={add}><CalendarDays size={18}/>Add class to calendar</button></div>{status&&<div className="status">{status}</div>}<h3>Upcoming FMA Sessions</h3>{events.filter(e=>(e.type==='FMA'||e.class_name)&&dateOnly(e.date)>=todayISO()).map(e=><SessionRow key={e.id} event={e} onClick={()=>openSession(e)}/>)}</section></div>
+  return <div className="fmaLayout"><section className="panel"><h3>FMA Chester Classes</h3><p className="muted">Select a class, choose a date and time, then add it to your calendar as a class session. Class sessions track attendance only — no sets, reps or exercise log required.</p><div className="classList">{classOptions.map(c=><button className={selected?.name===c.name?'selected':''} onClick={()=>setSelectedName(c.name)} key={c.name}><b>{c.name}</b><span>{c.focus}</span></button>)}</div>{currentUser.role!=='athlete'&&<div className="panel inner newClassPanel"><h3>Add New Class Type</h3><p className="muted">Create additional class types for the FMA list. These are still class sessions and do not require sets, reps or exercise logs.</p><div className="formGrid two"><label>Class Name<input value={newClassName} onChange={e=>setNewClassName(e.target.value)} placeholder="e.g. Wrestling"/></label><label>Class Description<input value={newClassFocus} onChange={e=>setNewClassFocus(e.target.value)} placeholder="Short class focus"/></label></div><div className="formActions"><button onClick={addClassType} disabled={!newClassName.trim()}><Plus size={16}/>Add class type</button></div></div>}</section><section className="panel fmaSchedulePanel"><h3>Add {selected.name}</h3><p>{selected.focus}</p><div className="formGrid two"><label>Class Date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Class Time<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label></div><div className="formActions"><button type="button" className="primary big" disabled={adding} onClick={add}><CalendarDays size={18}/>Add class to calendar</button></div>{status&&<div className="status">{status}</div>}<h3>Upcoming FMA Sessions</h3>{events.filter(e=>(e.type==='FMA'||e.class_name)&&dateOnly(e.date)>=todayISO()).map(e=><SessionRow key={e.id} event={e} onClick={()=>openSession(e)}/>)}</section></div>
 }
 
 function Nutrition(props:any){return <NutritionScreen {...props} saveEntry={saveRemoteNutritionEntry} saveTarget={saveRemoteNutritionTarget} deleteEntry={deleteRemoteNutritionEntry} today={todayISO} previousDay={d=>iso(addDays(d,-1))}/>;}
@@ -1291,7 +1235,7 @@ function AdminFocusManager({value,setValue}:{value:string;setValue:(v:string)=>v
 }
 
 function AdminAthleteProfile({events,logs,metrics,athletes,users}:{events:CalendarEvent[];logs:WorkoutLog[];metrics:AthleteMetric[];athletes:AthleteProfile[];users:AppUser[]}){
-  const opts=getAthleteOptions(athletes); const [athleteId,setAthleteId]=useState((opts.find(a=>normalise(a.name)==='james hiles')||opts[0])?.id||'');
+  const opts=getAthleteOptions(athletes); const [athleteId,setAthleteId]=useState((opts.find(a=>a.role==='athlete')||opts[0])?.id||'');
   const athlete=opts.find(a=>a.id===athleteId)||opts[0];
   const diary=athlete?events.filter(e=>eventMatchesAthlete(e,athlete,users)):[]; const completed=diary.filter(e=>e.status==='completed'); const missed=diary.filter(e=>e.status==='missed');
   const linkedUser=athlete?findLinkedAthleteUser(athlete,users):undefined; const athleteLogs=logs.filter(l=>l.athlete_id===athlete?.id||!!athlete?.remote_id&&l.athlete_id===athlete.remote_id||!!l.session_id&&diary.some(e=>e.id===l.session_id || e.remote_id===l.session_id));
@@ -1300,7 +1244,7 @@ function AdminAthleteProfile({events,logs,metrics,athletes,users}:{events:Calend
 }
 
 function AdminWorkoutReview({events,logs,athletes,users}:{events:CalendarEvent[];logs:WorkoutLog[];athletes:AthleteProfile[];users:AppUser[]}){
-  const opts=getAthleteOptions(athletes); const [athleteId,setAthleteId]=useState((opts.find(a=>normalise(a.name)==='james hiles')||opts[0])?.id||''); const athlete=opts.find(a=>a.id===athleteId)||opts[0];
+  const opts=getAthleteOptions(athletes); const [athleteId,setAthleteId]=useState((opts.find(a=>a.role==='athlete')||opts[0])?.id||''); const athlete=opts.find(a=>a.id===athleteId)||opts[0];
   const diary=athlete?events.filter(e=>eventMatchesAthlete(e,athlete,users)).sort((a,b)=>`${b.date} ${b.time||''}`.localeCompare(`${a.date} ${a.time||''}`)):[];
   return <section className="panel"><div className="row between"><div><h3>Workout Results Review</h3><p className="muted">Review completed exercises, reps, weights, skipped sets and missed sessions.</p></div><label>Athlete<select value={athleteId} onChange={e=>setAthleteId(e.target.value)}>{opts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label></div>{diary.length===0?<p className="status">No diary items for this athlete.</p>:diary.slice(0,20).map(e=>{ const sessionLogs=logs.filter(l=>l.session_id===e.id || !!e.remote_id&&l.session_id===e.remote_id); const skipped=sessionLogs.flatMap(l=>l.sets||[]).filter(s=>s.completed===false).length; return <div className="preview reviewCard" key={e.id}><b>{dateOnly(e.date)} · {e.title}</b><span>{e.type} · {titleCase(e.status)} · {normaliseTime(e.time)||'Time TBC'}</span><em>{sessionLogs.length} exercises logged · {skipped} unfinished sets · {(e.skipped_exercises||[]).length} skipped exercises{e.effort_rating?` · Effort ${e.effort_rating}/10`:''}</em>{e.athlete_notes&&<blockquote>{e.athlete_notes}</blockquote>}{sessionLogs.map(l=><div className="setReview" key={l.id}><strong>{l.exercise_name}</strong><span>{(l.sets||[]).length ? (l.sets||[]).map(s=>`Set ${s.set_number}: ${s.reps||'—'} reps @ ${s.weight||'—'} ${s.completed===false?'(skipped)':''}`).join(' | ') : 'Marked complete only'}</span></div>)}</div>})}</section>
 }
@@ -1309,7 +1253,7 @@ function AdminResetControls({events,setEvents,plans,setPlans,logs,setLogs}:any){
 
 function AdminTrainingDiary({events,setEvents,athletes,users}:{events:CalendarEvent[]; setEvents:React.Dispatch<React.SetStateAction<CalendarEvent[]>>; athletes:AthleteProfile[]; users:AppUser[]}){
   const athleteOptions = getAthleteOptions(athletes);
-  const defaultAthlete = athleteOptions.find(a=>normalise(a.name)==='james hiles') || athleteOptions[0];
+  const defaultAthlete = athleteOptions.find(a=>a.role==='athlete') || athleteOptions[0];
   const [athleteId,setAthleteId] = useState(defaultAthlete?.id || '');
   useEffect(()=>{ if(!athleteId && defaultAthlete) setAthleteId(defaultAthlete.id); }, [athleteOptions.length]);
   const athlete = athleteOptions.find(a=>a.id===athleteId) || defaultAthlete;
@@ -1372,12 +1316,12 @@ function AchievementAdminCard({badge,onEdit,onToggle,onDelete}:{badge:BadgeDefin
 function WorkoutAssignment({plans,athletes,users,events,setEvents}:{plans:WorkoutPlan[]; athletes:AthleteProfile[]; users:AppUser[]; events:CalendarEvent[]; setEvents:React.Dispatch<React.SetStateAction<CalendarEvent[]>>}){
   const athleteOptions = getAthleteOptions(athletes);
   const [planId,setPlanId]=useState(plans[0]?.id || '');
-  const [athleteId,setAthleteId]=useState((athleteOptions.find(a=>normalise(a.name)==='james hiles') || athleteOptions[0])?.id || '');
+  const [athleteId,setAthleteId]=useState((athleteOptions.find(a=>a.role==='athlete') || athleteOptions[0])?.id || '');
   const [date,setDate]=useState(todayISO());
   const [time,setTime]=useState('18:00');
   const [status,setStatus]=useState('');const [assigning,setAssigning]=useState(false);
   useEffect(()=>{ if(!planId && plans[0]) setPlanId(plans[0].id); }, [plans.length]);
-  useEffect(()=>{ if(!athleteId && athleteOptions[0]) setAthleteId((athleteOptions.find(a=>normalise(a.name)==='james hiles') || athleteOptions[0]).id); }, [athleteOptions.length]);
+  useEffect(()=>{ if(!athleteId && athleteOptions[0]) setAthleteId((athleteOptions.find(a=>a.role==='athlete') || athleteOptions[0]).id); }, [athleteOptions.length]);
   async function assign(){if(assigning)return;setAssigning(true);try{
     const plan = plans.find(p=>p.id===planId);
     const athlete = athleteOptions.find(a=>a.id===athleteId);
@@ -1389,7 +1333,7 @@ function WorkoutAssignment({plans,athletes,users,events,setEvents}:{plans:Workou
       athlete_id: assigned.id,
       athlete_email: assigned.email || athlete.email || undefined,
       athlete_name: assigned.name || athlete.name,
-      assigned_by_user_id: 'admin-alex',
+      assigned_by_user_id: getCacheOwner() || undefined,
       workout_plan_id: plan.id,
       date:dateOnly(date),
       time:normaliseTime(time),
@@ -1416,8 +1360,8 @@ function AthleteCreator({users,setUsers,athletes,setAthletes}:{users:AppUser[];s
       if (supabase) {
         const { data, error } = await supabase.functions.invoke('invite-athlete', { body:{ name, email, role, gym:'FMA Chester', goal:'Build consistent training habits.' } });
         if (!error && data?.athlete) {
-          const created=mapRemoteAthleteToLocal(data.athlete);const next=canonicaliseAthletes([...athletes,created]);setAthletes(next);
-          setUsers(canonicaliseUsers([...users,{id:`profile-${created.id}`,email,name,role,athlete_id:created.id}]));
+          const created=mapRemoteAthleteToLocal(data.athlete);const next=[...athletes,created];setAthletes(next);
+          setUsers([...users,{id:`profile-${created.id}`,email,name,role,athlete_id:created.id}]);
           setStatus(`Created ${name} and sent a secure Supabase invitation to ${email}.`);setName('');setEmail('');return;
         }
         if (error) console.warn('Invite athlete Edge Function unavailable:', error);
@@ -1425,7 +1369,7 @@ function AthleteCreator({users,setUsers,athletes,setAthletes}:{users:AppUser[];s
       setStatus('The athlete invitation could not be completed. Check the invite-athlete function and connection, then retry. No local login has been created.');
     }catch(error:any){setStatus(`Invitation failed: ${error.message}`)}finally{setBusy(false);}
   }
-  return <section className="panel"><h3>Create Athlete</h3><p className="muted">Creates a separated cloud profile and, when the V4 Edge Function is deployed, sends a secure Supabase Auth invitation.</p><div className="grid three"><label>Name<input value={name} onChange={e=>setName(e.target.value)} placeholder="Athlete name"/></label><label>Email<input value={email} onChange={e=>setEmail(e.target.value)} placeholder="athlete@email.com"/></label><label>Role<select value={role} onChange={e=>setRole(e.target.value as AppUser['role'])}><option value="athlete">Athlete</option><option value="coach">Coach</option><option value="admin">Admin</option></select></label></div><button className="primary" onClick={create} disabled={!name||!email||busy}><Users size={16}/>{busy?'Creating…':'Create & invite athlete'}</button>{status&&<div className="status">{status}</div>}{canonicaliseAthletes(athletes).map(a=><div className="preview" key={a.id}><b>{a.name}</b><span>{a.email}</span><em>{a.gym}</em></div>)}</section>
+  return <section className="panel"><h3>Create Athlete</h3><p className="muted">Creates a separated cloud profile and, when the V4 Edge Function is deployed, sends a secure Supabase Auth invitation.</p><div className="grid three"><label>Name<input value={name} onChange={e=>setName(e.target.value)} placeholder="Athlete name"/></label><label>Email<input value={email} onChange={e=>setEmail(e.target.value)} placeholder="athlete@example.com"/></label><label>Role<select value={role} onChange={e=>setRole(e.target.value as AppUser['role'])}><option value="athlete">Athlete</option><option value="coach">Coach</option><option value="admin">Admin</option></select></label></div><button className="primary" onClick={create} disabled={!name||!email||busy}><Users size={16}/>{busy?'Creating…':'Create & invite athlete'}</button>{status&&<div className="status">{status}</div>}{athletes.map(a=><div className="preview" key={a.id}><b>{a.name}</b><span>{a.email}</span><em>{a.gym}</em></div>)}</section>
 }
 function ManualExercise({exercises,setExercises}:{exercises:Exercise[];setExercises:(e:Exercise[])=>void}){
   const [name,setName]=useState(''); const [description,setDescription]=useState(''); const [body,setBody]=useState('waist'); const [target,setTarget]=useState('abs'); const [category,setCategory]=useState('strength'); const [equipment,setEquipment]=useState('body weight'); const [location,setLocation]=useState('Home'); const [videoUrl,setVideoUrl]=useState('');

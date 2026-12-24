@@ -15,7 +15,7 @@ private struct RestClock: View {
         }
     }
 }
-@main struct TrainingLive: Widget {
+struct TrainingLive: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SessionAttributes.self) { ctx in
             HStack {

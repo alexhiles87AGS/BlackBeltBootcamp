@@ -177,3 +177,14 @@ await import('./database.mjs');
  console.log('PASS 18 device, fallback, reporting and account-isolation checks')
 }
 await import('./whoop.mjs')
+{
+ const {dates,split}=load("src/next/split.ts")
+ check(dates("2026-12-31",["Thursday","Saturday"],2).map(x=>x.date),["2026-12-31","2027-01-02","2027-01-07","2027-01-09"])
+ const pool=["chest press","row","shoulder press","deadlift","squat","calf raise","plank","push up"].map(name=>({name,exercise_id:name}))
+ const draft=split(pool,4,"strength",[["push up"]])
+ check(draft.map(x=>x.focus),["Upper","Lower","Upper","Lower"])
+ check(draft[0].moves[0],"push up")
+ check(draft.every(x=>x.moves.length===4&&new Set(x.moves).size===4),true)
+ check(split([],2,"")[0].moves,[])
+ console.log("PASS 5 schedule checks")
+}

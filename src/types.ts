@@ -28,6 +28,7 @@ export type AthleteProfile = SyncRecord & {
 };
 
 export type Exercise = {
+  created_at?: string;
   requiredTools?: string[];
   duplicateOf?: string;
   aliases?: string[];

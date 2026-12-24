@@ -347,7 +347,7 @@ export function NutritionScreen({
             <Plus />
             Add meal
           </button>
-          <button disabled={busy} onClick={() => water(250)}>
+          <button id="water53" disabled={busy} onClick={() => water(250)}>
             <Droplets />
             250 ml
           </button>
