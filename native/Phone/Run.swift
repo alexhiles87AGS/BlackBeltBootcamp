@@ -598,8 +598,9 @@ struct RunScreen: View {
                     Button("Delete activity",role:.destructive){remove = item.id}.padding(.vertical)
                 } label:{
                     VStack(alignment:.leading){
-                        Text(item.kind.rawValue+" · "+distance(item.metres)).font(.headline)
+                        Text((item.title?.isEmpty == false ? item.title! : item.kind.rawValue)+" · "+distance(item.metres)).font(.headline)
                         Text(item.date.formatted()).font(.caption)
+                        Text(clock(item.seconds)+" · "+(item.energy.map{String($0)+" kcal"} ?? "— kcal")+" · "+(item.stats?.average.map{String($0)+" bpm"} ?? "— bpm")).font(.caption)
                     }
                 }
                 Divider()
