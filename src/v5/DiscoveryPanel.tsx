@@ -76,6 +76,9 @@ export function DiscoveryPanel({
           {f.checked ? "✓ " : ""}Kit matched
         </button>
       </div>
+      <button aria-pressed={f.withDemo} onClick={()=>set({...f,withDemo:!f.withDemo})}>
+        {f.withDemo?"✓ ":""}With a demo
+      </button>
       <button aria-pressed={f.animatic} onClick={()=>set({...f,animatic:!f.animatic})}>
         {f.animatic?"✓ ":""}Exercise Animatic only
       </button>

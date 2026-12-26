@@ -28,6 +28,21 @@ const x = await import(
   "data:text/javascript;base64," +
     Buffer.from(mod.outputFiles[0].contents).toString("base64")
 );
+const example = {id:"ea-test", name:"Test press", file:"v1/test.mp4",
+  description:"Example", instructions:["Set up","Press"],tips:[],
+  primary:"delts", secondary:["delts","triceps","triceps"], requires:["bench"],
+  add:{tools:["bench"],target:"delts",category:"strength",body:"shoulders"}};
+const parse = row => x.parseRelease({version:1,entries:[row]});
+for (const bad of [{secondary:"abs"},{requires:[]},{requires:["unknown"]},{primary:1}])
+  assert.throws(()=>parse({...example,...bad}));
+const [demo] = x.overlay([],parse(example));
+assert.deepEqual(demo.secondary_muscles,["triceps"]);
+const accept = (e, options) => x.discover(e,{...x.defaults,...options},x.homeKit,new Map(),"",false);
+assert.ok(accept(demo,{withDemo:true}));
+assert.ok(!accept({...demo,video_url:null},{withDemo:true}));
+assert.ok(!accept(demo,{similar:"delts",exclude:"ea-test"}));
+assert.ok(accept({...demo,exercise_id:"another"},{similar:"delts",exclude:"ea-test"}));
+assert.equal(x.search([{...demo,name:"Supinated row"}],"underhand row").rows.length,1);
 const stock = x.homePlates;
 assert.equal(
   Object.entries(stock).reduce((a, [w, n]) => a + w * n, 0),
@@ -135,6 +150,10 @@ if (process.env.V6_PACK && process.env.V6_BASE) {
       staged.find((v) => v.exercise_id === e.exercise_id)?.duplicateOf,
       e.duplicateOf,
     );
+  for(const [from,to] of [["1142","0813"],["0570","0210"],["0996","0995"]]){
+    assert.equal(staged.find(e=>e.exercise_id===from)?.duplicateOf,to);
+    assert.ok(visible.find(e=>e.exercise_id===to)?.previousIds.includes(from));
+  }
   const joined = visible.filter((e) => e.source_label === "Exercise Animatic");
   assert.equal(joined.length, entries.length);
   assert.equal(new Set(joined.map((e) => e.video_url)).size, joined.length);
@@ -146,6 +165,7 @@ if (process.env.V6_PACK && process.env.V6_BASE) {
     joined.filter((e) => e.setupReview).every((e) => !x.fits(e, x.homeKit)),
   );
   const kit = visible.filter((e) => x.fits(e, x.homeKit));
+  assert.ok(kit.every(e => e.instructions?.length), "All home entries have written guidance");
   assert.equal(x.search(kit, "squat").rows[0].exercise_id, "0054");
   assert.equal(
     visible.filter((e) =>
@@ -197,6 +217,7 @@ try {
   const migration = readFileSync("supabase/migration_v6_media.sql", "utf8");
   await db.exec(migration);
   await db.exec(migration);
+  await db.exec("insert into storage.objects values ('v1/catalogue61.json','exercise-library-private'),('v1/catalogue62.json','exercise-library-private')");
   const available = async () =>
     (await db.query("select count(*)::int as n from storage.objects")).rows[0]
       .n;
@@ -207,7 +228,7 @@ try {
   await db.exec("reset role;set role authenticated");
   assert.equal(await available(), 1);
   await db.exec("set request.sub='11111111-1111-1111-1111-111111111111'");
-  assert.equal(await available(), 2);
+  assert.equal(await available(), 3);
   await assert.rejects(
     db.exec(
       "insert into storage.objects values ('v1/0023.mp4','exercise-library-private')",
@@ -216,7 +237,7 @@ try {
   await db.exec(
     "delete from storage.objects where bucket_id='exercise-library-private'",
   );
-  assert.equal(await available(), 2);
+  assert.equal(await available(), 3);
   console.log(
     "PASS V6 private media permissions for anonymous, non-member and member accounts",
   );

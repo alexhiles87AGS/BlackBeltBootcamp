@@ -7,7 +7,7 @@ const groups: Record<string, RegExp> = {
   Back: /back|latissim|lats|traps|rhomboids|spine/,
   Quads: /quad|upper legs/,
   Shoulders: /shoulder|delt|rotator cuff/,
-  Arms: /arm|bicep|tricep/,
+  Arms: /arm|bicep|tricep|brachioradialis/,
   Core: /abs|abdominal|core|oblique/,
   Glutes: /glute/,
   Hamstrings: /hamstring/,
@@ -72,6 +72,8 @@ export const planDefaults = (e: Exercise) => ({
 const clean = (s: string) =>
   s
     .toLowerCase()
+    .replace(/\b(?:underhand|supine grip)\b/g, "supinated")
+    .replace(/\b(?:one|single)[ -]arm\b/g, "single arm")
     .replace(/\bdbs?\b/g, "dumbbell")
     .replace(/\bbb\b/g, "barbell")
     .replace(/\brdls?\b/g, "romanian deadlift")

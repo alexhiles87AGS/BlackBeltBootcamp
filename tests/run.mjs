@@ -82,7 +82,7 @@ const stock=inv.homeKit
 const disc=load('src/v5/discovery.ts')
 const cat=disc.catalogue(library),visible=cat.filter(e=>!e.duplicateOf), pack=visible.filter(e=>e.exercise_id.startsWith('bb2-'))
 console.log('discovery stats',cat.length,visible.length,pack.length,pack.filter(e=>inv.fits(e,stock)).length)
-check(cat.length-visible.length,208)
+check(cat.length-visible.length,211)
 for(const item of cat.filter(e=>e.duplicateOf)){
  const preferred=visible.find(e=>e.exercise_id===item.duplicateOf);
  assert.ok(preferred?.previousIds.includes(item.exercise_id))

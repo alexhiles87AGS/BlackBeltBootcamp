@@ -19,7 +19,7 @@ create policy own_media_membership on public.exercise_media_members for select t
 drop policy if exists v6_guard on storage.objects;
 create policy v6_guard on storage.objects as restrictive for all to authenticated using (
   bucket_id <> 'exercise-library-private' or
-    (name ~ '^v1/([a-z0-9_-]{1,96}\.(mp4|jpg)|catalogue\.json)$' and
+    (name ~ '^v1/([a-z0-9_-]{1,96}\.(mp4|jpg)|catalogue(61)?\.json)$' and
      exists(select 1 from public.exercise_media_members where member_id=(select auth.uid())))
 ) with check (bucket_id <> 'exercise-library-private');
 drop policy if exists v6_no_delete on storage.objects;
