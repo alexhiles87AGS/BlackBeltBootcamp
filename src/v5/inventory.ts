@@ -187,7 +187,7 @@ export function toolsFor(e: Exercise) {
   return [...tools];
 }
 export function fits(e: Exercise, gear: string[]) {
-  if (e.archived || e.is_archived) return false;
+  if (e.archived || e.is_archived || e.setupReview) return false;
   const keys = toolsFor(e);
   if (
     keys.includes("medicine ball") &&

@@ -35,6 +35,7 @@ export type Exercise = {
   previousIds?: string[];
   goals?: string[];
   checkedKit?: boolean;
+  setupReview?: string;
   id?: string;
   exercise_id: string;
   name: string;
@@ -106,6 +107,7 @@ export type CalendarEvent = SyncRecord & {
 };
 
 export type ExerciseLogSet = {
+  multiGymPin?: number;
   set_number: number;
   reps?: string;
   weight?: string;

@@ -76,6 +76,9 @@ export function DiscoveryPanel({
           {f.checked ? "✓ " : ""}Kit matched
         </button>
       </div>
+      <button aria-pressed={f.animatic} onClick={()=>set({...f,animatic:!f.animatic})}>
+        {f.animatic?"✓ ":""}Exercise Animatic only
+      </button>
       {f.checked && (
         <small>
           Listed requirements match My gym. Check your machine setup before use.
@@ -160,6 +163,8 @@ export function KitNote({ e }: { e: Exercise }) {
   return (
     <div className="kitNote">
       {toolsFor(e).map(label).join(" · ")}
+      {e.source_label==="Exercise Animatic"&&<div>Exercise Animatic</div>}
+      {e.setupReview&&<div>Outside the home filter · {e.setupReview}</div>}
       {e.source_label?.includes("synthetic") && (
         <div>AI-generated illustration · check form with a coach</div>
       )}

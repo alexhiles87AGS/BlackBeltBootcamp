@@ -5,7 +5,8 @@ import { todayISO } from "../services/domain";
 import { WorkoutExport } from "./WorkoutExport";
 import { workoutText } from "../services/workoutText";
 import { MusicButton, MusicStrip } from "../music/Music";
-import { fits } from "../v5/inventory";
+import {extendedPositions,extendedLoads} from "../v6/load";
+import { fits, toolsFor } from "../v5/inventory";
 import { kit } from "../v5/Gym";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -80,6 +81,8 @@ export function WorkoutRunner({
   saveSession,
   formatDate,
 }: Props) {
+  const stackSettings=storage<Record<string,string>>("v6pins",{}).multiExtended||""
+  const stackWeights=extendedLoads(stackSettings)
   const sessionIds = useMemo(
     () => new Set([session.id, session.remote_id].filter(Boolean)),
     [session.id, session.remote_id],
@@ -126,6 +129,7 @@ export function WorkoutRunner({
           : last?.sets[i]?.completed
             ? last.sets[i].reps || ""
             : "",
+        multiGymPin: !p?.planned_weight && last?.sets[i]?.completed ? last.sets[i].multiGymPin : undefined,
         weight:
           p?.planned_weight ||
           (last?.sets[i]?.completed ? last.sets[i].weight || "" : ""),
@@ -477,7 +481,7 @@ export function WorkoutRunner({
       );
       announce(
         syncMessage(saved, `Set ${index + 1}`) +
-          (best && Number(row.weight) > best
+          (row.multiGymPin ? "" : best && Number(row.weight) > best
             ? " · Personal best! " + best + " → " + row.weight + " kg"
             : bestReps && Number(row.reps) > bestReps
               ? " · Rep record! " + row.reps + " reps"
@@ -553,10 +557,8 @@ export function WorkoutRunner({
                 previous.sets.find(
                   (s) => s.set_number === r.set_number && s.completed,
                 )?.reps || r.reps,
-              weight:
-                previous.sets.find(
-                  (s) => s.set_number === r.set_number && s.completed,
-                )?.weight || r.weight,
+              multiGymPin: previous.sets.find(s=>s.set_number===r.set_number&&s.completed)?.multiGymPin,
+              weight:previous.sets.find(s=>s.set_number===r.set_number&&s.completed)?.weight ?? r.weight,
               completed: false,
             },
       ),
@@ -740,7 +742,7 @@ export function WorkoutRunner({
               <b>
                 {previous.sets
                   ?.filter((r) => r.completed)
-                  .map((r) => `${r.weight || "0"} kg × ${r.reps || "—"}`)
+                  .map((r) => `${r.multiGymPin ? "Position "+r.multiGymPin : (r.weight||"0")+" kg"} × ${r.reps || "—"}`)
                   .join(" · ") || "Completed without numbers"}
               </b>
               {goal && focus === 0 && (
@@ -754,7 +756,7 @@ export function WorkoutRunner({
                           ? {
                               ...r,
                               reps: String(goal.reps),
-                              weight: String(goal.weight),
+                              weight: String(goal.weight),multiGymPin:undefined,
                             }
                           : r,
                       ),
@@ -795,7 +797,18 @@ export function WorkoutRunner({
                 <div className="wovenProgress" aria-hidden="true">
                   {rows.map((r,index)=><i key={index} className={r.completed?"filled":index===focus?"current":""}/>)}
                 </div>
+                {(rows[focus].multiGymPin||toolsFor(current).some(k=>["cable","multi gym","machine","leverage machine"].includes(k)))&&
+                <label>Multi-gym · extended 100 kg
+                 <select aria-label="Multi-gym selector" disabled={!!busy} value={rows[focus].multiGymPin||""} onChange={e=>{
+                   const n=Number(e.target.value)
+                   invalidField(null)
+                   updateRows(current.exercise_id,rows.map((r,i)=>i===focus?{...r,multiGymPin:n||undefined,weight:"",completed:false}:r))
+                 }}>
+                 <option value="">Record kilograms</option>
+                 {extendedPositions.map(n=><option key={n} value={n}>Position {n}{stackWeights.length?" · "+(stackSettings.trim()?"":"~")+stackWeights[n-1]+" kg stack":""}</option>)}
+                 </select>{rows[focus].multiGymPin&&<small>Logged by position · stack weight excluded from lifting volume</small>}</label>}
                 {(["weight", "reps"] as const).map((field) => {
+                  if(field==="weight"&&rows[focus].multiGymPin)return null
                   const step = field === "weight" ? 2.5 : 1;
                   const label = field === "weight" ? "Weight (kg)" : "Reps";
                   return (
@@ -864,7 +877,7 @@ export function WorkoutRunner({
               (r, i) =>
                 r.completed && (
                   <div className="line5" key={i}>
-                    ✓ Set {i + 1} · {r.weight ? r.weight + " kg × " : ""}
+                    ✓ Set {i + 1} · {r.multiGymPin?"Position "+r.multiGymPin+" × ":r.weight ? r.weight + " kg × " : ""}
                     {r.reps} reps
                     <button disabled={!!busy} onClick={() => editCompleted(i)}>
                       Undo
@@ -948,6 +961,7 @@ export function WorkoutRunner({
                     set_number: rows.length + 1,
                     reps: "",
                     weight: rows[rows.length - 1]?.weight || "",
+                    multiGymPin:rows[rows.length-1]?.multiGymPin,
                     completed: false,
                   },
                 ])

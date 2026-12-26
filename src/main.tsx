@@ -587,12 +587,17 @@ function App() {
       if(!sameAccount())return;
       if (!exerciseError && exerciseRows?.length) setExercises(exerciseRows as Exercise[]); else notify("Exercise refresh failed. Keeping your previous library.");
 
-      if(import.meta.env.VITE_PRIVATE_EXERCISES==='true' && !exerciseError && exerciseRows?.length){
+      if(import.meta.env.VITE_PRIVATE_EXERCISES!=='false' && !exerciseError && exerciseRows?.length){
         try {
+          const access=await supabase.from('exercise_media_members').select('member_id').limit(1);
+          if(!sameAccount())return;
+          if(access.error||!access.data?.length)setRelease(null);
+          else {
           const result=await supabase.storage.from(mediaBucket).download('v1/catalogue.json');
           if(result.error || !result.data || result.data.size>12000000)throw new Error('Catalogue unavailable');
           const entries=parseRelease(JSON.parse(await result.data.text()));
           if(sameAccount())setRelease({owner:accountId,entries});
+          }
         } catch {
           if(sameAccount()){setRelease(null);notify('Video library refresh failed. Existing exercises are still available.');}
         }

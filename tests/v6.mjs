@@ -7,6 +7,7 @@ const mod = await build({
     contents: [
       "v6/search",
       "v6/load",
+      "services/workoutText",
       "v6/meals",
       "v5/discovery",
       "v5/planner",
@@ -52,6 +53,25 @@ for (const bar of [20, 15, 8, 10])
       assert.ok(stock[w] >= sides.filter((p) => p === w).length * 2);
   }
 assert.equal(x.nominal.length, 16);
+assert.equal(x.extendedPositions.length, 18);
+assert.equal(x.extendedLoads("")[5], 31.5);
+assert.equal(x.extendedLoads("")[17], 99.9);
+assert.deepEqual(x.extendedLoads("").slice(0, 16), x.nominal);
+assert.deepEqual(x.extendedLoads("3,5,7"), []);
+assert.deepEqual(
+  x.extendedLoads(x.extendedPositions.join(",")),
+  x.extendedPositions,
+);
+const exported = x.workoutText({ date: "2026-12-26", title: "Test" }, [
+  {
+    exercise_name: "Cable row",
+    sets: [{ set_number: 1, multiGymPin: 6, reps: "10", completed: true }],
+  },
+]);
+assert.ok(
+  exported.includes("Multi-gym position 6") && !exported.includes("6 kg"),
+);
+
 assert.equal(x.nominal[10], 60);
 assert.equal(x.nominal.at(-1), 88.5);
 assert.deepEqual(x.pinList("3, 5, 10.5\n19"), [3, 5, 10.5, 19]);
@@ -115,7 +135,42 @@ if (process.env.V6_PACK && process.env.V6_BASE) {
       staged.find((v) => v.exercise_id === e.exercise_id)?.duplicateOf,
       e.duplicateOf,
     );
-  console.log("Private overlay checked", entries.length, visible.length);
+  const joined = visible.filter((e) => e.source_label === "Exercise Animatic");
+  assert.equal(joined.length, entries.length);
+  assert.equal(new Set(joined.map((e) => e.video_url)).size, joined.length);
+  assert.equal(new Set(joined.map((e) => x.norm(e.name))).size, joined.length);
+  assert.ok(
+    joined.every((e) => e.description?.trim() && e.instructions?.length >= 2),
+  );
+  assert.ok(
+    joined.filter((e) => e.setupReview).every((e) => !x.fits(e, x.homeKit)),
+  );
+  const kit = visible.filter((e) => x.fits(e, x.homeKit));
+  assert.equal(x.search(kit, "squat").rows[0].exercise_id, "0054");
+  assert.equal(
+    visible.filter((e) =>
+      x.discover(
+        e,
+        { ...x.defaults, animatic: true },
+        x.homeKit,
+        new Map(),
+        "",
+        false,
+      ),
+    ).length,
+    joined.length,
+  );
+  console.log(
+    "Private overlay checked",
+    entries.length,
+    visible.length,
+    "home",
+    kit.length,
+    "new home",
+    kit.filter((e) => e.exercise_id.startsWith("ea-")).length,
+    "squats",
+    x.search(kit, "squat").rows.length,
+  );
 }
 console.log(
   "PASS V6 bar loading, cable settings, exercise search, session filters, study cards and meal estimates",

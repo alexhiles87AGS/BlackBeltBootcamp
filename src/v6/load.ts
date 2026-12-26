@@ -55,6 +55,13 @@ export function loadOptions(
   };
 }
 export const nominal = Array.from({ length: 16 }, (_, i) => (30 + 57 * i) / 10);
+export const extendedPositions = Array.from({ length: 18 }, (_, i) => i + 1);
+export function extendedLoads(raw: string) {
+  if (!raw.trim())
+    return extendedPositions.map((n) => (30 + 57 * (n - 1)) / 10);
+  const list = pinList(raw);
+  return list.length === extendedPositions.length ? list : [];
+}
 export function pinList(text: string) {
   const values = text.split(/[,\n]/).map((x) => x.trim());
   if (

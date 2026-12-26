@@ -56,7 +56,7 @@ export function Gym({
     l.sets
       .filter((s) => s.completed)
       .map((s) =>
-        [s.weight ? s.weight + " kg" : "", s.reps].filter(Boolean).join(" × "),
+        [s.multiGymPin ? "Position "+s.multiGymPin : s.weight ? s.weight + " kg" : "", s.reps].filter(Boolean).join(" × "),
       )
       .join(", ");
   const q = query.toLowerCase();

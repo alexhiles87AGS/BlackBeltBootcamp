@@ -14,7 +14,7 @@ export function workoutText(
         const kg = String(set.weight ?? "").trim();
         const reps = String(set.reps ?? "").trim();
         const numbers = [
-          kg && kg + " kg",
+          set.multiGymPin ? "Multi-gym position " + set.multiGymPin : kg && kg + " kg",
           reps && reps + (reps === "1" ? " rep" : " reps"),
         ].filter(Boolean);
         return (

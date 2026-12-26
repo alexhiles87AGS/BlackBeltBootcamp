@@ -1,6 +1,14 @@
 import React, { useState } from "react";
 import { storage, setStorage } from "../services/cache";
-import { loadOptions, nominal, pinList, emptyBars, homePlates } from "./load";
+import {
+  loadOptions,
+  nominal,
+  extendedLoads,
+  extendedPositions,
+  pinList,
+  emptyBars,
+  homePlates,
+} from "./load";
 const bars = [
   "7 ft Olympic",
   "6 ft Olympic",
@@ -47,10 +55,14 @@ export function LoadTool() {
   };
   const preset = !custom[station]?.trim() && station.startsWith("smith");
   const ratio = station === "smithCentre" ? 1 : 2;
-  const pins = preset
-    ? nominal.map((n) => n / ratio)
-    : pinList(custom[station] || "");
-  const idx = Math.min(pin, pins.length - 1);
+  const extended = station === "multiExtended";
+  const pins = extended
+    ? extendedLoads(custom[station] || "")
+    : preset
+      ? nominal.map((n) => n / ratio)
+      : pinList(custom[station] || "");
+  const positions = extended ? extendedPositions : pins.map((_, i) => i + 1);
+  const idx = Math.max(0, Math.min(pin, positions.length - 1));
   function update(mass: string, stock: Record<string, number>) {
     const next = { ...kit, [bar]: { mass, stock } };
     save(next);
@@ -91,7 +103,11 @@ export function LoadTool() {
             value={station}
             onChange={(e) => {
               pick(e.target.value);
-              choose(0);
+              choose(
+                e.target.value === "multiExtended"
+                  ? storage<number>("v6LastPosition", 0)
+                  : 0,
+              );
               say("");
             }}
           >
@@ -109,26 +125,47 @@ export function LoadTool() {
           )}
           {station === "multiExtended" && (
             <small>
-              100 kg stack capacity. Enter verified loads for each pin. Handle
-              resistance depends on the pulley arrangement.
+              18 positions · 100 kg capacity.{" "}
+              {!custom[station]?.trim() &&
+                "Estimated using a 3 kg top block and 17 plates of 5.7 kg."}{" "}
+              Handle resistance depends on the pulleys.
             </small>
           )}
-          {idx >= 0 ? (
+          {positions.length > 0 ? (
             <>
               <div className="hero6">
-                {preset ? "Nominal cable load" : "Recorded load"}
-                <strong>{pins[idx]} kg</strong>Position {idx + 1}{" "}
+                {extended && !pins.length ? (
+                  <>
+                    <span>Extended multi-gym</span>
+                    <strong>Position {idx + 1}</strong>Enter 18 increasing stack
+                    weights
+                  </>
+                ) : (
+                  <>
+                    {extended
+                      ? custom[station]?.trim()
+                        ? "Recorded stack weight"
+                        : "Estimated stack weight"
+                      : preset
+                        ? "Nominal cable load"
+                        : "Recorded load"}
+                    <strong>{pins[idx]} kg</strong>Position {idx + 1}{" "}
+                  </>
+                )}
                 {preset && "· " + nominal[idx] + " kg on the stack"}
               </div>
               <div className="pins6">
-                {pins.map((v, i) => (
+                {positions.map((v, i) => (
                   <button
                     key={i}
                     aria-pressed={idx === i}
-                    onClick={() => choose(i)}
+                    onClick={() => {
+                      choose(i);
+                      if (extended) setStorage("v6LastPosition", i);
+                    }}
                   >
-                    {i + 1}
-                    <span>{v} kg</span>
+                    {v}
+                    {pins.length > 0 && <span>{pins[i]} kg</span>}
                   </button>
                 ))}
               </div>
@@ -138,10 +175,12 @@ export function LoadTool() {
               Add increasing weights for this station, one per position.
             </small>
           )}
-          <details open={idx < 0}>
+          <details key={station} open={!positions.length}>
             <summary>Edit cable loads</summary>
             <label>
-              Actual kg per position, lightest first. Separate with commas.
+              Actual kg per position, lightest first. Separate with commas.{" "}
+              {extended &&
+                "Enter all 18 stack weights or clear the list to restore the estimates."}
               <textarea
                 value={custom[station] || ""}
                 onChange={(e) => {
@@ -152,12 +191,20 @@ export function LoadTool() {
               />
             </label>
             <button
-              disabled={!preset && !pins.length}
+              disabled={
+                !preset &&
+                !pins.length &&
+                (!extended || !!custom[station]?.trim())
+              }
               onClick={() => {
-                setStorage("v6pins", custom);
+                const saved = {
+                  ...storage<Record<string, string>>("v6pins", {}),
+                  [station]: custom[station] || "",
+                };
+                setStorage("v6pins", saved);
                 say(
                   JSON.stringify(storage("v6pins", null)) ===
-                    JSON.stringify(custom)
+                    JSON.stringify(saved)
                     ? "Saved on this device"
                     : "Check device storage",
                 );

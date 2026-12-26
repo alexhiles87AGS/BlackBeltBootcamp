@@ -152,7 +152,7 @@ export function Coach({
                 {l.sets
                   .filter((s) => s.completed)
                   .map((s) =>
-                    [s.weight ? s.weight + " kg" : "", s.reps]
+                    [s.multiGymPin ? "Position "+s.multiGymPin : s.weight ? s.weight + " kg" : "", s.reps]
                       .filter(Boolean)
                       .join(" × "),
                   )

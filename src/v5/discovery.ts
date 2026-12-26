@@ -348,6 +348,7 @@ export const defaults = {
   goal: "",
   recency: "",
   checked: false,
+  animatic: false,
   similar: "",
 };
 export function discover(
@@ -360,6 +361,7 @@ export function discover(
 ) {
   return (
     !e.duplicateOf &&
+    (!f.animatic || e.source_label==="Exercise Animatic") &&
     (!f.similar || e.target === f.similar) &&
     (!f.station || atStation(e, f.station)) &&
     (!f.checked || e.checkedKit) &&
