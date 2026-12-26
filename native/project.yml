@@ -6,7 +6,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '5.4'
+    MARKETING_VERSION: '5.6'
     CURRENT_PROJECT_VERSION: 1
 targets:
   Bootcamp:
@@ -42,7 +42,7 @@ targets:
         NSSupportsLiveActivities: true
         CFBundleDisplayName: BlackBelt
         NSAppleMusicUsageDescription: Control the current Music queue when you connect Apple Music during training.
-        NSHealthShareUsageDescription: Show your latest resting heart rate and heart rate variability on your private dashboard when requested.
+        NSHealthShareUsageDescription: Read outdoor active energy and steps when requested, and show your latest resting heart rate and heart rate variability on your private dashboard when requested.
         NSHealthUpdateUsageDescription: Save a completed workout to Apple Health when you choose to export it.
         NSCameraUsageDescription: Photograph a barcode or a meal when you choose to.
         NSPhotoLibraryUsageDescription: Choose an image for meal logging.

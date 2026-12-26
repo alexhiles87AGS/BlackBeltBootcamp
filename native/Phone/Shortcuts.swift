@@ -38,7 +38,10 @@ extension Notification.Name {
         } else if let owner = p["cycleOwner"] as? String, owner == account, allowSteps, let steps = p["steps"] as? Int {
             if steps >= 0 { group?.set(steps,forKey:"steps");group?.set(Date(),forKey:"stamp") }
             else { group?.removeObject(forKey:"steps");group?.removeObject(forKey:"stamp") }
+        } else if let id = p["history56"] as? String, id == account {
+            RunTracker().load(id); return
         } else if p["run53"] != nil, let account {
+            outdoorRequest = p
             NotificationCenter.default.post(name:.runner53,object:account)
             return
         } else { return }

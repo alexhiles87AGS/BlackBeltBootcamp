@@ -1,6 +1,10 @@
 import SwiftUI
 import CoreLocation
 import MapKit
+import HealthKit
+import AVFoundation
+import Charts
+import UniformTypeIdentifiers
 
 private let wine = Color(red:0.58,green:0.04,blue:0.175)
 private func clock(_ seconds:Double) -> String {
@@ -43,6 +47,19 @@ struct RunRecord: Codable, Identifiable {
     var tracks = [[[Double]]]()
     // Missing on pre-upgrade records, which were all runs.
     var stats:OutdoorStats?
+    var end:Date?
+    var energy:Int?
+    var steps:Int?
+    var gain:Double?
+    var moving:Double?
+    var pulseLog:[[Double]]?
+    var plan:String?
+    var mile:Double?
+    var title:String?
+    var notes:String?
+    var holes:Int?
+    var intervals:[Double]?
+    var breaks:[Double]?
     var kind:OutdoorKind { stats?.kind ?? .run }
     var walking:Double { max(0,metres-(stats?.buggy ?? 0)) }
     var pace:Double? { metres >= 20 ? seconds*1000/metres : nil }
@@ -61,6 +78,11 @@ struct RunRecord: Codable, Identifiable {
                     let at = elapsed - dt*(1-(threshold-metres)/d)
                     splits.append(max(0,at-splits.reduce(0,+)))
                     stats?.markers.append([fix.coordinate.latitude,fix.coordinate.longitude])
+                }
+                if metres < 1609.344 && metres+d >= 1609.344 { mile = elapsed-dt*(1-(1609.344-metres)/d) }
+                moving = (moving ?? 0)+dt
+                if fix.verticalAccuracy > 0 && fix.verticalAccuracy < 10 && last.verticalAccuracy > 0 && last.verticalAccuracy < 10 {
+                    gain = (gain ?? 0)+max(0,fix.altitude-last.altitude)
                 }
                 metres += d
             }
@@ -86,6 +108,60 @@ struct RunRecord: Codable, Identifiable {
     private var lastBeat = Date.distantPast
     private var bpm:Int?
     private var file:URL?
+    private var owner = ""
+    private var checkpoint = -15.0
+    private var stopped:Date?
+    private let speech = AVSpeechSynthesizer()
+    @Published var auto = false
+    @Published var waitingMove = false
+    @Published var goal = ""
+    private var draft:URL? { file?.appendingPathExtension("draft") }
+    func persist(){
+        guard let draft else {return}
+        var item = run
+        item.seconds = elapsed(.now)
+        do { try JSONEncoder().encode(item).write(to:draft,options:[.atomic,.completeFileProtectionUntilFirstUserAuthentication]) }
+        catch { message = "Checkpoint unavailable. Check storage." }
+    }
+    func publish(){
+        guard let device = Device.current, device.account == owner else {return}
+        let rows = saved.map { r -> [String:Any] in
+            var a:[String:Any] = ["id":r.id.uuidString,"kind":r.kind.rawValue,"at":r.date.timeIntervalSince1970*1000,"m":r.walking,"total":r.metres,"s":r.seconds,"splits":r.splits,"source":"iPhone","ride":r.stats?.ridingTime ?? 0]
+            a["hr"] = r.stats?.average
+            a["peak"] = r.stats?.peak
+            a["zones"] = r.stats?.zoneTime
+            a["pulse"] = r.pulseLog
+            a["kcal"] = r.energy
+            a["steps"] = r.steps
+            a["gain"] = r.gain
+            a["moving"] = r.moving
+            a["mile"] = r.mile
+            a["plan"] = r.plan
+            a["name"] = r.title
+            a["notes"] = r.notes
+            a["holes"] = r.holes
+            a["wall"] = r.end?.timeIntervalSince(r.date)
+            return a
+        }
+        device.send(["owner56":owner,"rows56":rows])
+    }
+    func readTotals(_ item:RunRecord) async {
+        guard HKHealthStore.isHealthDataAvailable() else {return}
+        let store = HKHealthStore()
+        let energy = HKQuantityType(.activeEnergyBurned)
+        let steps = HKQuantityType(.stepCount)
+        do {
+            try await store.requestAuthorization(toShare:[],read:[energy,steps])
+            let range = HKQuery.predicateForSamples(withStart:item.date,end:item.end ?? item.date.addingTimeInterval(item.seconds),options:.strictStartDate)
+            let e = try? await HKStatisticsQueryDescriptor(predicate:.quantitySample(type:energy,predicate:range),options:.cumulativeSum).result(for:store)
+            let n = try? await HKStatisticsQueryDescriptor(predicate:.quantitySample(type:steps,predicate:range),options:.cumulativeSum).result(for:store)
+            guard let i = saved.firstIndex(where:{$0.id == item.id}) else {return}
+            var copy = saved
+            if let v = e?.sumQuantity(){copy[i].energy = Int(v.doubleValue(for:.kilocalorie()).rounded())}
+            if let v = n?.sumQuantity(){copy[i].steps = Int(v.doubleValue(for:.count()))}
+            if write(copy) {summary = copy[i];message = "Health totals updated where available."}
+        } catch {message = "Apple Health unavailable."}
+    }
     @Published var waiting = false
     @Published var kind:OutdoorKind = .run
     @Published var maxHR = 190
@@ -123,7 +199,12 @@ struct RunRecord: Codable, Identifiable {
             if let id = event["device"] as? String, let name = event["name"] as? String { self.devices[id] = name }
             if let value = event["hr"] as? Int {
                 let now = Date()
-                if self.active && !self.paused {
+                if self.active && !self.paused && !self.waitingMove {
+                    let t = self.elapsed(now)
+                    if t - (self.run.pulseLog?.last?.first ?? -10) >= 10 {
+                        if self.run.pulseLog == nil {self.run.pulseLog = []}
+                        self.run.pulseLog?.append([t,Double(value)])
+                    }
                     self.run.stats?.record(value, previous:self.bpm, interval:now.timeIntervalSince(self.lastBeat))
                 }
                 self.bpm = self.paused ? nil : value; self.lastBeat = now
@@ -156,6 +237,16 @@ struct RunRecord: Codable, Identifiable {
                 saved = try JSONDecoder().decode([RunRecord].self,from:Data(contentsOf:url))
             }
             file = url
+            self.owner = owner
+            publish()
+            let req = Device.current?.outdoorRequest ?? [:]
+            if let id = req["show"] as? String {summary = saved.first{$0.id.uuidString == id}}
+            if let k = req["kind"] as? String, let activity = OutdoorKind(rawValue:k){kind = activity}
+            goal = req["goal"] as? String ?? ""
+            if let draft,let data = try? Data(contentsOf:draft),let item = try? JSONDecoder().decode(RunRecord.self,from:data),!saved.contains(where:{$0.id == item.id}){
+                run = item;kind = item.kind;active = true;paused = true;carried = item.seconds;summary = nil
+                message = "Recovered activity · resume or finish"
+            }
         } catch {message = "Could not open run history. Check device storage."}
     }
     func write(_ records:[RunRecord]) -> Bool {
@@ -163,6 +254,7 @@ struct RunRecord: Codable, Identifiable {
         do {
             try JSONEncoder().encode(records).write(to:file,options:[.atomic,.completeFileProtection])
             saved = records
+            publish()
             return true
         } catch {message = "Could not save changes. Unlock your phone and retry.";return false}
     }
@@ -175,10 +267,17 @@ struct RunRecord: Codable, Identifiable {
             guard gps.accuracyAuthorization == .fullAccuracy else {message = "Enable Precise Location in Settings.";return}
             if !active {
                 run = RunRecord(stats:OutdoorStats(kind:kind,maxHR:maxHR))
+                let req = Device.current?.outdoorRequest ?? [:]
+                if req["kind"] as? String == kind.rawValue {
+                    run.plan = req["plan"] as? String
+                    run.intervals = req["intervals"] as? [Double]
+                }
+                checkpoint = -15
                 carried = 0; lastAlert = -100; bpm = nil
             }
             active = true; paused = false; began = Date();previous = nil
             if run.stats?.riding == true { rideStart = carried }
+            gps.distanceFilter = auto ? kCLDistanceFilterNone : 4
             message = "Acquiring GPS…";gps.startUpdatingLocation()
         default: waiting = false;message = "Allow location while using BlackBelt in Settings."
         }
@@ -194,16 +293,19 @@ struct RunRecord: Codable, Identifiable {
         guard active,!paused else {return}
         run.seconds = elapsed(.now);carried = run.seconds;began = nil
         if let rideStart { run.stats?.ridingTime += max(0,carried-rideStart); self.rideStart = nil }
+        persist();waitingMove = false;stopped = nil;speech.stopSpeaking(at:.immediate)
         gps.stopUpdatingLocation();previous = nil;paused = true;message = "Paused"
         samples.removeAll();livePace = nil;outsideSince = nil;cue = "";bpm = nil;audio.stop()
     }
     func discard(){
+        if let draft {try? FileManager.default.removeItem(at:draft)}
         pause();disconnect();waiting = false;active = false;paused = false
         message = "Ready for your next activity."
     }
     func finish(){
         pause()
         guard run.metres > 0 else {message = "No distance recorded. Resume or discard.";return}
+        run.end = Date()
         if write([run]+saved) {summary = run;discard();message = "Saved on this iPhone."}
     }
     func locationManagerDidChangeAuthorization(_ manager:CLLocationManager){
@@ -212,13 +314,36 @@ struct RunRecord: Codable, Identifiable {
     }
     func locationManager(_ manager:CLLocationManager,didFailWithError error:Error){if active && !paused {message = "GPS unavailable"}}
     func locationManager(_ manager:CLLocationManager,didUpdateLocations fixes:[CLLocation]){
+        if waitingMove,let fix = fixes.last,fix.speed >= 0.8,fix.horizontalAccuracy >= 0,fix.horizontalAccuracy < 20 {
+            waitingMove = false;stopped = nil;began = fix.timestamp;lastBeat = .distantPast
+        }
         guard let began,active,!paused else {return}
         for fix in fixes where fix.timestamp >= began && fix.timestamp.timeIntervalSinceNow > -30 {
+            if auto && fix.horizontalAccuracy >= 0 && fix.horizontalAccuracy < 20 && fix.speed >= 0 {
+                if fix.speed < 0.45 {
+                    if stopped == nil {stopped = fix.timestamp}
+                    if !waitingMove,let stopped,fix.timestamp.timeIntervalSince(stopped)>8 {
+                        waitingMove = true;carried = elapsed(stopped);self.began = nil;previous = nil;message = "Auto-paused"
+                    }
+                    if waitingMove {return}
+                } else {stopped = nil}
+            }
             let time = elapsed(fix.timestamp)
             let count = run.splits.count
             let gap = previous.map {fix.timestamp.timeIntervalSince($0.timestamp)} ?? 100
             guard run.append(fix,from:previous,elapsed:time) else {continue}
             previous = fix;message = "GPS ±\(Int(fix.horizontalAccuracy)) m"
+            if let targets = run.intervals {
+                let i = run.breaks?.count ?? 0
+                if i < targets.count && run.metres >= targets[i] {
+                    if run.breaks == nil {run.breaks = []}
+                    run.breaks?.append(time)
+                    let instruction = i+1 == targets.count ? "Target reached" : (i%2 == 0 ? "Recover" : "Next effort")
+                    goal = instruction
+                    speech.speak(AVSpeechUtterance(string:instruction))
+                }
+            }
+            if time-checkpoint >= 15 {checkpoint = time;persist()}
             if gap > 12 { samples.removeAll();livePace = nil;outsideSince = nil;cue = "" }
             if count < run.splits.count && voice {
                 audio.play(.kilometre);lastAlert = time
@@ -333,6 +458,13 @@ private struct ActivityReport:View {
         VStack(alignment:.leading,spacing:14) {
             Label(run.kind.rawValue,systemImage:run.kind.icon).font(.title.bold())
             Text(run.date.formatted()).foregroundStyle(.secondary)
+            if let energy = run.energy {LabeledContent("Active energy",value:"\(energy) kcal")}
+            if let steps = run.steps {LabeledContent("Steps",value:String(steps))}
+            if let points = run.pulseLog,points.count > 1 {
+                Chart(points.indices,id:\.self){ i in
+                    LineMark(x:.value("Minutes",points[i][0]/60),y:.value("BPM",points[i][1]))
+                }.foregroundStyle(wine).frame(height:130)
+            }
             LabeledContent("Active time",value:clock(run.seconds))
             LabeledContent("Route distance",value:distance(run.metres))
             if run.kind == .golf, let stats = run.stats {
@@ -371,15 +503,18 @@ struct RunScreen: View {
     @State private var remove:UUID?
     @State private var locked = false
     @State private var pairing = false
+    @State private var importing = false
 
     var body:some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment:.leading,spacing:14) {
+                    if !tracker.goal.isEmpty {Text(tracker.goal).font(.headline)}
                     if tracker.active { live }
                     else if let result = tracker.summary {
                         Label("Saved on this iPhone",systemImage:"checkmark.circle.fill").foregroundStyle(.secondary)
                         ActivityReport(run:result)
+                        ActivityEditor(tracker:tracker,item:result).id(result.id)
                         Button("Back to activities"){tracker.summary = nil}.buttonStyle(.borderedProminent)
                     } else { setup }
                 }.padding(.horizontal,16).padding(.vertical,10)
@@ -395,7 +530,21 @@ struct RunScreen: View {
         }
         .tint(wine)
         .onAppear {tracker.load(owner)}
-        .onDisappear {tracker.discard()}
+        .fileImporter(isPresented:$importing,allowedContentTypes:[.json]) { result in
+            do {
+                let url = try result.get()
+                let access = url.startAccessingSecurityScopedResource()
+                defer {if access {url.stopAccessingSecurityScopedResource()}}
+                let r = try JSONDecoder().decode(RunRecord.self,from:Data(contentsOf:url))
+                guard r.seconds > 0,r.seconds < 1e7,r.metres > 0,r.metres < 1e8,
+                    (r.stats?.zoneTime.count ?? 5) == 5,(r.stats?.maxHR ?? 190) >= 1,
+                    (r.tracks.flatMap{$0}+(r.stats?.markers ?? [])).allSatisfy({$0.count == 2 && abs($0[0])<=90 && abs($0[1])<=180}),
+                    (r.pulseLog ?? []).allSatisfy({$0.count == 2}),
+                    !tracker.saved.contains(where:{$0.id == r.id}) else {tracker.message = "Invalid or duplicate backup.";return}
+                if tracker.write([r]+tracker.saved){tracker.summary = r}
+            } catch {tracker.message = "Backup could not be opened."}
+        }
+        .onDisappear {if tracker.active {tracker.pause()};tracker.disconnect()}
         .alert("Finish and save?",isPresented:$confirmFinish) {
             Button("Finish & save"){tracker.finish()}
             Button("Cancel",role:.cancel){}
@@ -425,6 +574,7 @@ struct RunScreen: View {
             Label(tracker.waiting ? "Waiting for permission" : "Start "+tracker.kind.rawValue.lowercased(),systemImage:"play.fill")
                 .font(.headline).frame(maxWidth:.infinity,minHeight:44)
         }.buttonStyle(.borderedProminent).disabled(tracker.fileUnavailable || tracker.waiting)
+        Toggle("Auto-pause when stationary",isOn:$tracker.auto)
         Toggle("Announce each kilometre",isOn:$tracker.voice)
         if tracker.kind != .golf {
             Toggle("Spoken pace alerts",isOn:$tracker.alerts)
@@ -436,13 +586,15 @@ struct RunScreen: View {
         Stepper("Max heart rate · \(tracker.maxHR) bpm",value:$tracker.maxHR,in:100...240)
         Text("Adjust this example maximum for your own zones. Zones 2–5 start at 60%, 70%, 80% and 90%.").font(.caption).foregroundStyle(.secondary)
         sensorPicker
-        Text("GPS continues with the screen off. Routes and summaries stay on this iPhone under your account.").font(.footnote).foregroundStyle(.secondary)
+        Text("GPS continues with the screen off. Routes stay here. Activity summaries sync to your account.").font(.footnote).foregroundStyle(.secondary)
+        Button("Restore a private activity backup"){importing = true}
         if !tracker.saved.isEmpty {
             Divider()
             Text("Activity history").font(.title2.bold())
             ForEach(tracker.saved) { item in
                 DisclosureGroup {
                     ActivityReport(run:item)
+                    Button("Edit, import Health totals or export"){tracker.summary = item}
                     Button("Delete activity",role:.destructive){remove = item.id}.padding(.vertical)
                 } label:{
                     VStack(alignment:.leading){
@@ -551,6 +703,68 @@ struct RunScreen: View {
                 Button {locked = true} label:{Image(systemName:"lock.open").frame(width:44,height:56)}.accessibilityLabel("Lock controls")
             }
         }.font(.headline).lineLimit(1).minimumScaleFactor(0.68).padding(12).background(Color(uiColor:.systemBackground))
+    }
+}
+#endif
+#if os(iOS)
+private struct ActivityEditor:View {
+    @ObservedObject var tracker:RunTracker
+    let item:RunRecord
+    @State private var name = ""
+    @State private var notes = ""
+    @State private var holes = 0
+    @State private var radius = 300
+    @State private var file:URL?
+    @State private var status = ""
+    func export(_ backup:Bool){
+        do {
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+(backup ? ".json" : ".gpx"))
+            if backup {try JSONEncoder().encode(item).write(to:url,options:.completeFileProtection)}
+            else {
+                let all = item.tracks.flatMap{$0}
+                guard let a = all.first,let b = all.last else {return}
+                func location(_ p:[Double])->CLLocation {CLLocation(latitude:p[0],longitude:p[1])}
+                var xml = "<gpx version=\"1.1\" creator=\"BlackBelt\" xmlns=\"http://www.topografix.com/GPX/1/1\"><trk>"
+                for segment in item.tracks {
+                    var open = false
+                    for p in segment {
+                        let point = location(p)
+                        if min(point.distance(from:location(a)),point.distance(from:location(b))) < Double(radius) {
+                            if open {xml += "</trkseg>";open = false}
+                            continue
+                        }
+                        if !open {xml += "<trkseg>";open = true}
+                        xml += "<trkpt lat=\"\(p[0])\" lon=\"\(p[1])\"/>"
+                    }
+                    if open {xml += "</trkseg>"}
+                }
+                guard xml.contains("<trkpt") else {status = "No points outside privacy zones.";return}
+                try Data((xml+"</trk></gpx>").utf8).write(to:url,options:.completeFileProtection)
+            }
+            file = url;status = ""
+        } catch {status = "Could not prepare export."}
+    }
+    var body:some View {
+        VStack(alignment:.leading,spacing:12){
+            TextField(item.kind == .golf ? "Course name" : "Activity name",text:$name).textFieldStyle(.roundedBorder)
+            TextField("Private notes",text:$notes,axis:.vertical).textFieldStyle(.roundedBorder)
+            if item.kind == .golf {Stepper("Holes · \(holes)",value:$holes,in:0...36)}
+            Button("Save details"){
+                var updated = item
+                updated.title = name;updated.notes = notes;updated.holes = holes
+                if tracker.write(tracker.saved.map{$0.id == item.id ? updated : $0}) {tracker.summary = updated;status = "Saved"}
+            }.buttonStyle(.borderedProminent)
+            Button("Import active calories and steps from Health"){Task {await tracker.readTotals(item)}}
+            Text("Uses samples during this activity, including pauses. Missing readings remain blank.").font(.caption)
+            DisclosureGroup("Route export and private backup"){
+                Stepper("Hide start and finish · \(radius) m",value:$radius,in:0...2000,step:100).onChange(of:radius){_,_ in file = nil}
+                Button("Prepare GPX"){file = nil;export(false)}
+                Text("Private backup includes the entire route, notes and heart rate. Only save to a private location.").font(.caption)
+                Button("Prepare full backup"){file = nil;export(true)}
+                if let file {ShareLink(item:file){Text("Share "+file.pathExtension.uppercased())}}
+            }
+            Text(status).font(.caption)
+        }.onAppear{name = item.title ?? "";notes = item.notes ?? "";holes = item.holes ?? 0}
     }
 }
 #endif

@@ -10,6 +10,7 @@ import UserNotifications
     var optedIn = false
     var pending:String?
     var account:String?
+    var outdoorRequest = [String:Any]()
     var allowSteps = false
     var liveTask: Task<Void,Never>?
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
