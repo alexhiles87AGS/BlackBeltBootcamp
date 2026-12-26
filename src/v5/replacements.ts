@@ -41,6 +41,20 @@ export function replacements(
   if (!source) return [];
   const pattern = family(source), muscle = target(source);
   if (!pattern || !muscle) return [];
+  // Match setup before sorting by recency. A flat dumbbell press is
+  // closer to a flat barbell press than a decline or push-up variation.
+  const setup = (e: Exercise) => {
+    const n = norm(e.name);
+    return [
+      /\bincline\b/, /\bdecline\b/, /\bpush ?ups?\b/, /\bbench press\b/,
+      /\b(single|one) (arm|leg)\b/, /\bclose (grip|stance)\b/,
+      /\bkneeling\b/, /\bseated\b/, /\balternat(e|ing)\b/,
+      /\b(reverse|rear) lunge/, /\b(lateral|side) lunge/, /\bsplit squat/,
+      /\b(romanian|rdl)\b/, /\b(sumo|wide)\b/, /\bhammer\b/,
+    ].map(p=>p.test(n));
+  };
+  const expected = setup(source);
+  const differences = (e: Exercise) => setup(e).filter((v,i)=>v!==expected[i]).length;
   const excluded = new Set(draft.map(x => x.exercise_id));
   excluded.add(source.duplicateOf || source.exercise_id);
   const dates = lastPerformed(logs);
@@ -52,9 +66,10 @@ export function replacements(
     ![e.exercise_id,...(e.previousIds||[])].some(id=>excluded.has(id)) &&
     target(e) === muscle && family(e) === pattern &&
     level(e) <= Math.max(0,level(source)) &&
+    !(home && /\b(standing overhead|standing shoulder press|overhead walk|box jump|plyometric)\b/.test(norm(e.name))) &&
     (!home || fits(e,gear))
-  ).map(e => ({exercise:e, pattern, last:recent(e), homeFit:fits(e,gear)}))
+  ).map(e => ({exercise:e, pattern, last:recent(e), distance:differences(e), homeFit:fits(e,gear)}))
     .sort((a,b) => Number(b.homeFit)-Number(a.homeFit) ||
-      a.last.localeCompare(b.last) || a.exercise.name.localeCompare(b.exercise.name))
+      a.distance-b.distance || a.last.localeCompare(b.last) || a.exercise.name.localeCompare(b.exercise.name))
     .slice(0,4);
 }

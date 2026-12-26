@@ -114,12 +114,12 @@ check(overlay(cat,makeRelease({...demo,name:'Wrong movement'})).find(e=>e.exerci
 const {replacements}=load('src/v5/replacements.ts')
 const bench={exercise_id:'bb',name:'Barbell bench press',target:'chest',equipment:'barbell'}
 const swap={...bench,exercise_id:'db',name:'Dumbbell bench press',target:'pectorals',equipment:'dumbbell',previousIds:['old-db']}
-const alt={...swap,exercise_id:'alt',name:'Incline dumbbell bench press',previousIds:[]}
+const alt={...swap,exercise_id:'alt',name:'Smith bench press',equipment:'smith machine',previousIds:[]}
 const others=[bench,swap,alt,{...swap,exercise_id:'hard',difficulty:'advanced'},{...swap,exercise_id:'fly',name:'Chest fly'},{...swap,exercise_id:'deleted',archived:true}]
 check(replacements(bench,others,[bench],[{exercise_id:'old-db',date:'2026-12-24',completed:true}],stock,true).map(x=>x.exercise.exercise_id),['alt','db'])
 check(replacements(bench,others,[bench,{exercise_id:'old-db'}],[],stock,true).map(x=>x.exercise.exercise_id),['alt'])
 check(replacements(bench,others,[bench],[],['body weight'],true),[])
-check(replacements(bench,visible,[],[],stock,true).some(x=>x.exercise.exercise_id==='0046'),true)
+check(replacements(bench,visible,[],[],stock,true)[0].exercise.exercise_id,'0046')
 check(visible.filter(e=>e.name.toLowerCase()==='barbell back squat').length,1)
 check(cat.find(e=>e.exercise_id==='0243').duplicateOf,'0054')
 check(visible.filter(e=>/wall plank –/.test(e.name.toLowerCase())).length,2)
