@@ -60,6 +60,28 @@ struct RunRecord: Codable, Identifiable {
     var holes:Int?
     var intervals:[Double]?
     var breaks:[Double]?
+    var validBackup:Bool {
+        if seconds <= 0 || seconds > 1000000 || metres <= 0 || metres > 10000000 {return false}
+        if let stats {
+            if stats.zoneTime.count != 5 || stats.maxHR < 1 || stats.maxHR > 300 {return false}
+            if stats.beats < 0 || stats.beats > 1000000000 || stats.readings < 0 {return false}
+            if stats.ridingTime < 0 || stats.ridingTime > 1000000 || stats.buggy < 0 {return false}
+            if !stats.zoneTime.allSatisfy({$0 >= 0 && $0 <= 1000000}) {return false}
+        }
+        if !splits.allSatisfy({$0 >= 0 && $0 <= 1000000}) {return false}
+        if let pulseLog,!pulseLog.allSatisfy({$0.count == 2}) {return false}
+        let markers:[[Double]] = stats?.markers ?? []
+        for p in tracks.flatMap({$0}) + markers {
+            if p.count != 2 || abs(p[0]) > 90 || abs(p[1]) > 180 {return false}
+        }
+        return abs(date.timeIntervalSinceNow)<3.2e9
+    }
+    var line:String {
+        let energyText = energy.map{String($0)} ?? "—"
+        let heart = stats?.average
+        let heartText = heart.map{String($0)} ?? "—"
+        return "\(clock(seconds)) · \(energyText) kcal · \(heartText) bpm"
+    }
     var kind:OutdoorKind { stats?.kind ?? .run }
     var walking:Double { max(0,metres-(stats?.buggy ?? 0)) }
     var pace:Double? { metres >= 20 ? seconds*1000/metres : nil }
@@ -536,11 +558,7 @@ struct RunScreen: View {
                 let access = url.startAccessingSecurityScopedResource()
                 defer {if access {url.stopAccessingSecurityScopedResource()}}
                 let r = try JSONDecoder().decode(RunRecord.self,from:Data(contentsOf:url))
-                guard r.seconds > 0,r.seconds < 1e7,r.metres > 0,r.metres < 1e8,
-                    (r.stats?.zoneTime.count ?? 5) == 5,(r.stats?.maxHR ?? 190) >= 1,
-                    (r.tracks.flatMap{$0}+(r.stats?.markers ?? [])).allSatisfy({$0.count == 2 && abs($0[0])<=90 && abs($0[1])<=180}),
-                    (r.pulseLog ?? []).allSatisfy({$0.count == 2}),
-                    !tracker.saved.contains(where:{$0.id == r.id}) else {tracker.message = "Invalid or duplicate backup.";return}
+                guard r.validBackup, !tracker.saved.contains(where:{$0.id == r.id}) else {tracker.message = "Invalid or duplicate backup.";return}
                 if tracker.write([r]+tracker.saved){tracker.summary = r}
             } catch {tracker.message = "Backup could not be opened."}
         }
@@ -600,7 +618,8 @@ struct RunScreen: View {
                     VStack(alignment:.leading){
                         Text((item.title?.isEmpty == false ? item.title! : item.kind.rawValue)+" · "+distance(item.metres)).font(.headline)
                         Text(item.date.formatted()).font(.caption)
-                        Text(clock(item.seconds)+" · "+(item.energy.map{String($0)+" kcal"} ?? "— kcal")+" · "+(item.stats?.average.map{String($0)+" bpm"} ?? "— bpm")).font(.caption)
+                        Text(item.line).font(.caption)
+                        RoutePreview(item:item).frame(height:54)
                     }
                 }
                 Divider()
@@ -708,6 +727,25 @@ struct RunScreen: View {
 }
 #endif
 #if os(iOS)
+private struct RoutePreview:View {
+    let item:RunRecord
+    var body:some View {
+        Canvas { context,size in
+            let points = item.tracks.flatMap{$0}
+            let xs = points.map{$0[1]}, ys = points.map{$0[0]}
+            guard let x = xs.min(),let y = ys.min(),let right = xs.max(),let top = ys.max() else {return}
+            let scale = min((size.width-6)/max(0.000001,right-x),(size.height-6)/max(0.000001,top-y))
+            var path = Path()
+            for segment in item.tracks {
+                for (index,p) in segment.enumerated(){
+                    let point = CGPoint(x:3+(p[1]-x)*scale,y:3+(top-p[0])*scale)
+                    if index == 0 {path.move(to:point)} else {path.addLine(to:point)}
+                }
+            }
+            context.stroke(path,with:.color(wine),lineWidth:2)
+        }
+    }
+}
 private struct ActivityEditor:View {
     @ObservedObject var tracker:RunTracker
     let item:RunRecord
