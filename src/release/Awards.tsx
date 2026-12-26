@@ -12,13 +12,15 @@ export function Awards({compact=false,goals=false}){
  const {mine,items,rows,events,logs,badges,admin,self,save,remove,roster}=useStore()
  const today=todayISO(),[detail,set]=useState(false)
  const {list,values}=criteria(rows,events,mine.find(i=>i.id==='review')?.payload.ids||storage('bjjReviewed',[]),lessons,today)
- const settings=items.filter(i=>i.kind==='award')
+ const [recipient,assign]=useState(self)
+ const settings=mine.filter(i=>i.kind==='award')
  const defaults=list.map((a,index)=>{
  const group=list.filter(b=>b.metric===a.metric),tier=group.length===1?1:Math.round(group.indexOf(a)*4/(group.length-1))
  return {...a,id:'award-'+index,tier,xp:[25,50,100,250,500][tier],active:true}
  })
- const definitions=[...defaults.map(a=>({...a,...settings.find(i=>i.id===a.id)?.payload})),...settings.filter(i=>!i.id.startsWith('award-')).map(i=>({...i.payload,id:i.id}))] as typeof defaults
- const awards=definitions.filter(a=>a.active).map(a=>({...a,value:values[a.metric]||0}))
+ const build=(settings:Item[])=>[...defaults.map(a=>({...a,...settings.find(i=>i.id===a.id)?.payload})),...settings.filter(i=>!i.id.startsWith('award-')).map(i=>({...i.payload,id:i.id}))] as typeof defaults
+ const definitions=build(items.filter(i=>i.kind==="award"&&i.athlete===recipient))
+ const awards=build(settings).filter(a=>a.active).map(a=>({...a,value:values[a.metric]||0}))
  const unlocked=awards.filter(a=>a.value>=a.target)
  const next=awards.filter(a=>a.value<a.target).sort((a,b)=>b.value/b.target-a.value/a.target)
  const challenges=mine.filter(i=>i.kind==='goal').map(i=>{
@@ -37,8 +39,8 @@ export function Awards({compact=false,goals=false}){
  function editor(a?:typeof defaults[number]){
  return <details key={a?.id||'new'}><summary>{a?.name||'Create achievement'}{a&&!a.active?' · off':''}</summary>
  <form onSubmit={e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget)) as Record<string,string>
- const existing=settings.find(i=>i.id===a?.id)
- save({kind:'award',athlete:existing?.athlete||self,id:a?.id||crypto.randomUUID(),payload:{name:d.name,target:+d.target,metric:d.metric,xp:+d.xp,tier:+d.tier,active:!!d.active}})
+
+ save({kind:'award',athlete:recipient,id:a?.id||crypto.randomUUID(),payload:{name:d.name,target:+d.target,metric:d.metric,xp:+d.xp,tier:+d.tier,active:!!d.active}})
  e.currentTarget.closest('details').open=false}}>
  <input name="name" aria-label="Name" defaultValue={a?.name} required/><select name="metric" aria-label="Measure" defaultValue={a?.metric}>{Object.keys(values).map(k=><option key={k}>{k}</option>)}</select>
  <label>Target<input name="target" defaultValue={a?.target} type="number" min=".01" step=".01" required/></label>
@@ -52,7 +54,7 @@ export function Awards({compact=false,goals=false}){
  {compact?<details><summary>Next milestones</summary>{next.slice(0,3).map(card)}</details>:<>
  <header><h3>Performance awards</h3><button onClick={()=>set(!detail)}>{detail?'In progress':'Earned · '+unlocked.length}</button></header>
  <div className="awards56">{(detail?unlocked:next).map(card)}</div>
- {admin&&<details><summary>Manage performance awards</summary>{editor()}{definitions.map(editor)}</details>}</>}</>}
+ {admin&&<details><summary>Manage performance awards</summary><label>Apply changes to<select value={recipient} onChange={e=>assign(e.target.value)}><option value={self}>My awards</option>{roster.filter(a=>a.id!==self).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><div key={recipient}>{editor()}{definitions.map(editor)}</div></details>}</>}</>}
  {!compact&&<><h3>Goals and challenges</h3>
  {challenges.map(({i,ratio,result,done})=><div className={done?'win56':''} key={i.id}><b>{i.payload.metric} · {Number.isFinite(result)?+result.toFixed(2):'—'} / {i.payload.target}</b><progress value={Math.min(1,ratio)||0} max="1"/>
  <small>{done?'Completed':today>i.payload.until?'Expired':'Due'} · {i.payload.until} · {i.payload.xp} XP</small><button onClick={()=>remove(i)}>Remove goal</button></div>)}
