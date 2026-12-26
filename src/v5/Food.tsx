@@ -1,6 +1,27 @@
 import React, { useState } from "react";
+import { foods, total, options, Portion } from "../v6/meals";
+import {
+  ScanBarcode,
+  Camera,
+  Pencil,
+  ChevronRight,
+  Search,
+} from "lucide-react";
 import { assist } from "./Gym";
 export function Food({ fill }: { fill: (v: Record<string, string>) => void }) {
+  const [mode, setMode] = useState(-1);
+  const blank = (): Portion => ({ q: "", index: -1, g: "" });
+  const [items, change] = useState<Portion[]>([blank()]);
+  const sum = total(items);
+  function focusMeal() {
+    document.getElementById("food-name")?.focus();
+  }
+  function apply(v: Record<string, string>) {
+    fill(v);
+    setMode(-1);
+    change([blank()]);
+    requestAnimationFrame(focusMeal);
+  }
   const [code, set] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
@@ -11,9 +32,7 @@ export function Food({ fill }: { fill: (v: Record<string, string>) => void }) {
     try {
       await action();
     } catch {
-      say(
-        "Could not identify this food. Enter the details below or try again.",
-      );
+      say("No result. Check your barcode or search UK foods manually.");
     } finally {
       wait(false);
     }
@@ -33,7 +52,7 @@ export function Food({ fill }: { fill: (v: Record<string, string>) => void }) {
         : String(
             Math.round((p.nutriments[key + "_100g"] * Number(grams)) / 10) / 10,
           );
-    fill({
+    apply({
       name: p.product_name,
       serving: grams + " g",
       protein_g: amount("proteins"),
@@ -80,68 +99,228 @@ export function Food({ fill }: { fill: (v: Record<string, string>) => void }) {
         image: canvas.toDataURL("image/jpeg", 0.8),
       });
       if (!names.length) throw Error();
-      fill({ name: names.join(", ") });
-      say("Suggested names only. Check ingredients and add quantities.");
+      change(names.map((q: string) => ({ ...blank(), q })));
+      say(
+        "Review each suggested food. Choose the correct preparation and enter grams.",
+      );
     } finally {
       URL.revokeObjectURL(url);
     }
   }
   return (
-    <details id="scan53" className="five">
-      <summary>Barcode or food photo</summary>
-      <label>
-        Scan a barcode on this device
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          disabled={busy}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void run(() => photo(f, true));
-          }}
-        />
-      </label>
-      <label>
-        Barcode
-        <input
-          inputMode="numeric"
-          value={code}
-          onChange={(e) => set(e.target.value)}
-        />
-      </label>
-      <label>
-        Portion in grams
-        <input
-          type="number"
-          min="1"
-          value={grams}
-          onChange={(e) => portion(e.target.value)}
-        />
-      </label>
-      <button disabled={busy} onClick={() => run(lookup)}>
-        Look up on Open Food Facts
-      </button>
-      <a
-        href="https://world.openfoodfacts.org/"
-        rel="noreferrer"
-        target="_blank"
-      >
-        Open Food Facts · ODbL
-      </a>
-      <label>
-        Suggest names from a meal photo · optional AI
-        <input
-          type="file"
-          accept="image/*"
-          disabled={busy}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void run(() => photo(f, false));
-          }}
-        />
-      </label>
-      <p role="status">{msg}</p>
-    </details>
+    <div className="v6" id="meal6">
+      {mode === -1 ? (
+        <>
+          {[
+            "Scan barcode",
+            "Take a food photo",
+            "Search UK foods",
+            "Enter manually",
+          ].map((x, i) => (
+            <button
+              className="action6"
+              key={x}
+              onClick={() => {
+                say("");
+                if (i === 3) focusMeal();
+                else setMode(i);
+              }}
+            >
+              {[<ScanBarcode />, <Camera />, <Search />, <Pencil />][i]}
+              <b>{x}</b>
+              <ChevronRight />
+            </button>
+          ))}
+        </>
+      ) : (
+        <>
+          <div className="row6">
+            <h4>{["Barcode", "Meal photo", "UK food database"][mode]}</h4>
+            <button
+              className="link6"
+              disabled={busy}
+              onClick={() => {
+                setMode(-1);
+                say("");
+              }}
+            >
+              Back
+            </button>
+          </div>
+          {mode < 2 && (
+            <label className="take6">
+              <Camera /> {mode === 0 ? "Scan packaging" : "Photograph meal"}
+              <input
+                disabled={busy}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) void run(() => photo(file, mode === 0));
+                }}
+              />
+            </label>
+          )}
+          {mode === 0 ? (
+            <>
+              <label>
+                Barcode
+                <input
+                  value={code}
+                  inputMode="numeric"
+                  onChange={(e) => set(e.target.value)}
+                />
+              </label>
+              <label>
+                Portion (g)
+                <input
+                  type="number"
+                  min="1"
+                  value={grams}
+                  onChange={(e) => portion(e.target.value)}
+                />
+              </label>
+              <button disabled={busy} onClick={() => run(lookup)}>
+                Look up product
+              </button>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href="https://world.openfoodfacts.org/"
+              >
+                Open Food Facts · ODbL
+              </a>
+            </>
+          ) : (
+            <>
+              <small>
+                {mode === 1
+                  ? "Choosing a photo sends it to the food recognition service for name suggestions. "
+                  : ""}
+                Check preparation, portions, oils and sauces. Choose cooked or
+                raw values to match the weight.
+              </small>
+              {items.map((item, i) => {
+                function update(v: Partial<Portion>) {
+                  change((prev) =>
+                    prev.map((x, j) => (i === j ? { ...x, ...v } : x)),
+                  );
+                }
+                const results = options(item.q);
+                return (
+                  <div key={i} className="panel6">
+                    <label>
+                      Food {i + 1}
+                      <input
+                        type="search"
+                        placeholder="e.g. rice, boiled"
+                        value={item.q}
+                        onChange={(e) =>
+                          update({ q: e.target.value, index: -1 })
+                        }
+                      />
+                    </label>
+                    {item.q && (
+                      <label>
+                        Confirm food
+                        <select
+                          value={item.index}
+                          onChange={(e) => update({ index: +e.target.value })}
+                        >
+                          <option value="-1">
+                            {results.length
+                              ? "Choose a match"
+                              : "Try fewer words"}
+                          </option>
+                          {results.map(({ n, i }) => (
+                            <option key={i} value={i}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {item.index >= 0 && <small>{foods[item.index][0]}</small>}
+                    <div className="two6">
+                      <label>
+                        Grams
+                        <input
+                          inputMode="decimal"
+                          value={item.g}
+                          onChange={(e) => update({ g: e.target.value })}
+                        />
+                      </label>
+                      <button
+                        onClick={() =>
+                          change(
+                            items.length === 1
+                              ? [blank()]
+                              : items.filter((_, j) => i !== j),
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+              <button
+                disabled={busy}
+                onClick={() => change([...items, blank()])}
+              >
+                + Add food
+              </button>
+              {sum && (
+                <div className="hero6">
+                  Estimated meal<strong>{sum[0]} kcal</strong>
+                  {sum[1]} g protein · {sum[2]} g carbs · {sum[3]} g fat
+                </div>
+              )}
+              <button
+                disabled={!sum || busy}
+                onClick={() =>
+                  apply({
+                    name: items
+                      .map((x) => foods[x.index][0].split(",")[0])
+                      .join(" + "),
+                    serving: items
+                      .map((x) => x.g + " g " + foods[x.index][0])
+                      .join(" · "),
+                    calories: String(sum[0]),
+                    protein_g: String(sum[1]),
+                    carbs_g: String(sum[2]),
+                    fats_g: String(sum[3]),
+                  })
+                }
+              >
+                Review before logging
+              </button>
+              <small>
+                <a
+                  href="https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  UK CoFID 2021
+                </a>{" "}
+                · Contains public sector information licensed under the{" "}
+                <a
+                  href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open Government Licence v3.0
+                </a>
+                . Trace values count as zero.
+              </small>
+            </>
+          )}
+        </>
+      )}
+      <small role="status">{busy ? "Checking…" : msg}</small>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
-import { supabase } from "../supabaseClient";
+import { supabase, buildVideoUrl } from "../supabaseClient";
 import { mediaBucket, validFile } from "./privateLibrary";
-import { useState, useMemo, useEffect } from "react";
+import { useRef, useState, useMemo, useEffect } from "react";
 import { Dumbbell, PlayCircle } from "lucide-react";
 import type { Exercise, WorkoutLog } from "../types";
 import { groups, toolsFor, label } from "./inventory";
@@ -97,15 +97,57 @@ export function DiscoveryPanel({
   );
 }
 export function Thumb({ e }: { e: Exercise }) {
-  return e.thumbnail_url ? (
+  return <Poster key={e.exercise_id + (e.video_url || "")} e={e} />;
+}
+function Poster({ e }: { e: Exercise }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [src, set] = useState(e.thumbnail_url || "");
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    const file = e.video_url?.replace(/^private-demo:/, "");
+    if (src || !box.current || !file || !validFile(file) || !supabase) return;
+    let active = true;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((x) => x.isIntersecting)) return;
+      observer.disconnect();
+      supabase.storage
+        .from(mediaBucket)
+        .createSignedUrl(file.replace(/\.mp4$/, ".jpg"), 900)
+        .then(({ data }) => {
+          if (active && data?.signedUrl) set(data.signedUrl);
+        })
+        .catch(() => {});
+    });
+    observer.observe(box.current);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [e, src]);
+  if (!failed && !src && e.video_url?.startsWith("private-demo:"))
+    return (
+      <span ref={box}>
+        <PlayCircle />
+      </span>
+    );
+  const url = e.video_url || buildVideoUrl(e.video_path);
+  if (
+    !failed &&
+    !src &&
+    url?.match(
+      /^(https:\/\/[^/]+\/storage\/v1\/object\/public\/exercise-videos\/|\/demos\/).*\.mp4$/i,
+    )
+  )
+    return <Frame url={url} />;
+  return src && !failed ? (
     <img
-      src={e.thumbnail_url}
+      src={src}
       loading="lazy"
       className="bbThumb"
       referrerPolicy="no-referrer"
       alt=""
       onError={(ev) => {
-        ev.currentTarget.hidden = true;
+        fail(true);
       }}
     />
   ) : e.video_url || e.video_path ? (
@@ -124,38 +166,81 @@ export function KitNote({ e }: { e: Exercise }) {
     </div>
   );
 }
-export function CoachingTips({e}: {e: Exercise}) {
-  return e.coachingTips?.length ? <details><summary>Coaching cues</summary>
-    <ul>{e.coachingTips.map((cue,i)=><li key={i}>{cue}</li>)}</ul>
-  </details> : null;
+export function CoachingTips({ e }: { e: Exercise }) {
+  return e.coachingTips?.length ? (
+    <details>
+      <summary>Coaching cues</summary>
+      <ul>
+        {e.coachingTips.map((cue, i) => (
+          <li key={i}>{cue}</li>
+        ))}
+      </ul>
+    </details>
+  ) : null;
 }
 
-function PrivateDemo({file,title}: {file:string;title:string}) {
-  const [src,setSrc]=useState("");
-  const [failed,fail]=useState(false);
-  const [attempt,retry]=useState(0);
-  useEffect(()=>{
-    let active=true;
-    if(!validFile(file) || !supabase){fail(true);return;}
-    supabase.storage.from(mediaBucket).createSignedUrl(file,900)
-      .then(({data,error})=>{
+function PrivateDemo({ file, title }: { file: string; title: string }) {
+  const [src, setSrc] = useState("");
+  const [failed, fail] = useState(false);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    if (!validFile(file) || !supabase) {
+      fail(true);
+      return;
+    }
+    supabase.storage
+      .from(mediaBucket)
+      .createSignedUrl(file, 900)
+      .then(({ data, error }) => {
         if (!active) return;
-        if(error || !data?.signedUrl)fail(true);else setSrc(data.signedUrl);
-      }).catch(()=>{if(active)fail(true)});
-    return ()=>{active=false};
-  },[file,attempt]);
-  if(failed)return <div role="status">Demo unavailable. <button onClick={()=>{
-    setSrc("");fail(false);retry(x=>x+1);
-  }}>Retry</button></div>;
-  return src ? <video src={src} aria-label={title} controls muted playsInline loop
-     preload="metadata" onError={()=>fail(true)} /> : <span role="status">Loading demo…</span>;
+        if (error || !data?.signedUrl) fail(true);
+        else setSrc(data.signedUrl);
+      })
+      .catch(() => {
+        if (active) fail(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [file, attempt]);
+  if (failed)
+    return (
+      <div role="status">
+        Demo unavailable.{" "}
+        <button
+          onClick={() => {
+            setSrc("");
+            fail(false);
+            retry((x) => x + 1);
+          }}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  return src ? (
+    <video
+      src={src}
+      aria-label={title}
+      controls
+      muted
+      playsInline
+      loop
+      preload="metadata"
+      onError={() => fail(true)}
+    />
+  ) : (
+    <span role="status">Loading demo…</span>
+  );
 }
 export function Demo({ url, title }: { url: string; title: string }) {
   const id = url.match(
     /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})(?:[?&#].*)?$/,
   )?.[1];
   const [error, fail] = useState(false);
-  if (url.startsWith("private-demo:")) return <PrivateDemo key={url} file={url.slice(13)} title={title}/>;
+  if (url.startsWith("private-demo:"))
+    return <PrivateDemo key={url} file={url.slice(13)} title={title} />;
   if (id)
     return (
       <div className="linkedDemo">
@@ -185,5 +270,35 @@ export function Demo({ url, title }: { url: string; title: string }) {
       loop={url.startsWith("/demos/")}
       onError={() => fail(true)}
     />
+  );
+}
+
+function Frame({ url }: { url: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [seen, set] = useState(false),
+    [fail, error] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(
+      ([entry]) => set(entry.isIntersecting),
+      { rootMargin: "80px" },
+    );
+    watch.observe(ref.current!);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <span ref={ref} className="frame6">
+      {seen && !fail ? (
+        <video
+          aria-hidden="true"
+          src={url + "#t=0.25"}
+          onError={() => error(true)}
+          preload="metadata"
+          muted
+          playsInline
+        />
+      ) : (
+        <PlayCircle />
+      )}
+    </span>
   );
 }

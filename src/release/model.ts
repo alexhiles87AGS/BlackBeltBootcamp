@@ -70,8 +70,9 @@ export function criteria(rows:Activity[],events:CalendarEvent[],seen:string[],le
  series('Holes in one round',Math.max(0,...golf.map(r=>r.holes||0)),[9,18],'Back Nine|Clubhouse')
  series('Walking rounds',golf.filter(r=>r.holes>=18&&r.m>0&&r.m===r.total&&!r.ride).length,[1],'Walking the Course')
  series('Golf on foot km',totals(golf).distance/1000,[100],'Fairway Explorer')
- series('Lessons reviewed',lessons.filter(l=>seen.includes(l[2])).length,[1,10,lessons.length],'Student of the Game|Knowledge Is Power|Grappling Scholar')
- series('Complete topics',[...new Set(lessons.map(l=>l[0]))].filter(t=>lessons.filter(l=>l[0]===t).every(l=>seen.includes(l[2]))).length,[1],'Technical Specialist')
+ const originalStudy=lessons.filter(l=>!l[2].startsWith('video-'))
+ series('Lessons reviewed',lessons.filter(l=>seen.includes(l[2])).length,[1,10,originalStudy.length||lessons.length],'Student of the Game|Knowledge Is Power|Grappling Scholar')
+ series('Complete topics',[...new Set(originalStudy.map(l=>l[0]))].filter(t=>originalStudy.filter(l=>l[0]===t).every(l=>seen.includes(l[2]))).length,[1],'Technical Specialist')
  series('Grappling sessions',done.filter(e=>category(e)==='Grappling').length,[25,100],'Mat Time|Ground Specialist')
  series('Striking sessions',done.filter(e=>category(e)==='Striking').length,[50],'Stand and Deliver')
  series('Recovery sessions',done.filter(e=>category(e)==='Recovery').length,[25],'Recovery Matters')
@@ -91,5 +92,6 @@ export function criteria(rows:Activity[],events:CalendarEvent[],seen:string[],le
  }return best}
  series('Full diary weeks',streak(events),[4,12,52],'Consistency King|Disciplined|Black Belt Mentality')
  series('Full combat weeks',streak(events.filter(e=>['Grappling','Striking'].includes(category(e)))),[4],'Fight Camp')
+ if(lessons.length>=100)series('Video lessons reviewed',lessons.filter(l=>l[5]&&seen.includes(l[2])).length,[25,50,100],'Regular Student|Technique Library|Century of Study')
  return {list,values}
 }

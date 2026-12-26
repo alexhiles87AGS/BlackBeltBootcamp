@@ -17,7 +17,7 @@ export const groups: Record<string, Record<string, string>> = {
     "7 ft bar": "7 ft Olympic bar",
     "EZ bar": "EZ bar",
     "hammer bar": "Hammer bar",
-    plate: "Plates & bumpers · up to 200 kg combined",
+    plate: "Plates & bumpers · 135 kg combined",
   },
   "Bench & accessories": {
     bench: "Adjustable bench",

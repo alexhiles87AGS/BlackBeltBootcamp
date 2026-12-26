@@ -1,0 +1,462 @@
+.appShell .pageFrame .v6 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 12px;
+  margin: 10px 0;
+  color: var(--ink);
+  line-height: 1.45;
+  text-align: left;
+}
+.appShell .pageFrame .v6 :is(form, label) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+}
+.appShell .pageFrame .v6 :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  padding: 10px;
+  color: var(--ink);
+  border-radius: 12px;
+  min-height: 44px;
+}
+.appShell .pageFrame .v6 button,
+.appShell .pageFrame .switch6 button,
+.appShell .plus6 {
+  background: var(--panel2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  min-width: 0;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 12px;
+  line-height: 1.3;
+}
+.appShell .pageFrame .v6 small {
+  display: block;
+  font-weight: 450;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.appShell .pageFrame .v6 .row6,
+.appShell .pageFrame .v6 .query6,
+.appShell .pageFrame .switch6,
+.wrap6,
+.disc6 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.appShell .pageFrame .row6 {
+  margin: 3px 0;
+  overflow-wrap: anywhere;
+}
+.appShell .pageFrame .v6 .row6 > b {
+  flex: 1;
+}
+.appShell .pageFrame .v6 .link6 {
+  margin-left: auto;
+  font-size: 13px;
+  background: none;
+  color: var(--accent);
+  min-height: 36px;
+  padding: 0 3px;
+}
+.appShell .pageFrame .v6 .filter6 {
+  background: var(--ink);
+  color: var(--paper);
+  height: 47px;
+  min-width: 47px;
+}
+.appShell .pageFrame .v6 .query6 {
+  flex: 1;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  height: 47px;
+  padding: 0 10px;
+}
+.appShell .pageFrame .v6 .query6 svg {
+  flex: none;
+}
+.appShell .pageFrame .v6 .query6 :is(button, input) {
+  padding: 0;
+  background: none;
+  border: 0;
+  min-height: 40px;
+}
+.appShell .pageFrame .v6 .filters6 {
+  background: var(--panel2);
+  padding: 10px;
+  border-radius: 16px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.appShell
+  .pageFrame
+  .filters6
+  :is(.libraryFilters, .libraryMode, .builderFilters) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+}
+.appShell .pageFrame .v6 .filters6 button {
+  background: var(--paper);
+}
+.appShell .pageFrame .switch6,
+.appShell .disc6 {
+  background: var(--panel2);
+  border-radius: 13px;
+  padding: 4px;
+  gap: 4px;
+  max-width: 100%;
+}
+.appShell .pageFrame .switch6 button,
+.appShell .pageFrame .disc6 button {
+  flex: 1;
+  background: none;
+  font-size: 13px;
+  padding: 6px 8px;
+  min-height: 38px;
+  white-space: nowrap;
+}
+.appShell .pageFrame .disc6 {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.appShell .pageFrame .disc6 button {
+  flex: 1 0 auto;
+}
+.appShell .pageFrame .v6 :is(.active, button[aria-pressed="true"]),
+.appShell .pageFrame .switch6 button[aria-pressed="true"] {
+  box-shadow: 0 1px 5px #28151f1a;
+  background: var(--paper);
+  color: var(--accent);
+  font-weight: 750;
+}
+.appShell .pageFrame .tiles6,
+.appShell .two6,
+.appShell .pins6 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.appShell .two6 {
+  align-items: end;
+}
+.appShell .two6 select {
+  width: 100%;
+  min-width: 0;
+}
+.appShell .pageFrame .tiles6 button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  align-items: center;
+  text-align: left;
+  overflow: hidden;
+  background: #f6f5f5;
+  color: #201b20;
+  padding: 0 13px 12px;
+  border-radius: 17px;
+  font-size: 16px;
+}
+.appShell .pageFrame .tiles6 small {
+  color: #645f62;
+}
+.appShell .pageFrame .tiles6 button > :first-child {
+  grid-column: 1/-1;
+  height: 110px;
+  width: 100%;
+  object-fit: contain;
+  margin: auto;
+  align-self: center;
+  mix-blend-mode: multiply;
+  display: grid;
+  place-items: center;
+}
+.appShell .pageFrame .tiles6 button > svg:first-child {
+  width: 38px;
+  color: var(--accent);
+  display: block;
+}
+.appShell .frame6,
+.appShell .row6 .bbThumb {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 60px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex: none;
+  background: #f6f5f5;
+  color: #90102e;
+  object-fit: contain;
+}
+.appShell .frame6 video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.appShell .exerciseCompactThumb .frame6,
+.appShell .exerciseThumb .frame6,
+.appShell .dragHandle .frame6 {
+  width: 100%;
+  height: 100%;
+  min-height: 35px;
+}
+.appShell .dragHandle .bbThumb {
+  height: 36px;
+  width: 36px;
+  object-fit: contain;
+}
+.appShell .pageFrame .exerciseCompactRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px 42px;
+  gap: 3px;
+  padding: 9px 0;
+}
+.appShell .pageFrame .exerciseCompactMain {
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  min-width: 0;
+  gap: 8px;
+  padding: 0;
+}
+.appShell .pageFrame .exerciseCompactThumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.appShell .pageFrame .exerciseCompactRow .plus6 {
+  color: var(--action);
+  background: #faedf0;
+  border-radius: 50%;
+  padding: 0;
+  width: 42px;
+}
+.appShell .pageFrame .exerciseCompactCopy b {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.appShell .pageFrame .exerciseCompactCopy em {
+  font-size: 12px;
+}
+.appShell .libraryCompact:has(.builderDock) {
+  padding-bottom: 100px;
+}
+.appShell .v6 .wrap6 {
+  flex-wrap: wrap;
+}
+.appShell .pageFrame .v6 .panel6,
+.appShell .pageFrame .hero6 {
+  display: grid;
+  gap: 9px;
+  padding: 17px;
+  border-radius: 17px;
+  background: var(--panel2);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.appShell .pageFrame .hero6 {
+  background: #271f25;
+  color: #fff;
+  font-size: 14px;
+  text-align: left;
+}
+.appShell .pageFrame .hero6 strong,
+.appShell .pageFrame .panel6 strong {
+  font-size: 26px;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+}
+.appShell .pageFrame .hero6 small {
+  color: #f7eaf1;
+}
+.appShell .pageFrame .r56 .awards56 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.appShell .pageFrame .r56 .grid56 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.appShell .pageFrame .r56 .grid56 > div:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.appShell .pageFrame .r56 .two6 select {
+  font-size: 14px;
+  padding: 8px;
+}
+.appShell .pageFrame .r56 nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(55px, 1fr));
+}
+.appShell .pageFrame .r56 nav button {
+  padding: 5px;
+  min-width: 0;
+}
+.appShell .v6 summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+.appShell .v6 details {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.appShell .v6 details[open] > * + * {
+  margin: 10px 0;
+}
+.appShell .pageFrame .v6 .action6 {
+  display: flex;
+  justify-content: start;
+  text-align: left;
+  gap: 12px;
+  min-height: 62px;
+  width: 100%;
+  border: none;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 0;
+}
+.appShell .pageFrame .v6 .action6 b {
+  flex: 1;
+  font-size: 16px;
+}
+.appShell .action6 svg:first-child {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 10px;
+  background: #faedf0;
+  color: var(--action);
+}
+.appShell .pageFrame .v6 .take6,
+.appShell .pageFrame .watch6 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 8px;
+  color: white;
+  background: var(--action);
+  border-radius: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+}
+.appShell .pageFrame .take6 input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.appShell .take6:focus-within {
+  outline: 3px solid var(--ink);
+}
+.appShell .pageFrame .pins6 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.appShell .pageFrame .pins6 button {
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 0;
+}
+.appShell .pageFrame .pins6 button span {
+  font-size: 11px;
+}
+.appShell .pageFrame .pins6 button[aria-pressed="true"] {
+  background: var(--action);
+  color: #fff;
+}
+.appShell .plates6 {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.appShell .plates6:before {
+  content: "";
+  height: 10px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 8px;
+  background: #bfbabf;
+}
+.appShell .plates6 b {
+  background: var(--action);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  color: #fff;
+  z-index: 1;
+  border-radius: 6px;
+}
+.appShell .plates6 b:nth-child(even) {
+  background: #372f35;
+}
+.appShell .note6 {
+  display: grid;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.appShell .note6 input {
+  min-width: 0;
+  width: 100%;
+}
+.appShell .pageFrame .exercisePreviewSheet {
+  max-height: 88dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px 22px 0 0;
+}
+@media (min-width: 720px) {
+  .appShell .pageFrame .tiles6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .appShell .pageFrame .tiles6 button > :first-child {
+    height: 144px;
+  }
+  .appShell .pageFrame .r56 .awards56 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 365px) {
+  .appShell .pageFrame .exerciseCompactMain {
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+  .appShell .exerciseCompactMain > svg {
+    display: none;
+  }
+  .appShell .pageFrame .exerciseCompactThumb {
+    width: 46px;
+    height: 50px;
+  }
+  .appShell .pageFrame .filters6 :is(.libraryFilters, .builderFilters) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

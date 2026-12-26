@@ -121,7 +121,7 @@ export function WorkoutRunner({
       { length: Math.max(1, p?.planned_sets || 3) },
       (_, i) => ({
         set_number: i + 1,
-        reps: /^\d+$/.test(p?.planned_reps || "")
+        reps: /^\d+\s*(s|sec|seconds?)$/i.test(p?.planned_reps||"")?"1":/^\d+$/.test(p?.planned_reps || "")
           ? p!.planned_reps
           : last?.sets[i]?.completed
             ? last.sets[i].reps || ""
@@ -213,6 +213,18 @@ export function WorkoutRunner({
     }));
   }, [exercises.map((e) => e.exercise_id).join("|")]);
   const current = exercises[draft.index];
+  const activePlan=plan?.exercises.find(e=>e.exercise_id===current?.exercise_id)
+  const seconds=Number(activePlan?.planned_reps?.match(/^(\d+)\s*(?:s|sec|seconds?)$/i)?.[1]||0)
+  const [hold,holdUntil]=useState(0)
+  const [left,tick]=useState(0)
+  useEffect(()=>{holdUntil(0);tick(0)},[current?.exercise_id])
+  useEffect(()=>{if(!hold)return;const clock=window.setInterval(()=>{const n=Math.max(0,Math.ceil((hold-Date.now())/1000));tick(n);if(!n)holdUntil(0)},250);return()=>clearInterval(clock)},[hold])
+  useEffect(()=>{
+    const planned=activePlan?.notes?.match(/^Rest (\d+) s\b/i)
+    const rest=planned?+planned[1]:storage("bbb_rest_duration",60)
+    if(rest>=0&&rest<=600)setDraft(d=>({...d,restDuration:rest}))
+  },[current?.exercise_id,activePlan?.notes])
+
   const ownSession = session.athlete_id
     ? [profile.id, profile.remote_id].includes(session.athlete_id)
     : !!session.athlete_email &&
@@ -705,17 +717,9 @@ export function WorkoutRunner({
                 {title(current.equipment || "Body weight")} ·{" "}
                 {title(current.target)}
               </p>
-              {plan?.exercises.find(
-                (e) => e.exercise_id === current.exercise_id,
-              ) && (
-                <p>
-                  Target:{" "}
-                  {plan.exercises.find(
-                    (e) => e.exercise_id === current.exercise_id,
-                  )?.planned_reps || "as coached"}{" "}
-                  reps
-                </p>
-              )}
+              {activePlan&&<p>Target · {activePlan.planned_reps||"as coached"} {seconds?"per hold":activePlan.planned_reps?"reps":""}</p>}
+              {activePlan?.notes&&<small>{activePlan.notes}</small>}
+              {seconds>0&&seconds<=3600&&<button onClick={()=>{tick(hold?0:seconds);holdUntil(hold?0:Date.now()+seconds*1000)}}>{hold?"Stop · "+left+" s":"Start hold · "+seconds+" s"}</button>}
             </div>
             <button
               aria-label={`Watch demo for ${title(current.name)}`}

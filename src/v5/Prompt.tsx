@@ -1,7 +1,10 @@
+import { rankLocal } from "../v6/semantic";
+import { search, questionTerms, timed, inStyle, styles } from "../v6/search";
+import { fits } from "./inventory";
 import { label as labelForKit } from "./inventory";
 import React, { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { assist, kit } from "./Gym";
+import { kit } from "./Gym";
 import { candidates, selectDraft } from "./planner";
 import { promptChoices } from "./discovery";
 import { todayISO } from "../services/domain";
@@ -61,15 +64,48 @@ export function Prompt({
     show([]);
     say("");
   }
+  const [ai, setAI] = useState(false);
   async function build() {
     const owner = getCacheOwner();
+    const brief = prompt
+      .toLowerCase()
+      .replace(
+        /\b(one|two|three|four|five|six|seven|eight) (?=exercises|movements)/g,
+        (_, n) =>
+          String(
+            "one two three four five six seven eight".split(" ").indexOf(n) + 1,
+          ) + " ",
+      );
+    const style = styles
+      .slice(1)
+      .find(
+        (x) =>
+          brief.includes(x.toLowerCase()) ||
+          (x === "Stretching" && brief.includes("stretch")),
+      );
     const plan = candidates(
-      prompt,
+      brief,
       promptChoices(prompt, exercises, logs, todayISO()),
       inventory,
+      style ? (e) => inStyle(e, style) : undefined,
     );
     show([]);
     say("");
+    if (style) plan.title = style;
+    else if (!plan.pool.length && !plan.missing.length) {
+      const available = promptChoices(
+        prompt,
+        exercises,
+        logs,
+        todayISO(),
+      ).filter((e) => fits(e, inventory));
+      const rows = search(available, questionTerms(brief)).rows;
+      plan.pool = rows.slice(0, 32);
+      plan.title = style || prompt.trim();
+      plan.targets = [];
+      plan.matchKeys = [];
+      plan.missing = [];
+    }
     if (!plan.pool.length || plan.missing.length) {
       say(
         "No matching exercises for " +
@@ -80,41 +116,30 @@ export function Prompt({
     }
     wait(true);
     let order: number[] = [],
-      source = "Local draft · AI unavailable";
+      source = "Local draft";
     try {
-      const ranked = await Promise.race([
-        assist({
-          mode: "rank",
-          prompt: prompt.trim(),
-          items: plan.pool.map((e) =>
-            [e.name, e.target, e.equipment]
-              .filter(Boolean)
-              .join(" · ")
-              .slice(0, 195),
-          ),
-        }),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error("Timeout")), 12000),
-        ),
-      ]);
-      if (
-        Array.isArray(ranked) &&
-        ranked.some((n) => Number.isInteger(n) && plan.pool[n])
-      ) {
-        order = ranked;
-        source = "AI-ranked draft";
+      if (ai) {
+        say("Ranking on this device…");
+        order = await rankLocal(prompt, plan.pool);
+        source = "On-device AI draft";
       }
     } catch {
-      /* Keep the equipment-filtered recommendations available offline. */
+      source = "Local draft · model download failed";
     } finally {
       wait(false);
     }
     if (owner !== getCacheOwner()) return;
-    const selected = selectDraft(plan, order);
+    function details(x: ProgrammeExercise) {
+      const item = plan.pool.find((e) => e.exercise_id === x.exercise_id)!;
+      return timed(item)
+        ? { ...x, planned_reps: "20 sec", planned_sets: 1 }
+        : { ...x, notes: "Rest 60 s" };
+    }
+    const selected = selectDraft(plan, order).map(details);
     offer(
-      selectDraft({ ...plan, count: plan.pool.length }, order).filter(
-        (x) => !selected.some((y) => y.exercise_id === x.exercise_id),
-      ),
+      selectDraft({ ...plan, count: plan.pool.length }, order)
+        .map(details)
+        .filter((x) => !selected.some((y) => y.exercise_id === x.exercise_id)),
     );
     show(selected);
     label(plan.title);
@@ -157,6 +182,16 @@ export function Prompt({
           extra accessories before training.
         </p>
       </details>
+      <label>
+        <input
+          type="checkbox"
+          style={{ width: 20 }}
+          checked={ai}
+          disabled={busy}
+          onChange={(e) => setAI(e.target.checked)}
+        />{" "}
+        Rank with on-device AI · optional first-use model download over Wi-Fi
+      </label>
       <button
         className="hot5"
         disabled={!prompt.trim() || busy}
@@ -165,8 +200,7 @@ export function Prompt({
         {busy ? "Building workout…" : "Build my workout"}
       </button>
       <small role="status">
-        {message ||
-          "Only your prompt and matching exercise descriptions go to the AI service. Leave out personal details."}
+        {message || "Uses your equipment and training history on this device."}
       </small>
       {draft.length > 0 && (
         <>

@@ -52,8 +52,10 @@ export function Awards({compact=false,goals=false}){
  {!goals&&<><header><b>Level {level} · {ranks[rank]}{rank<8?' Belt':''}</b><b>{xp} XP</b></header>
  <progress value={Math.min(progress,1)} max={1}/><small>App rank · {levels[rank+1]?levels[rank+1]-xp+' XP to '+ranks[rank+1]:'Master tier'}</small>
  {compact?<details><summary>Next milestones</summary>{next.slice(0,3).map(card)}</details>:<>
- <header><h3>Performance awards</h3><button onClick={()=>set(!detail)}>{detail?'In progress':'Earned · '+unlocked.length}</button></header>
+ <div className="switch6"><button aria-pressed={!detail} onClick={()=>set(false)}>Within reach</button><button aria-pressed={detail} onClick={()=>set(true)}>Earned · {unlocked.length}</button></div>
+ {!detail&&next[0]&&<div className="hero6">Next milestone<strong>{next[0].name}</strong>{+(next[0].target-next[0].value).toFixed(2)} remaining · {next[0].metric} · {next[0].xp} XP</div>}
  <div className="awards56">{(detail?unlocked:next).map(card)}</div>
+ {!(detail?unlocked:next).length&&<p>{detail?"Complete a milestone to earn your first award.":"All available awards earned."}</p>}
  {admin&&<details><summary>Manage performance awards</summary><label>Apply changes to<select value={recipient} onChange={e=>assign(e.target.value)}><option value={self}>My awards</option>{roster.filter(a=>a.id!==self).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label><div key={recipient}>{editor()}{definitions.map(editor)}</div></details>}</>}</>}
  {!compact&&<><h3>Goals and challenges</h3>
  {challenges.map(({i,ratio,result,done})=><div className={done?'win56':''} key={i.id}><b>{i.payload.metric} · {Number.isFinite(result)?+result.toFixed(2):'—'} / {i.payload.target}</b><progress value={Math.min(1,ratio)||0} max="1"/>

@@ -41,6 +41,10 @@ import {AppBoundary} from './components/AppBoundary';
 import {Brand,BeltMark} from './components/Brand';
 import './experience.css';
 import './blackbelt.css';
+import './v6/ui.css';
+import {Browse,Find} from './v6/Browse';
+import {search as lookup,primary,inStyle,planDefaults,timed} from './v6/search';
+import {fits as fitsKit} from './v5/inventory';
 import {Coaching,CoachingOverview} from './components/CoachingOverview';
 import {AdminRecovery} from './components/AdminRecovery';
 import {NutritionScreen} from './components/NutritionScreen';
@@ -71,7 +75,7 @@ const NAV: { page: Page; label: string; icon: React.ReactNode; roles?: string[];
   { page: 'import', label: 'Exercise Import', icon: <Database size={18}/>, roles: ['admin','coach'], group: 'Admin' },
 ];
 
-const APP_VERSION = '5.4.0';
+const APP_VERSION = '6.0.0';
 
 const cleanProfiles: AthleteProfile[] = [];
 const cleanUsers: AppUser[] = [];
@@ -449,7 +453,7 @@ function useDialog(active:boolean, selector:string, close:()=>void){
   useEffect(()=>{if(!active)return;const previous=document.activeElement as HTMLElement|null;const dialog=document.querySelector<HTMLElement>(selector);if(!dialog)return;const oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
     const controls=()=>Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input,select,textarea,a[href],summary,[tabindex="0"]')).filter(el=>el.getClientRects().length>0);
     controls()[0]?.focus();const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();closeRef.current();}if(e.key==='Tab'){const items=controls();const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};document.addEventListener('keydown',key);
-    return()=>{document.removeEventListener('keydown',key);document.body.style.overflow=oldOverflow;if(previous?.isConnected)previous.focus();};
+    return()=>{document.removeEventListener('keydown',key);document.body.style.overflow=oldOverflow;if(previous?.isConnected)previous.focus({preventScroll:true});};
   },[active,selector]);
 }
 
@@ -489,7 +493,7 @@ function App() {
   const [metrics, setMetrics] = useState<AthleteMetric[]>(() => storage('bbb_metrics', []));
   const [nutritionTargets, setNutritionTargets] = useState<NutritionTarget[]>(() => storage('bbb_nutrition_targets', [defaultNutritionTarget]));
   const [nutritionEntries, setNutritionEntries] = useState<NutritionEntry[]>(() => storage('bbb_nutrition_entries', []));
-  const [dashboardFocusText, setDashboardFocusText] = useState(() => storage('bbb_dashboard_focus', 'Keep stacking the small wins.'));
+  const [dashboardFocusText, setDashboardFocusText] = useState(() => storage('bbb_dashboard_focus', ''));
   const [syncing, setSyncing] = useState(false);
   const [lastSynced, setLastSynced] = useState<Date | null>(null);
   const syncInFlight=useRef<string|null>(null);
@@ -508,7 +512,7 @@ function App() {
 
   function hydrateAccount(user:AppUser){
     if(userRef.current?.id===user.id){setCurrentUser(user);return;}
-    setCacheOwner(user.id);feed.reset();
+    setCacheOwner(user.id);feed.reset();setDashboardFocusText(storage('bbb_dashboard_focus',''));
     changeMode(user.role!=='athlete'&&storage('coachMode',false))
     selectRecipient('');startTab('overview');startWeek(false);
     setNight(storage('night5',false));userRef.current=user;setSyncIssue('');setSyncing(false);
@@ -590,7 +594,7 @@ function App() {
           const entries=parseRelease(JSON.parse(await result.data.text()));
           if(sameAccount())setRelease({owner:accountId,entries});
         } catch {
-          if(sameAccount())notify('Video library refresh failed. Existing exercises are still available.');
+          if(sameAccount()){setRelease(null);notify('Video library refresh failed. Existing exercises are still available.');}
         }
         if(!sameAccount())return;
       }
@@ -666,7 +670,7 @@ function App() {
       if(!sameAccount())return;
       if (!settingsError) {
         const focus = (settings || []).find((r:any)=>r.key==='dashboard_focus_text')?.value;
-        if (focus) setDashboardFocusText(focus);
+        if (typeof focus==="string") setDashboardFocusText(focus.trim());
       }
 
       const { data: targetRows, error: targetError } = await supabase.from('nutrition_targets').select('*').order('updated_at', { ascending:false });
@@ -785,6 +789,7 @@ function App() {
         </section>
         {target&&<CoachingOverview athletes={roster} events={events} logs={logs} hidePicker/>}
       </div>}
+      {page==='dashboard'&&!finishedSummary&&!coach&&!!dashboardFocusText.trim()&&<FocusMessage text={dashboardFocusText}/>}
       {page==='dashboard'&&!finishedSummary&&!coach&&<AthleteHome {...hub} quick={quick} plans={plans} open={openSession}/>}
       {page==='dashboard'&&!finishedSummary&&coach&&!coaching&& <Dashboard logs={visibleLogs} events={visibleEvents} badges={liveBadges} profile={profile} focusText={dashboardFocusText} target={targetForProfile} nutritionEntries={nutritionForProfile} plans={plans} setPage={go} openSession={openSession}/>}
       {page==='dashboard'&&!finishedSummary&&!coaching&&<Readiness/>}
@@ -795,14 +800,14 @@ function App() {
       {page==='dashboard'&&!finishedSummary&&coach&&!coaching&&<DailyCheck/>}
       {page==='profile'&&<><Devices/><WidgetOptions/><PhoneSettings/></>}
       {page==='stats'&&<Progress56>
-      {page==='stats' && liftFocus && <Suspense fallback={<section className="panel">Loading progress…</section>}><Stats focus={liftFocus} plans={plans} logs={visibleLogs} events={visibleEvents} profile={profile} metrics={metrics}/></Suspense>}
+      {page==='stats' && liftFocus && <Suspense fallback={<section className="panel">Loading progress…</section>}><Stats catalogue={trainingExercises} focus={liftFocus} plans={plans} logs={visibleLogs} events={visibleEvents} profile={profile} metrics={metrics}/></Suspense>}
       {page==='stats'&&<><Insight events={visibleEvents} logs={visibleLogs} catalogue={trainingExercises}/><Pair/></>}
       {page==='stats'&&<Trends/>}
-      {page==='stats' && !liftFocus && <Suspense fallback={<section className="panel">Loading progress…</section>}><Stats focus={liftFocus} plans={plans} logs={visibleLogs} events={visibleEvents} profile={profile} metrics={metrics}/></Suspense>}
+      {page==='stats' && !liftFocus && <Suspense fallback={<section className="panel">Loading progress…</section>}><Stats catalogue={trainingExercises} focus={liftFocus} plans={plans} logs={visibleLogs} events={visibleEvents} profile={profile} metrics={metrics}/></Suspense>}
       {page==='stats'&&<Milestones {...hub}/>}</Progress56>}
       {page==='profile'&&<div className="five tile5"><h3>{profile.name} · {profile.belt_rank||'Athlete'}</h3><div className="duo5"><button onClick={()=>go('journal')}>Fight journal</button><button onClick={()=>go('badges')}>Achievements</button><button onClick={()=>{setStorage('night5',!night);setNight(!night)}}>{night?'Light':'Dark'} mode</button><button onClick={handleLogout}>Sign out</button><MusicButton label/></div><Usage/></div>}
       {page==='session'&&activeSession&&feed.rows.filter(r=>r.kind==='Coach'&&r.session_id===(activeSession.remote_id||activeSession.id)).map(r=><p key={r.id} className="five tile5">Coach · {r.title} {r.detail}</p>)}
-      {page==='library' && <ExerciseLibrary logs={visibleLogs} exercises={discoverable} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} />}
+      {page==='library' && <ExerciseLibrary user={currentUser} builder={()=>go('builder')} logs={visibleLogs} exercises={discoverable} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} />}
       {page==='import'&&currentUser.role!=='athlete' && <Importer setExercises={setExercises} reloadSupabase={()=>loadFromSupabase('import')} exercises={exercises} />}
       {page==='builder' && <WorkoutBuilder logs={visibleLogs} exercises={trainingExercises} plans={plans} setPlans={guard(setPlans)} currentUser={currentUser} athletes={athletes} users={users} events={events} setEvents={guard(setEvents)} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} />}
       {page==='dashboard'&&!finishedSummary&&!coaching&&<Awards compact/>}
@@ -812,7 +817,7 @@ function App() {
       {page==='fma' && <FmaClasses currentUser={currentUser} events={visibleEvents} setEvents={guard(setEvents)} openSession={openSession} profile={profile}/>} 
       {page==='nutrition' && <Nutrition profile={profile} target={targetForProfile} entries={nutritionForProfile} setTargets={guard(setNutritionTargets)} allTargets={nutritionTargets} setEntries={guard(setNutritionEntries)} allEntries={nutritionEntries}/>} 
 
-      {page==='badges' && <><Awards/><Badges badges={liveBadges}/></>} 
+      {page==='badges' && <><Awards/><details><summary>Training badges</summary><Badges badges={liveBadges}/></details></>}
       {page==='profile' && <Profile profile={profile} metrics={metrics} setMetrics={guard(setMetrics)} setProfile={async (p)=>{const owner=currentUser.id;const saved=await saveRemoteProfile(p);if(userRef.current?.id!==owner)return;setProfile(saved);setAthletes(prev=>prev.map(a=>a.id===p.id?saved:a));return saved;}}/>} 
       {page==='admin'&&currentUser.role!=='athlete' && <Admin profile={profile} events={events} setEvents={guard(setEvents)} plans={plans} setPlans={guard(setPlans)} logs={logs} setLogs={guard(setLogs)} exercises={exercises} setExercises={setExercises} users={users} setUsers={guard(setUsers)} athletes={athletes} setAthletes={guard(setAthletes)} metrics={metrics} setMetrics={guard(setMetrics)} dashboardFocusText={dashboardFocusText} setDashboardFocusText={setDashboardFocusText} badgeDefinitions={badgeDefinitions} setBadgeDefinitions={guard(setBadgeDefinitions)}/>} 
     </main>
@@ -863,6 +868,7 @@ function LoginScreen({setCurrentUser}:{users:AppUser[]; setCurrentUser:(u:AppUse
   }
   return <main className="loginPage v4Login"><section className="loginVisual"><Brand className="brandIdentityHero"/><h1>Built for<br/>the work.</h1><p>Your training. Your progress. Every session counts.</p><div className="loginPromises"><span><CheckCircle2/>Cloud synced</span><span><CheckCircle2/>Coach assigned</span><span><CheckCircle2/>Athlete focused</span></div></section><section className="loginCard"><div className="loginBrand"><div><h2>Welcome back</h2><p>Sign in to continue your training.</p></div></div><form onSubmit={login} className="loginForm"><label>Email<input value={email} onChange={e=>setEmail(e.target.value)} type="email" autoCapitalize="none" autoCorrect="off" autoComplete="email" placeholder="athlete@example.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" placeholder="Enter your password"/></label>{status&&<div className={`status ${/unable|error|invalid/i.test(status)?'error':''}`}>{status}</div>}<button className="primary big wide" type="submit" disabled={!email||!password||busy}>{busy?'Signing in…':'Sign in'}<ChevronRight/></button></form><button className="forgotButton" onClick={()=>setShowReset(v=>!v)}>Forgot your password?</button>{showReset&&<div className="passwordResetBox"><label>Password reset email<input value={resetEmail} onChange={e=>setResetEmail(e.target.value)} placeholder="Use login email if blank"/></label><button onClick={resetPassword}><KeyRound size={16}/>Send reset link</button></div>}<p className="secureNote"><Shield size={15}/>Private account · training connected across devices</p></section></main>
 }
+function FocusMessage({text}:{text:string}){return <section className="featureCard focusCard"><div className="cardLabel"><Target size={18}/><span>Today’s focus</span></div><blockquote>{text.trim()}</blockquote></section>}
 function Dashboard({logs,events,badges,profile,focusText,target,nutritionEntries,plans,setPage,openSession}:{logs:WorkoutLog[];events:CalendarEvent[];badges:Badge[];profile:AthleteProfile;focusText:string;target:NutritionTarget;nutritionEntries:NutritionEntry[];plans:WorkoutPlan[];setPage:(p:Page)=>void;openSession:(e:CalendarEvent)=>void}) {
   const today = todayISO();
   const weekStart = iso(startOfWeek());
@@ -906,7 +912,7 @@ function Dashboard({logs,events,badges,profile,focusText,target,nutritionEntries
 
       <section className="featureCard achievementsCard"><div className="cardLabel"><Trophy size={18}/><span>Next achievements</span><button className="textButton" aria-label="Open achievements" onClick={()=>setPage('badges')}><ChevronRight size={17}/></button></div>{nextBadges.length ? nextBadges.map(b=><div className="achievementLine" key={b.id}><span>{b.icon}</span><div><div><b>{b.name}</b><em>{b.current_count}/{b.target_value}</em></div><div className="progress"><i style={{width:`${b.progress}%`}}/></div></div></div>) : <p className="muted">All current achievements unlocked.</p>}</section>
 
-      <section className="featureCard focusCard"><div className="cardLabel"><Target size={18}/><span>Today’s focus</span></div><blockquote>{focusText || 'Keep stacking the small wins.'}</blockquote></section>
+      {!!focusText?.trim()&&<FocusMessage text={focusText}/>}
     </div>
   </div>
 }
@@ -917,11 +923,23 @@ function MetricRing({value,target,label,suffix,tone}:{value:number;target:number
 }
 function Kpi({label,value}:{label:string;value:string|number}){ return <div className="kpi"><span>{label}</span><b>{value}</b></div> }
 function SessionRow({event,onClick}:{event:CalendarEvent; onClick:()=>void}){ return <button className="sessionRow" onClick={onClick}><span className={classNameForType(event.type)}>{event.type}</span><div><b>{event.time || 'Time TBC'} · {event.title}</b><em>{dayLabel(event.date)}</em></div><ChevronRight size={18}/></button> }
-function ExerciseLibrary({logs,exercises,onPlay}:{logs:WorkoutLog[];exercises:Exercise[];onPlay:(e:Exercise)=>void}){
+function ExerciseLibrary({user,builder,logs,exercises,onPlay}:{user:AppUser;builder:()=>void;logs:WorkoutLog[];exercises:Exercise[];onPlay:(e:Exercise)=>void}){
+  const [style,choose]=useState("All"),[group,pick]=useState(""),[home,restrict]=useState(false)
+  const key="bbb_builder_draft_"+user.id+"_"+(user.athlete_id||"")
+  function read(){try{return JSON.parse(sessionStorage.getItem(key)||"{}")||{}}catch{return {}}}
+  const [items,update]=useState<ProgrammeExercise[]>(()=>read().selected||[])
+  const has=(e:Exercise)=>items.some(x=>x.exercise_id===e.exercise_id||e.previousIds?.includes(x.exercise_id))
+  function add(e:Exercise){
+    if(has(e)){notify('Already in your workout');return}
+    const next=[...items,{...planDefaults(e),name:titleCase(e.name)}]
+    try{sessionStorage.setItem(key,JSON.stringify({...read(),selected:next}));update(next);notify(titleCase(e.name)+' added to your workout');setSelected(null)}
+    catch{notify('Draft could not be stored. Open the builder.')}
+  }
+  function reset(){setQ('');setMode('all');setCategory('all');setBody('all');setMuscle('all');setEquipment('all');sortBy('match');choose('All');pick('');restrict(false);discovery.set(defaults)}
   const [q,setQ]=useState(''); const [category,setCategory]=useState('all'); const [body,setBody]=useState('all'); const [muscle,setMuscle]=useState('all');
   const discovery=useDiscovery(logs)
   const [limit,more]=useState(60)
-  const [order,sortBy]=useState('az')
+  const [order,sortBy]=useState('match')
   const added=(e:Exercise)=>Date.parse(e.created_at||'')||0
   const [mode,setMode]=useState<'all'|'favorites'|'recent'|'new'>('all');
   const [favoriteIds,setFavoriteIds]=useState<string[]>(()=>storage('bbb_favorite_exercises',[]));
@@ -937,26 +955,34 @@ function ExerciseLibrary({logs,exercises,onPlay}:{logs:WorkoutLog[];exercises:Ex
   useEffect(()=>setStorage('bbb_recent_exercises',recentIds),[recentIds]);
   function openExercise(ex:Exercise){setSelected(ex);setRecentIds(prev=>[ex.exercise_id,...prev.filter(id=>id!==ex.exercise_id)].slice(0,20));}
   function toggleFavorite(id:string){setFavoriteIds(prev=>prev.includes(id)?prev.filter(x=>x!==id):[id,...prev]);}
-  useEffect(()=>more(60),[q,mode,body,muscle,equipment,category,discovery.filters])
+  useEffect(()=>more(60),[q,style,group,home,mode,body,muscle,equipment,category,discovery.filters])
   useEffect(()=>{
     const ids=new Map(exercises.flatMap(e=>(e.previousIds||[]).map(id=>[id,e.exercise_id] as const)))
     const migrate=(list:string[])=>Array.from(new Set(list.map(id=>ids.get(id)||id)))
     setFavoriteIds(migrate);setRecentIds(migrate)
   },[exercises])
-  const filtered=exercises.filter(e=>discovery.accept(e)&&
+  const result=lookup(exercises.filter(e=>discovery.accept(e)&&inStyle(e,style)&&(!group||primary(e)===group)&&
     (equipment==='all'||(e.equipment||'body weight')===equipment)&&(category==='all'||e.category===category) && (body==='all'||bodyOf(e)===body) &&
     (muscle==='all'||e.target===muscle||(e.secondary_muscles||[]).includes(muscle)) &&
-    (mode==='all'||mode==='new'&&added(e)>=Date.now()-30*86400000||mode==='favorites'&&favoriteIds.includes(e.exercise_id)||mode==='recent'&&recentIds.includes(e.exercise_id)) &&
-    matchesSearch(e,q)
-  ).sort((a,b)=>mode==='recent'?recentIds.indexOf(a.exercise_id)-recentIds.indexOf(b.exercise_id):((mode==='new'||order==='date'?added(b)-added(a):order==='za'?b.name.localeCompare(a.name):0)||a.name.localeCompare(b.name)));
-  const selectedInstructions=(selected?.instructions||[]).filter(x=>x&&!/no written instructions stored yet/i.test(x));
+    (mode==='all'||mode==='new'&&added(e)>=Date.now()-30*86400000||mode==='favorites'&&favoriteIds.includes(e.exercise_id)||mode==='recent'&&recentIds.includes(e.exercise_id))
+  ),q)
+  const homes=result.rows.filter(e=>fitsKit(e,discovery.gear))
+  const filtered=home?homes:result.rows
+  if(mode==='new'||mode==='recent'||order!=='match'||!q.trim())filtered.sort((a,b)=>mode==='recent'?recentIds.indexOf(a.exercise_id)-recentIds.indexOf(b.exercise_id):((mode==='new'||order==='date'?added(b)-added(a):order==='za'?b.name.localeCompare(a.name):0)||a.name.localeCompare(b.name)));
   const duplicateNameCounts=useMemo(()=>exercises.reduce<Record<string,number>>((acc,e)=>{const key=normalise(e.name);acc[key]=(acc[key]||0)+1;return acc;},{}),[exercises]);
   const libraryName=(ex:Exercise)=>duplicateNameCounts[normalise(ex.name)]>1 ? `${titleCase(ex.name)} · ${titleCase(ex.equipment||ex.target||bodyOf(ex)||'Variant')}` : titleCase(ex.name);
   return <section className="libraryCompact">
-    <div className="libraryToolbarCompact"><div className="searchBox"><Search/><input placeholder="Search exercises" value={q} onChange={e=>setQ(e.target.value)}/></div><div className="libraryMode"><button className={mode==='all'?'active':''} onClick={()=>setMode('all')}>All</button><button className={mode==='favorites'?'active':''} onClick={()=>setMode('favorites')}><Star/>Favourites</button><button className={mode==='recent'?'active':''} onClick={()=>setMode('recent')}><Clock/>Viewed</button><button className={mode==='new'?'active':''} onClick={()=>setMode('new')}>Recently added</button></div>{mode==='new'?<small>Added in the last 30 days · newest first</small>:mode!=='recent'&&<select aria-label="Sort exercises" value={order} onChange={e=>sortBy(e.target.value)}><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="date">Newest first · undated last</option></select>}<div className="libraryFilters"><select aria-label="Library equipment" value={equipment} onChange={e=>setEquipment(e.target.value)}><option value="all">All equipment</option>{equipmentOptions.map(eq=><option value={eq} key={eq}>{titleCase(eq)}</option>)}</select><select aria-label="Body area" value={body} onChange={e=>setBody(e.target.value)}>{bodies.map(c=><option key={c} value={c}>{c==='all'?'All body parts':titleCase(c)}</option>)}</select><select aria-label="Target muscle" value={muscle} onChange={e=>setMuscle(e.target.value)}>{muscleOptions.map(c=><option key={c} value={c}>{c==='all'?'All muscles':titleCase(c)}</option>)}</select><select aria-label="Exercise category" value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c} value={c}>{c==='all'?'All types':titleCase(c)}</option>)}</select></div></div>
+    <Find q={q} change={setQ} style={style} choose={choose} reset={reset} group={group} clear={()=>pick('')} active={Object.values(discovery.filters).filter(Boolean).length+[mode,equipment,category,body,muscle].filter(x=>x!=='all').length}>
+    <div className="libraryMode"><button className={mode==='all'?'active':''} onClick={()=>setMode('all')}>All</button><button className={mode==='favorites'?'active':''} onClick={()=>setMode('favorites')}><Star/>Favourites</button><button className={mode==='recent'?'active':''} onClick={()=>setMode('recent')}><Clock/>Viewed</button><button className={mode==='new'?'active':''} onClick={()=>setMode('new')}>Recently added</button></div>{mode==='new'?<small>Added in the last 30 days · newest first</small>:mode!=='recent'&&<select aria-label="Sort exercises" value={order} onChange={e=>sortBy(e.target.value)}><option value="match">Best match</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="date">Newest first · undated last</option></select>}<div className="libraryFilters"><select aria-label="Library equipment" value={equipment} onChange={e=>setEquipment(e.target.value)}><option value="all">All equipment</option>{equipmentOptions.map(eq=><option value={eq} key={eq}>{titleCase(eq)}</option>)}</select><select aria-label="Body area" value={body} onChange={e=>setBody(e.target.value)}>{bodies.map(c=><option key={c} value={c}>{c==='all'?'All body parts':titleCase(c)}</option>)}</select><select aria-label="Target muscle" value={muscle} onChange={e=>setMuscle(e.target.value)}>{muscleOptions.map(c=><option key={c} value={c}>{c==='all'?'All muscles':titleCase(c)}</option>)}</select><select aria-label="Exercise category" value={category} onChange={e=>setCategory(e.target.value)}>{cats.map(c=><option key={c} value={c}>{c==='all'?'All types':titleCase(c)}</option>)}</select></div>
     <DiscoveryPanel state={discovery}/>
-    {selected&&<section className="libraryDetailPanel"><div className="row between"><div><span className="tag">{titleCase(selected.equipment||'Exercise')}</span><h3>{libraryName(selected)}</h3><p>{[bodyOf(selected),selected.target,...(selected.secondary_muscles||[]).slice(0,3)].filter(Boolean).map(titleCase).join(' · ')}</p></div><button className="iconButton" aria-label="Close exercise details" onClick={()=>setSelected(null)}><X/></button></div><KitNote e={selected}/>{selected.description&&<p>{sentence(selected.description)}</p>}<div className="row actions"><button className="primary" disabled={!safeVideo(selected)} onClick={()=>onPlay(selected)}><PlayCircle/>Watch demo</button><button onClick={()=>toggleFavorite(selected.exercise_id)}><Star/>{favoriteIds.includes(selected.exercise_id)?'Remove favourite':'Add favourite'}</button><button onClick={()=>{setQ("");setBody("all");setMuscle("all");setEquipment("all");setMode("all");setCategory("all");discovery.set({...defaults,similar:selected.target||""});setSelected(null)}}>Similar exercises</button></div>{selectedInstructions.length>0&&<details><summary>Instructions</summary><ol>{selectedInstructions.map((line,i)=><li key={i}>{sentence(line)}</li>)}</ol></details>}<CoachingTips e={selected}/></section>}
-    <p className="resultCount">{filtered.length} movements</p>{!filtered.length&&<div className="emptyDraft"><Search/><h4>No exercises found</h4><p>Try another search or change your filters.</p></div>}<div className="exerciseCompactList">{filtered.slice(0,limit).map(ex=><div className="exerciseCompactRow" key={ex.exercise_id}><button className="exerciseCompactMain" onClick={()=>openExercise(ex)}><span className="exerciseCompactThumb"><Thumb e={ex}/></span><span className="exerciseCompactCopy"><b>{libraryName(ex)}</b><em>{titleCase(ex.equipment||'Body weight')} · {titleCase(ex.target||bodyOf(ex))}</em></span><ChevronRight/></button><button className={`favoriteButton ${favoriteIds.includes(ex.exercise_id)?'active':''}`} aria-label={`${favoriteIds.includes(ex.exercise_id)?'Remove':'Add'} ${titleCase(ex.name)} ${favoriteIds.includes(ex.exercise_id)?'from':'to'} favourites`} onClick={()=>toggleFavorite(ex.exercise_id)}><Star/></button></div>)}</div>{filtered.length>limit&&<button className="loadMore" onClick={()=>more(limit+60)}>Show more exercises</button>}
+</Find>
+    {selected&&<ExercisePreviewSheet exercise={selected} onClose={()=>setSelected(null)} isAdded={has(selected)} onAdd={()=>add(selected)} similar={()=>{reset();discovery.set({...defaults,similar:selected.target||""});setSelected(null);window.scrollTo(0,0)}}/>}
+    {items.length>0&&<div className="builderDock"><b>{items.length} selected</b><button className="primary" onClick={()=>{try{sessionStorage.setItem(key+":review","1")}catch{}builder()}}>Review in builder <ArrowRight/></button></div>}
+    <div className="v6"><div className="switch6"><button aria-pressed={!home} onClick={()=>restrict(false)}>All {result.rows.length}</button><button aria-pressed={home} onClick={()=>restrict(true)}>Home gym {homes.length}</button></div></div>
+    {result.correction&&<p>Showing matches for “{result.correction}”</p>}
+    {!q.trim()&&!group&&mode==='all'&&style==='All'&&!Object.values(discovery.filters).some(Boolean)&&[equipment,category,body,muscle].every(x=>x==='all')?
+    <Browse rows={filtered} pick={pick}/>:<>
+    <p className="resultCount">{filtered.length} movements</p>{!filtered.length&&<div className="emptyDraft"><Search/><h4>No exercises found</h4><p>Try another search or change your filters.</p></div>}<div className="exerciseCompactList">{filtered.slice(0,limit).map(ex=><div className="exerciseCompactRow" key={ex.exercise_id}><button className="exerciseCompactMain" onClick={()=>openExercise(ex)}><span className="exerciseCompactThumb"><Thumb e={ex}/></span><span className="exerciseCompactCopy"><b>{libraryName(ex)}</b><em>{titleCase(ex.equipment||'Body weight')} · {titleCase(ex.target||bodyOf(ex))}</em></span><ChevronRight/></button><button className="plus6" aria-label={has(ex)?"Already added":"Add "+ex.name} onClick={()=>add(ex)}>{has(ex)?<CheckCircle2/>:<Plus/>}</button><button className={`favoriteButton ${favoriteIds.includes(ex.exercise_id)?'active':''}`} aria-label={`${favoriteIds.includes(ex.exercise_id)?'Remove':'Add'} ${titleCase(ex.name)} ${favoriteIds.includes(ex.exercise_id)?'from':'to'} favourites`} onClick={()=>toggleFavorite(ex.exercise_id)}><Star/></button></div>)}</div>{filtered.length>limit&&<button className="loadMore" onClick={()=>more(limit+60)}>Show more exercises</button>}</>}
   </section>;
 }
 function ExerciseCard({e,onPlay}:{e:Exercise;onPlay:(e:Exercise)=>void}) {
@@ -1095,6 +1121,8 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
   const draftKey=`bbb_builder_draft_${currentUser.id}_${currentUser.athlete_id||''}`;
   const cachedDraft=useMemo(()=>{try{return JSON.parse(sessionStorage.getItem(draftKey)||'null')}catch{return null}},[draftKey]);
   const bodies=useMemo(()=>Array.from(new Set(['full body',...exercises.map(e=>bodyOf(e)).filter(Boolean)])).sort(),[exercises]);
+  const [style,choose]=useState('All')
+  function resetFilters(){setBody('full body');setMuscle('all');setEquipment('all');setQ('');discovery.set(defaults);limitKit(false);choose('All');setVisibleCount(40)}
   const [body,setBody]=useState('full body');
   const [muscle,setMuscle]=useState('all');
   const [q,setQ]=useState('');
@@ -1102,7 +1130,7 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
   const equipmentOptions=useMemo(()=>Array.from(new Set(exercises.map(e=>e.equipment||'body weight'))).sort(),[exercises]);
   const [substitutionIndex,setSubstitutionIndex]=useState<number|null>(null);
   const [visibleCount,setVisibleCount]=useState(40);
-  useEffect(()=>setVisibleCount(40),[q,body,muscle,equipment]);
+  useEffect(()=>setVisibleCount(40),[style,q,body,muscle,equipment]);
   const [name,setName]=useState<string>(cachedDraft?.name ?? 'Strength & Athletic Development');
   const [focus,setFocus]=useState<string>(cachedDraft?.focus ?? 'MMA strength and athletic development');
   const [sessionType,setSessionType]=useState<SessionType>(cachedDraft?.sessionType || 'Gym');
@@ -1112,7 +1140,8 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
   const [scheduleTime,setScheduleTime]=useState('18:00');
   const [builderStatus,setBuilderStatus]=useState('');
   const [previewing,setPreviewing]=useState<Exercise|null>(null);
-  const [workspace,setWorkspace]=useState<'build'|'review'|'saved'>('build');
+  const [workspace,setWorkspace]=useState<'build'|'review'|'saved'>(()=>{try{return cachedDraft?.selected?.length&&sessionStorage.getItem(draftKey+':review')?'review':'build'}catch{return 'build'}});
+  useEffect(()=>{try{sessionStorage.removeItem(draftKey+':review')}catch{}},[draftKey]);
   const [saving,setSaving]=useState(false);
   const [scheduling,setScheduling]=useState(false);
   const workspaceTitle=useRef<HTMLHeadingElement>(null);
@@ -1127,14 +1156,14 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
   const bodyFiltered=choices.filter(discovery.accept).filter(e=>body==='full body'||bodyOf(e)===body||e.target==='full body');
   const muscles=useMemo(()=>['all',...Array.from(new Set(bodyFiltered.flatMap(e=>[e.target,...(e.secondary_muscles||[])]).filter(Boolean))).sort()],[body,exercises,homeOnly,discovery.filters]);
   useEffect(()=>{if(!muscles.includes(muscle)) setMuscle('all')},[body,muscles.join('|')]);
-  const matches=bodyFiltered.filter(e=>(equipment==='all'||(e.equipment||'body weight')===equipment)&&(muscle==='all'||e.target===muscle||(e.secondary_muscles||[]).includes(muscle)) && matchesSearch(e,q));
+  const result=lookup(bodyFiltered.filter(e=>inStyle(e,style)&&(equipment==='all'||(e.equipment||'body weight')===equipment)&&(muscle==='all'||e.target===muscle||(e.secondary_muscles||[]).includes(muscle))),q);const matches=result.rows;
   const source = substitutionIndex===null ? undefined : selected[substitutionIndex];
   const suggestions = source ? replacements(detailedExercise(source), choices, selected, logs, discovery.gear, homeOnly || sessionType==='Home') : [];
   const list=matches.slice(0,visibleCount);
   function addExercise(e: Exercise){
     if(substitutionIndex!==null){if(selected.some((item,i)=>i!==substitutionIndex&&(item.exercise_id===e.exercise_id||e.previousIds?.includes(item.exercise_id)))){notify('That exercise is already in this workout.');return;}setSelected(prev=>prev.map((item,i)=>i===substitutionIndex?{...item,exercise_id:e.exercise_id,name:titleCase(e.name)}:item));setSubstitutionIndex(null);openWorkspace('review');notify('Exercise changed. Check the retained sets, reps and weight.');return;}
     if(selected.some(item=>(item.exercise_id===e.exercise_id||e.previousIds?.includes(item.exercise_id)))){ setBuilderStatus(`${titleCase(e.name)} is already in the draft.`); return; }
-    setSelected([...selected,{exercise_id:e.exercise_id,name:titleCase(e.name),planned_sets:3,planned_reps:e.category==='conditioning'||/hold|carry|march|mobilization/i.test(e.name)?'':'8-12',planned_weight:''}]);
+    setSelected([...selected,{...planDefaults(e),name:titleCase(e.name)}]);
     setBuilderStatus(`${titleCase(e.name)} added to the draft.`);notify(`${titleCase(e.name)} added to your workout`);
   }
   function updateSelected(index:number, field:keyof ProgrammeExercise, value:any){ setSelected(selected.map((item,i)=>i===index?{...item,[field]: field==='planned_sets' ? Number(value) : value}:item)); }
@@ -1195,7 +1224,7 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
       }
       return count+' sessions added · '+skipped+' occupied slots skipped. '+assigned.name+' · '+results.join(' · ')
     }}/>
-    <details className="aiFold"><summary>AI workout builder</summary>
+    <details className="aiFold"><summary>Workout assistant</summary>
     <Prompt exercises={choices} logs={logs} open={(title,rows)=>{
       if(selected.length&&!confirm('Replace your open draft? Your saved workouts will stay unchanged.'))return
       setEditingPlanId('');setName(title+' · Home');setFocus(title);setSessionType('Home');setSelected(rows);openWorkspace('review')
@@ -1203,7 +1232,7 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
     </details>
     </div>
     <h3 ref={workspaceTitle} tabIndex={-1} className="srOnly">{workspace==='build'?'Find exercises':workspace==='review'?'Review workout':'Saved workouts'}</h3>
-    {workspace!=='saved'&&<details className="panel builderMeta"><summary><span><b>{name || 'Untitled workout'}</b><small>{sessionType} · {selected.length} exercises</small></span><Edit3 size={18}/></summary><div className="builderStepTitle"><Target/><div><span>Workout details</span><h3>Build the session</h3></div></div><div className="grid three"><label>Workout Name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>Training Focus<input value={focus} onChange={e=>setFocus(e.target.value)}/></label><label>Session Type<select value={sessionType} onChange={e=>setSessionType(e.target.value as SessionType)}>{sessionTypes.map(t=><option key={t}>{t}</option>)}</select></label></div></details>}
+    {workspace!=='saved'&&<details className="panel builderMeta"><summary><span><b>{name || 'Untitled workout'}</b><small>{sessionType} · {selected.length} exercise{selected.length===1?'':'s'}</small></span><Edit3 size={18}/></summary><div className="builderStepTitle"><Target/><div><span>Workout details</span><h3>Build the session</h3></div></div><div className="grid three"><label>Workout Name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>Training Focus<input value={focus} onChange={e=>setFocus(e.target.value)}/></label><label>Session Type<select value={sessionType} onChange={e=>setSessionType(e.target.value as SessionType)}>{sessionTypes.map(t=><option key={t}>{t}</option>)}</select></label></div></details>}
 
     {workspace==='build'&&<>
     {source && <section className="panel swapChoices" aria-label="Exercise replacements">
@@ -1216,17 +1245,18 @@ function WorkoutBuilder({logs,exercises,plans,setPlans,currentUser,athletes,user
           </button><button onClick={()=>addExercise(e)} aria-label={'Swap to '+e.name}>Swap</button>
         </div>)}</> : <p>No close match found. Choose manually below.</p>}
     </section>}
-    <section className="panel bodyAreaPanel"><div className="builderStepTitle"><span className="stepNumber">1</span><div><h3>Find your movements</h3><p>Search, preview and add. Your selections stay with you.</p></div></div><DiscoveryPanel state={discovery}/><div className="builderFilters builderFiltersClean"><label>Equipment<select aria-label="Available equipment" value={equipment} onChange={e=>setEquipment(e.target.value)}><option value="all">All equipment</option>{equipmentOptions.map(eq=><option value={eq} key={eq}>{titleCase(eq)}</option>)}</select></label><label>Body Area<select aria-label="Body area" value={body} onChange={e=>setBody(e.target.value)}>{bodies.map(b=><option value={b} key={b}>{b==='full body'?'All areas':titleCase(b)}</option>)}</select></label><label>Muscle / Target<select aria-label="Target muscle" value={muscle} onChange={e=>setMuscle(e.target.value)}>{muscles.map(m=><option value={m} key={m}>{m==='all'?'All muscles':titleCase(m)}</option>)}</select></label><div className="searchBox builderSearch"><Search/><input aria-label="Search builder exercises" value={q} onChange={e=>setQ(e.target.value)} placeholder={body==='full body'?'Search all exercises':`Search ${titleCase(body)} exercises`}/></div></div></section>
+    <section className="panel bodyAreaPanel"><h3>Find your movements</h3>
+    <Find q={q} change={setQ} style={style} choose={v=>{choose(v);if(!selected.length&&!editingPlanId&&v!=='All'){setName(v+' session');setFocus(v)}}} reset={resetFilters} active={Object.values(discovery.filters).filter(Boolean).length+Number(homeOnly)+Number(body!=='full body')+Number(muscle!=='all')+Number(equipment!=='all')}>
+    <DiscoveryPanel state={discovery}/><div className="builderFilters builderFiltersClean"><label>Equipment<select aria-label="Available equipment" value={equipment} onChange={e=>setEquipment(e.target.value)}><option value="all">All equipment</option>{equipmentOptions.map(eq=><option value={eq} key={eq}>{titleCase(eq)}</option>)}</select></label><label>Body Area<select aria-label="Body area" value={body} onChange={e=>setBody(e.target.value)}>{bodies.map(b=><option value={b} key={b}>{b==='full body'?'All areas':titleCase(b)}</option>)}</select></label><label>Muscle / Target<select aria-label="Target muscle" value={muscle} onChange={e=>setMuscle(e.target.value)}>{muscles.map(m=><option value={m} key={m}>{m==='all'?'All muscles':titleCase(m)}</option>)}</select></label></div></Find>{result.correction&&<small>Showing matches for “{result.correction}”</small>}</section>
+    <section className="panel exercisePickerPanel">{substitutionIndex!==null&&<div className="status">Choose a replacement for {selected[substitutionIndex]?.name}.<button className="textButton" onClick={()=>{setSubstitutionIndex(null);openWorkspace('review')}}>Cancel substitution</button></div>}<div className="row between"><div className="builderStepTitle"><span className="stepNumber">2</span><div><h3>Select Exercises</h3><p>{matches.length} movements · preview before adding</p></div></div><span className="draftCount">{selected.length} in draft</span></div><div className="exercisePickerList">{list.map(ex=><div className={`exercisePickerRow ${selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))?'isAdded':''}`} key={ex.exercise_id}><div className="exerciseThumb"><Thumb e={ex}/></div><div className="exercisePickerCopy"><b>{titleCase(ex.name)}</b><span>{[ex.target,...(ex.secondary_muscles||[]).slice(0,2)].filter(Boolean).map(titleCase).join(' · ')}</span></div><button className="previewButton" onClick={()=>setPreviewing(ex)}><Eye size={17}/>Preview</button><button className="addButton" aria-label={`${selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))?'Added':'Add'} ${titleCase(ex.name)}`} disabled={selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))} onClick={()=>addExercise(ex)}>{selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))?<><CheckCircle2 size={18}/>Added</>:<><Plus size={18}/>Add</>}</button></div>)}</div>{matches.length>list.length&&<button className="loadMore" onClick={()=>setVisibleCount(n=>n+40)}>Show more exercises ({matches.length-list.length} remaining)<ChevronDown size={16}/></button>}{!list.length&&<div className="emptyDraft"><Search/><h4>No matching exercises</h4><p>Try a different search or body area.</p><button onClick={resetFilters}>Clear filters</button></div>}</section></>}
 
-    <section className="panel exercisePickerPanel">{substitutionIndex!==null&&<div className="status">Choose a replacement for {selected[substitutionIndex]?.name}.<button className="textButton" onClick={()=>{setSubstitutionIndex(null);openWorkspace('review')}}>Cancel substitution</button></div>}<div className="row between"><div className="builderStepTitle"><span className="stepNumber">2</span><div><h3>Select Exercises</h3><p>{matches.length} movements · preview before adding</p></div></div><span className="draftCount">{selected.length} in draft</span></div><div className="exercisePickerList">{list.map(ex=><div className={`exercisePickerRow ${selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))?'isAdded':''}`} key={ex.exercise_id}><div className="exerciseThumb"><Thumb e={ex}/></div><div className="exercisePickerCopy"><b>{titleCase(ex.name)}</b><span>{[ex.target,...(ex.secondary_muscles||[]).slice(0,2)].filter(Boolean).map(titleCase).join(' · ')}</span></div><button className="previewButton" onClick={()=>setPreviewing(ex)}><Eye size={17}/>Preview</button><button className="addButton" aria-label={`${selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))?'Added':'Add'} ${titleCase(ex.name)}`} disabled={selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))} onClick={()=>addExercise(ex)}>{selected.some(item=>(item.exercise_id===ex.exercise_id||ex.previousIds?.includes(item.exercise_id)))?<><CheckCircle2 size={18}/>Added</>:<><Plus size={18}/>Add</>}</button></div>)}</div>{matches.length>list.length&&<button className="loadMore" onClick={()=>setVisibleCount(n=>n+40)}>Show more exercises ({matches.length-list.length} remaining)<ChevronDown size={16}/></button>}{!list.length&&<div className="emptyDraft"><Search/><h4>No matching exercises</h4><p>Try a different search or body area.</p><button onClick={()=>{setBody('full body');setMuscle('all');setEquipment('all');setQ('');discovery.set(defaults);limitKit(false)}}>Clear filters</button></div>}</section></>}
-
-    {workspace==='review'&&<section className="panel draftWorkoutPanel"><div className="row between"><div className="builderStepTitle"><span className="stepNumber">3</span><div><h3>Your session</h3><p>{selected.length} exercises · {totalSets} total sets</p></div></div>{selected.length>0&&<button className="textButton" onClick={()=>setSelected([])}><Trash2 size={16}/>Clear all</button>}</div>{selected.length===0?<div className="emptyDraft"><ListChecks/><h4>Your draft is empty</h4><p>Find a movement, watch the demo, then add it here.</p></div>:<div className="draftExerciseList">{selected.map((item,index)=>{const detail=detailedExercise(item);return <div className="draftExerciseRow" key={`${item.exercise_id}-${index}`}><div className="dragHandle"><GripVertical/><span>{index+1}</span></div><div className="draftMain"><b>{item.name}</b><span>{detail?[detail.target,...(detail.secondary_muscles||[]).slice(0,2)].filter(Boolean).map(titleCase).join(' · '):'Assigned exercise'}</span><div className="draftFields"><label>Sets<input type="number" inputMode="numeric" min="1" value={item.planned_sets||3} onChange={e=>updateSelected(index,'planned_sets',e.target.value)}/></label><label>Reps<input inputMode="numeric" value={item.planned_reps||''} onChange={e=>updateSelected(index,'planned_reps',e.target.value)}/></label><label>Weight<input inputMode="decimal" value={item.planned_weight||''} onChange={e=>updateSelected(index,'planned_weight',e.target.value)}/></label></div></div><div className="draftActions"><button aria-label={`Substitute ${item.name}`} onClick={()=>{setSubstitutionIndex(index);discovery.set(defaults);if(sessionType==='Home')limitKit(true);setBody('full body');setMuscle('all');setEquipment('all');setQ('');openWorkspace('build')}}><RefreshCw/></button><button aria-label={`Preview ${item.name}`} onClick={()=>detail&&setPreviewing(detail)} disabled={!detail}><Eye/></button><button aria-label={`Move ${item.name} up`} onClick={()=>moveExercise(index,-1)} disabled={index===0}><ArrowUp/></button><button aria-label={`Move ${item.name} down`} onClick={()=>moveExercise(index,1)} disabled={index===selected.length-1}><ArrowDown/></button><button className="dangerIcon" aria-label={`Remove ${item.name}`} onClick={()=>{setSelected(selected.filter((_,i)=>i!==index));notify(`${item.name} removed`)}}><Trash2/></button></div></div>})}</div>}
-      <div className="draftFooter"><div className="draftStats"><span><Clock/>~{Math.max(15,selected.length*8)} min</span><span><Dumbbell/>{selected.length} exercises</span><span><ListChecks/>{totalSets} sets</span></div><button className="primary saveWorkoutButton" onClick={savePlan} disabled={!selected.length||saving}><Save/>{saving?'Saving…':editingPlanId?'Update workout':'Save workout'}<ChevronRight/></button></div><button className="secondaryWide" onClick={()=>openWorkspace('build')}><Plus size={18}/>Add more exercises</button>{editingPlanId&&<button className="secondaryWide" onClick={resetDraft}>Start a new workout</button>}{builderStatus&&<div className="status" role="status">{builderStatus}</div>}</section>}
+    {workspace==='review'&&<section className="panel draftWorkoutPanel"><div className="row between"><div className="builderStepTitle"><span className="stepNumber">3</span><div><h3>Your session</h3><p>{selected.length} exercise{selected.length===1?'':'s'} · {totalSets} total sets</p></div></div>{selected.length>0&&<button className="textButton" onClick={()=>setSelected([])}><Trash2 size={16}/>Clear all</button>}</div>{selected.length===0?<div className="emptyDraft"><ListChecks/><h4>Your draft is empty</h4><p>Find a movement, watch the demo, then add it here.</p></div>:<div className="draftExerciseList">{selected.map((item,index)=>{const detail=detailedExercise(item);return <div className="draftExerciseRow" key={`${item.exercise_id}-${index}`}><div className="dragHandle"><GripVertical/><span>{index+1}</span>{detail&&<Thumb e={detail}/>}</div><div className="draftMain"><b>{item.name}</b><span>{detail?[detail.target,...(detail.secondary_muscles||[]).slice(0,2)].filter(Boolean).map(titleCase).join(' · '):'Assigned exercise'}</span><div className="draftFields"><label>Sets<input type="number" inputMode="numeric" min="1" value={item.planned_sets||3} onChange={e=>updateSelected(index,'planned_sets',e.target.value)}/></label><label>Reps / time<input inputMode="text" value={item.planned_reps||''} onChange={e=>updateSelected(index,'planned_reps',e.target.value)}/></label><label>Weight<input inputMode="decimal" value={item.planned_weight||''} onChange={e=>updateSelected(index,'planned_weight',e.target.value)}/></label></div><label className="note6">Rest &amp; cues<input value={item.notes||''} placeholder="Rest 60 s · breathing or skill cues" onChange={e=>updateSelected(index,'notes',e.target.value)}/></label></div><div className="draftActions"><button aria-label={`Substitute ${item.name}`} onClick={()=>{setSubstitutionIndex(index);choose('All');discovery.set(defaults);if(sessionType==='Home')limitKit(true);setBody('full body');setMuscle('all');setEquipment('all');setQ('');openWorkspace('build')}}><RefreshCw/></button><button aria-label={`Preview ${item.name}`} onClick={()=>detail&&setPreviewing(detail)} disabled={!detail}><Eye/></button><button aria-label={`Move ${item.name} up`} onClick={()=>moveExercise(index,-1)} disabled={index===0}><ArrowUp/></button><button aria-label={`Move ${item.name} down`} onClick={()=>moveExercise(index,1)} disabled={index===selected.length-1}><ArrowDown/></button><button className="dangerIcon" aria-label={`Remove ${item.name}`} onClick={()=>{setSelected(selected.filter((_,i)=>i!==index));notify(`${item.name} removed`)}}><Trash2/></button></div></div>})}</div>}
+      <div className="draftFooter"><div className="draftStats"><span><Clock/>~{Math.max(15,selected.length*8)} min</span><span><Dumbbell/>{selected.length} exercise{selected.length===1?'':'s'}</span><span><ListChecks/>{totalSets} sets</span></div><button className="primary saveWorkoutButton" onClick={savePlan} disabled={!selected.length||saving}><Save/>{saving?'Saving…':editingPlanId?'Update workout':'Save workout'}<ChevronRight/></button></div><button className="secondaryWide" onClick={()=>openWorkspace('build')}><Plus size={18}/>Add more exercises</button>{editingPlanId&&<button className="secondaryWide" onClick={resetDraft}>Start a new workout</button>}{builderStatus&&<div className="status" role="status">{builderStatus}</div>}</section>}
 
     {workspace==='saved'&&<section className="panel savedWorkoutsPanel"><div className="row between"><div><span className="eyebrow">Your library</span><h3>Saved Workouts</h3></div><div className="scheduleInputs"><input type="date" value={scheduleDate} onChange={e=>setScheduleDate(e.target.value)}/><input type="time" value={scheduleTime} onChange={e=>setScheduleTime(e.target.value)}/></div></div>{visibleSavedPlans.length===0?<p className="muted">No saved workouts available yet.</p>:<div className="savedWorkoutGrid">{visibleSavedPlans.map(plan=><article className="savedWorkoutCard" key={plan.id}><div><span className={classNameForType(plan.session_type||'Gym')}>{plan.session_type||'Gym'}</span><h4>{plan.name}</h4><p>{plan.focus}</p><em>{plan.exercises.length} exercises</em></div><div className="savedWorkoutActions"><button onClick={()=>currentUser.role==='athlete'&&!ownsPlan(plan)?createProfileCopy(plan):editPlan(plan)}><Edit3/>{currentUser.role==='athlete'&&!ownsPlan(plan)?'Customise a copy':'View / edit'}</button>{currentUser.role==='athlete'&&<button onClick={()=>createProfileCopy(plan)}><Plus/>Make my copy</button>}<button className="primary" disabled={scheduling} onClick={()=>addToMyCalendar(plan)}><CalendarDays/>Add to calendar</button>{(currentUser.role!=='athlete'||ownsPlan(plan))&&<button className="dangerIcon" aria-label={`Delete ${plan.name}`} onClick={()=>deletePlan(plan)}><Trash2/></button>}</div></article>)}</div>}</section>}
     {workspace==='build'&&selected.length>0&&<div className="builderDock"><details><summary aria-label="Show selected exercises"><b>{selected.length} {selected.length===1?'exercise':'exercises'}</b><span>{totalSets} sets · View list ▴</span></summary><ol>{selected.map((row,i)=><li key={row.exercise_id+i}>{row.name} · {row.planned_sets} sets</li>)}</ol></details><button className="primary" disabled={!selected.length} onClick={()=>openWorkspace('review')}>Review workout<ArrowRight size={18}/></button></div>}
 
-    {previewing&&<ExercisePreviewSheet replacing={!!source} similar={()=>{discovery.set({...defaults,similar:previewing.target||''});setBody('full body');setMuscle('all');setEquipment('all');setQ('');setPreviewing(null)}} exercise={previewing} onClose={()=>setPreviewing(null)} isAdded={selected.some(item=>(item.exercise_id===previewing.exercise_id||previewing.previousIds?.includes(item.exercise_id)))} onAdd={()=>{addExercise(previewing);setPreviewing(null)}}/>}
+    {previewing&&<ExercisePreviewSheet replacing={!!source} similar={()=>{choose("All");discovery.set({...defaults,similar:previewing.target||''});setBody('full body');setMuscle('all');setEquipment('all');setQ('');setPreviewing(null)}} exercise={previewing} onClose={()=>setPreviewing(null)} isAdded={selected.some(item=>(item.exercise_id===previewing.exercise_id||previewing.previousIds?.includes(item.exercise_id)))} onAdd={()=>{addExercise(previewing);setPreviewing(null)}}/>}
   </div>
 }
 
@@ -1361,8 +1391,9 @@ function Admin({profile,events,setEvents,plans,setPlans,logs,setLogs,exercises,s
 
 function AdminFocusManager({value,setValue}:{value:string;setValue:(v:string)=>void}){
   const [draft,setDraft]=useState(value); const [status,setStatus]=useState('');
+  useEffect(()=>setDraft(value),[value]);
   async function save(){const ok=await saveRemoteSetting('dashboard_focus_text',draft);if(!ok){setStatus('Focus text was not saved. Check the connection and retry.');return;}setValue(draft);setStorage('bbb_dashboard_focus',draft);setStatus('Focus text saved to cloud.');}
-  return <section className="panel"><h3>Dashboard Focus Text</h3><p className="muted">Change the text in the Today’s Focus box on the athlete dashboard without redeploying.</p><label>Focus Message<textarea value={draft} onChange={e=>setDraft(e.target.value)}/></label><div className="formActions"><button className="primary" onClick={save}><Save size={16}/>Save focus text</button></div>{status && <div className="status">{status}</div>}</section>
+  return <section className="panel"><h3>Dashboard Focus Text</h3><p className="muted">Change the text in the Today’s Focus box on the athlete dashboard without redeploying. Leave it blank to hide the panel.</p><label>Focus Message<textarea value={draft} onChange={e=>setDraft(e.target.value)}/></label><div className="formActions"><button className="primary" onClick={save}><Save size={16}/>Save focus text</button></div>{status && <div className="status">{status}</div>}</section>
 }
 
 function AdminAthleteProfile({events,logs,metrics,athletes,users}:{events:CalendarEvent[];logs:WorkoutLog[];metrics:AthleteMetric[];athletes:AthleteProfile[];users:AppUser[]}){

@@ -57,6 +57,7 @@ export function candidates(
   brief: string,
   exercises: Exercise[],
   inventory: string[],
+  discipline?: (item: Exercise) => boolean,
 ) {
   const q = clean(brief);
   const negative = Array.from(
@@ -140,7 +141,12 @@ export function candidates(
               : /fight conditioning|bag round|shadowboxing/.test(q)
                 ? "Fight conditioning"
                 : "";
-  const broad = has(positive, "upper body|lower body|full body");
+  const broad =
+    has(
+      positive,
+      "upper body|lower body|full body|body ?weight|no equipment|landmine|workout|session|strength|training",
+    ) && !targets.length;
+  const explicitTargets = targets.slice();
   if (!targets.length && requested.length && !broad && !goal && !combat) {
     const implicit: Record<string, string[]> = {
       "punch bag": ["cardio"],
@@ -176,6 +182,7 @@ export function candidates(
       targets = ["chest", "back", "shoulders", "biceps", "triceps"];
     else if (has(q, "lower body")) targets = ["legs"];
     else if (
+      broad ||
       has(
         q,
         "full body|whole body|strength|muscle|workout|conditioning|session|training",
@@ -183,7 +190,7 @@ export function candidates(
     )
       targets = ["legs", "chest", "back", "core", "shoulders"];
   }
-  targets = [...new Set(targets)];
+  targets = discipline ? [...new Set(explicitTargets)] : [...new Set(targets)];
   const minutes = Number(q.match(/(\d+)\s*(?:min|minute)/)?.[1] || 0);
   const count = Math.min(
     8,
@@ -228,6 +235,7 @@ export function candidates(
     t,
     rows: [] as { e: Exercise; score: number; pattern: string }[],
   }));
+  const disciplineRows: Exercise[] = [];
   const seen = new Set<string>();
   for (const e of exercises) {
     if (e.duplicateOf || e.archived || e.is_archived || !e.exercise_id)
@@ -236,12 +244,27 @@ export function candidates(
       gear = equipment(e);
     if (
       !fits(e, inventory) ||
+      (/no equipment|away from home/.test(q) &&
+        toolsFor(e).some((k) => k !== "body weight")) ||
       exclude.some((k) => toolsFor(e).includes(k)) ||
       (only &&
         requested.length &&
         !matchKeys.some((k) => toolsFor(e).includes(k)))
     )
       continue;
+    if (discipline) {
+      if (
+        discipline(e) &&
+        !excludedMoves.some((m) => name.includes(m)) &&
+        (!targets.length ||
+          targets.some((t) =>
+            has(clean(e.target || e.body_part), muscles[t]),
+          )) &&
+        (!requested.length || matchKeys.some((k) => toolsFor(e).includes(k)))
+      )
+        disciplineRows.push(e);
+      continue;
+    }
     if (
       /jump lunges|jump squat|opener|chair|wall|bridge chest|glute bridge chest|cobra|balance|yoga|asana|\(bench\)|alternate arm|goddess|standing split|hanging|suspension|towel|box |machine assisted|plank to push/.test(
         name,
@@ -365,6 +388,26 @@ export function candidates(
       pool.length,
       ...Array.from(new Set([...priorities, ...pool])).slice(0, 16),
     );
+  if (discipline) {
+    const preferred = [
+      ...targets.map((t) =>
+        disciplineRows.find((e) =>
+          has(clean(e.target || e.body_part), muscles[t]),
+        ),
+      ),
+      ...matchKeys.map((k) =>
+        disciplineRows.find((e) => toolsFor(e).includes(k)),
+      ),
+    ];
+    pool.push(
+      ...Array.from(
+        new Set([
+          ...preferred.filter((e): e is Exercise => !!e),
+          ...disciplineRows,
+        ]),
+      ).slice(0, 32),
+    );
+  }
   const sets = Math.min(
     5,
     Math.max(
@@ -387,9 +430,12 @@ export function candidates(
     matchKeys,
     missing: [
       ...groups
-        .filter(
-          (g) =>
-            !g.rows.length && !(broad && groups.some((h) => h.rows.length)),
+        .filter((g) =>
+          discipline
+            ? !pool.some((e) =>
+                has(clean(e.target || e.body_part), muscles[g.t]),
+              )
+            : !g.rows.length && !(broad && groups.some((h) => h.rows.length)),
         )
         .map((g) => g.t),
       ...matchKeys.filter((k) => !pool.some((e) => toolsFor(e).includes(k))),

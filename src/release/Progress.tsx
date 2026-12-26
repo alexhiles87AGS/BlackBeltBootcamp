@@ -29,13 +29,15 @@ export function Progress56({children}:{children:React.ReactNode}){
  const delta=(n:number,b:number)=>n==null||b==null?'—':b?((n-b>0?'+':'')+Math.round((n/b-1)*100)+'%'):n?'New':'—'
  const view=rows.find(r=>r.id===picked)
  return <><section className="panel r56">
- <nav>{['Overview','Strength','Outdoor','Combat','Recovery'].map(k=><button key={k} aria-pressed={tab===k} onClick={()=>select(k)}>{k}</button>)}</nav>
- <header><select aria-label="Progress period" value={range} onChange={e=>{period(+e.target.value);inspect(-1)}}>{[7,30,90,365,0].map(n=><option key={n} value={n}>{n?n+' days':'All time'}</option>)}</select>{units.toggle}</header>
+ <div className="two6"><select aria-label="Progress view" value={tab} onChange={e=>select(e.target.value)}>{['Overview','Strength','Outdoor','Combat','Recovery'].map(k=><option key={k}>{k}</option>)}</select>
+ <select aria-label="Progress period" value={range} onChange={e=>{period(+e.target.value);inspect(-1)}}>{[7,30,90,365,0].map(n=><option key={n} value={n}>{n?'Last '+n+' days':'All time'}</option>)}</select></div>
+ {['Overview','Strength'].includes(tab)&&<div className="hero6">Strength volume<strong>{Math.round(volume(lifts)).toLocaleString("en-GB")} kg</strong>{done.filter(e=>category(e)==='Strength').length} sessions · {lifts.length} exercises</div>}
  {state&&<p>{state}</p>}
- {tab!=='Outdoor'&&<><Grid data={{...Object.fromEntries(groups.map(k=>[k,done.filter(e=>category(e)===k).length])),...(['Strength','Overview'].includes(tab)?{'Volume (kg)':Math.round(volume(lifts)),'Exercises':lifts.length}:{})}}/>
+ {tab!=='Outdoor'&&<><h3>Sessions by type</h3><Grid data={Object.fromEntries(groups.map(k=>[k,done.filter(e=>category(e)===k).length]))}/>
  {tab!=='Overview'&&done.filter(e=>groups.includes(category(e))).map(e=><p key={e.id}>{e.date} · {e.title}</p>)}</>}
- {['Overview','Outdoor'].includes(tab)&&<>
- <h3>Outdoor performance</h3><nav>{['All',...kinds].map(k=><button key={k} aria-pressed={kind===k} onClick={()=>filter(k)}>{k}</button>)}</nav>
+ {tab==='Overview'&&<button onClick={()=>select('Outdoor')}>Outdoor performance →</button>}
+ {tab==='Outdoor'&&<>
+ <header><h3>Outdoor performance</h3>{units.toggle}</header><nav>{['All',...kinds].map(k=><button key={k} aria-pressed={kind===k} onClick={()=>filter(k)}>{k}</button>)}</nav>
  <Summary rows={matches} units={units}/>
  {!!range&&<details><summary>Compared with the previous {range} days</summary><Grid data={{Distance:delta(t.distance,before.distance),Time:delta(t.seconds,before.seconds),Energy:delta(t.kcal,before.kcal),Pulse:delta(t.hr,before.hr),Pace:delta(t.pace,before.pace),Activities:delta(t.count,before.count)}}/></details>}
  <header><h4>Trend</h4><select aria-label="Chart metric" value={metric} onChange={e=>choose(e.target.value)}>{['Distance','Active minutes','Calories','Run pace','Heart rate','Cumulative','Activities'].map(m=><option key={m}>{m}</option>)}</select></header>
@@ -62,7 +64,7 @@ export function Weekly(){
  return {done,missed,n,acts,t:totals(acts),percent:n?Math.round(100*(n-missed.length)/n)+'%':'—'}
  }
  const w=week(start),prev=week(shift(start,-7))
- return <details open><summary>Weekly report · {start} – {shift(start,6)}</summary>
+ return <details><summary>Weekly report · {start} – {shift(start,6)}</summary>
  {admin&&<select aria-label="Report athlete" value={who} onChange={e=>set(e.target.value)}><option value={self}>Myself</option>{roster.filter(a=>a.id!==self).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>}
  <header><button onClick={()=>move(offset-1)}>‹ Previous</button><button disabled={!offset} onClick={()=>move(offset+1)}>Next ›</button></header>
  {who!==self&&<small>Training diary and outdoor summaries</small>}
@@ -84,7 +86,7 @@ export function Journal(){
  <label>Study link<select name="lesson"><option value="">None</option>{lessons.map(l=><option key={l[2]} value={l[2]}>{l[1]}</option>)}</select></label><button>Save journal entry</button></form></details>}
  {items.filter(i=>i.kind==='journal'&&i.athlete===who).sort((a,b)=>b.payload.date.localeCompare(a.payload.date)).map(i=><details key={i.id}><summary>{i.payload.date} · {i.payload.Techniques}</summary>
  {Object.entries(i.payload).filter(([k,v])=>v&&!['date','lesson'].includes(k)).map(([k,v])=><p key={k}><b>{k}</b> · {String(v)}</p>)}
- {lessons.filter(l=>l[2]===i.payload.lesson).map(l=>l[0]==="Reflection"?<p key={l[2]}>{l[3]}</p>:<a key={l[2]} href={'https://www.grapplearts.com/'+l[2]+'/'} target="_blank" rel="noreferrer">{l[1]} ↗</a>)}
+ {lessons.filter(l=>l[2]===i.payload.lesson).map(l=>l[0]==="Reflection"?<p key={l[2]}>{l[3]}</p>:<a key={l[2]} href={'https://www.youtube.com/watch?v='+l[5]} target="_blank" rel="noreferrer">{l[1]} ↗</a>)}
  {items.filter(f=>f.kind==='feedback'&&f.athlete===who&&f.payload.entry===i.id).map(f=><p key={f.id}>Coach · {f.payload.note}</p>)}
  {admin&&<form onSubmit={e=>{e.preventDefault();save({athlete:who,id:crypto.randomUUID(),kind:'feedback',payload:{entry:i.id,note:new FormData(e.currentTarget).get('note')}});e.currentTarget.reset()}}><input name="note" placeholder="Coach feedback" required/><button>Send feedback</button></form>}
  {who===self&&<button onClick={()=>remove(i)}>Delete entry</button>}</details>)}

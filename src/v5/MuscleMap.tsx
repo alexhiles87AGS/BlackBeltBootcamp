@@ -19,10 +19,12 @@ const back = {
   Hamstrings: "M40 126 Q50 132 59 127 L54 165 42 166Z",
 };
 export function MuscleMap({
+  browse=false,
   zones,
   selected,
   pick,
 }: {
+  browse?:boolean;
   zones: { label: string; age: number | null }[];
   selected: string;
   pick: (label: string) => void;
@@ -57,7 +59,7 @@ export function MuscleMap({
                       d={path}
                       onClick={() => pick(label)}
                       style={{ cursor: "pointer" }}
-                      fill={
+                      fill={browse?"#a51d41":
                         age == null
                           ? "currentColor"
                           : age < 2
@@ -66,7 +68,7 @@ export function MuscleMap({
                               ? "#de8858"
                               : "#77879f"
                       }
-                      opacity={
+                      opacity={browse?.78:
                         selected === label
                           ? 1
                           : selected?.length
@@ -94,7 +96,7 @@ export function MuscleMap({
           </g>
         ))}
       </svg>
-      <small>Red · 0–1 days　Amber · 2–3　Slate · 4+　Faint · no log</small>
+      {browse?<small>Tap a region or select a muscle below.</small>:<small>Red · 0–1 days　Amber · 2–3　Slate · 4+　Faint · no log</small>}
     </div>
   );
 }
