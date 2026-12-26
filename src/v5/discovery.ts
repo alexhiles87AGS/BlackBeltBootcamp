@@ -28,6 +28,12 @@ export async function readCatalogue(client: any, active: () => boolean) {
   return { data: active() ? all : null, error: null };
 }
 const renames: Record<string, string> = {
+  "0042": "Barbell bench press",
+  "0046": "Dumbbell bench press",
+  "0047": "Decline dumbbell bench press",
+  "0048": "Incline dumbbell bench press",
+  "0043": "Incline barbell bench press",
+  "0013": "Close-grip barbell bench press",
   "0241": "Mini band squat – band above knees",
   "0061": "Straight leg cable glute kickback",
   "0154": "Close grip EZ bar curl",
@@ -158,7 +164,18 @@ export const norm = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
-export function catalogue(base: Exercise[]) {
+// Older imports store the step array as text or keep it in a separate table.
+// The built-in steps are only for the exact original ID and movement name.
+export function instructionsFor(value: unknown): string[] {
+  if (typeof value === "string") {
+    try { value = JSON.parse(value); }
+    catch { value = (value as string).split(/\r?\n/); }
+  }
+  return Array.isArray(value) ? value.filter(x => typeof x === "string" && x.trim()).map(x => x.trim()) : [];
+}
+
+export function catalogue(base: Exercise[], bundled: Exercise[] = []) {
+  const original = new Map(bundled.map(e => [e.exercise_id, e]));
   const map = new Map<string, Exercise>();
   const byName = new Map<string, Exercise>();
   const ids = new Set(base.map((e) => e.exercise_id));
@@ -169,8 +186,12 @@ export function catalogue(base: Exercise[]) {
       continue;
     if (ids.has(id) && !baseSet.has(raw)) continue;
     const name = renames[id] || raw.name;
+    const steps = instructionsFor(raw.instructions);
+    const fallback = original.get(id);
     const e: Exercise = {
       ...raw,
+      instructions: steps.length || !fallback || norm(fallback.name) !== norm(raw.name)
+        ? steps : instructionsFor(fallback.instructions),
       created_at: raw.created_at || (!baseSet.has(raw) ? "2026-12-24" : undefined),
       name,
       aliases: name === raw.name ? [] : [raw.name],
@@ -218,8 +239,13 @@ export function catalogue(base: Exercise[]) {
   }
   function merge(first: Exercise, other: Exercise) {
     if (other === first || first.duplicateOf || other.duplicateOf) return;
+    // Preserve the entire family when a previously merged row becomes an alias.
+    for (const id of other.previousIds || []) {
+      const member = map.get(id);
+      if (member?.duplicateOf === other.exercise_id) member.duplicateOf = first.exercise_id;
+    }
     other.duplicateOf = first.exercise_id;
-    first.previousIds = [...(first.previousIds || []), other.exercise_id];
+    first.previousIds = [...(first.previousIds || []), other.exercise_id, ...(other.previousIds || [])];
     first.aliases = [...first.aliases, other.name, ...other.aliases];
   }
   for (const group of aliases) {
@@ -243,6 +269,23 @@ export function catalogue(base: Exercise[]) {
       demos[0] ||
       records[0];
     for (const e of records) merge(best, e);
+  }
+  // Reviewed against the original descriptions, steps and equipment. Keep
+  // alternate IDs resolvable so saved workouts and historical logs still work.
+  for (const [id, name, alias, aliasName] of [
+    ["1352", "bicycle crunch", "0135", "bicycle crunches"],
+    ["1339", "treadmill run", "0078", "run on treadmill"],
+    ["1340", "treadmill walk", "0086", "walk on treadmill"],
+    ["0083", "stepmill machine", "0082", "stepmill machine version 1"],
+    ["1435", "weighted russian twist", "0007", "russian twist weighted"],
+    ["0081", "step-ups (weighted)", "0284", "weighted step-up"],
+    ["0236", "resistance band push-up", "0008", "band pushups"],
+    ["0783", "child's pose", "0391", "child pose"],
+    ["0125", "standard crunch", "1279", "crunches"],
+  ]) {
+    const preferred = map.get(id), other = map.get(alias);
+    if (preferred && other && norm(preferred.name) === norm(name) && norm(other.name) === norm(aliasName))
+      merge(preferred, other);
   }
   const pec = map.get("0051") || map.get("0232");
   if (pec && map.has("home-v5-pec-deck"))

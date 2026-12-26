@@ -5,7 +5,7 @@ import ts from 'typescript';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);const modules=new Map();let checks=0;
 const memory=new Map();const localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
-function load(path){if(modules.has(path))return modules.get(path);const out={};modules.set(path,out);const js=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;const relative=(specifier)=>specifier.endsWith('.json')?{default:JSON.parse(fs.readFileSync('src/data/'+specifier.split('/').pop(),'utf8'))}:specifier==='./inventory'?load('src/v5/inventory.ts'):specifier==='../services/domain'?load('src/services/domain.ts'):specifier==='./cache'||specifier==='../services/cache'?load('src/services/cache.ts'):require(specifier);vm.runInNewContext(`(function(exports,require){${js}\n})`,{localStorage,window:{dispatchEvent(){}},CustomEvent:class{},console,Date,Map,Set,Object,JSON,setTimeout,clearTimeout})(out,relative);return out;}
+function load(path){if(modules.has(path))return modules.get(path);const out={};modules.set(path,out);const js=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;const relative=(specifier)=>specifier.endsWith('.json')?{default:JSON.parse(fs.readFileSync('src/data/'+specifier.split('/').pop(),'utf8'))}:specifier==='./discovery'?load('src/v5/discovery.ts'):specifier==='./inventory'?load('src/v5/inventory.ts'):specifier==='../services/domain'?load('src/services/domain.ts'):specifier==='./cache'||specifier==='../services/cache'?load('src/services/cache.ts'):require(specifier);vm.runInNewContext(`(function(exports,require){${js}\n})`,{localStorage,window:{dispatchEvent(){}},CustomEvent:class{},console,Date,Map,Set,Object,JSON,setTimeout,clearTimeout})(out,relative);return out;}
 const check=(a,b)=>{assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));checks++};
 
 {
@@ -82,7 +82,44 @@ const stock=inv.homeKit
 const disc=load('src/v5/discovery.ts')
 const cat=disc.catalogue(library),visible=cat.filter(e=>!e.duplicateOf), pack=visible.filter(e=>e.exercise_id.startsWith('bb2-'))
 console.log('discovery stats',cat.length,visible.length,pack.length,pack.filter(e=>inv.fits(e,stock)).length)
-check(cat.length-visible.length,199)
+check(cat.length-visible.length,208)
+for(const item of cat.filter(e=>e.duplicateOf)){
+ const preferred=visible.find(e=>e.exercise_id===item.duplicateOf);
+ assert.ok(preferred?.previousIds.includes(item.exercise_id))
+}
+check(cat.find(e=>e.exercise_id==="1647").duplicateOf,"0236")
+check(disc.fresh(cat.find(e=>e.exercise_id==="0236"),new Map([["1647","2026-12-25"]]),"2026-12-18"),false)
+check(disc.instructionsFor('[]'),[])
+check(disc.instructionsFor('[" Step one "]'),["Step one"])
+const sample=library[0]
+const fallback=(name)=>disc.catalogue([{...sample,name,instructions:null}],library)[0].instructions
+check(fallback(sample.name),sample.instructions.map(x=>x.trim()))
+check(fallback("Different exercise"),[])
+const {parseRelease,overlay}=load('src/v5/privateLibrary.ts')
+const demo={id:'0054',name:'Barbell back squat',file:'v1/squat.mp4',description:'Example.',instructions:['Example'],tips:[]}
+const addition={...demo,id:'ea-fresh',name:'A new movement',add:{target:'quads',body:'upper legs',tools:['body weight'],category:'strength'}}
+const makeRelease=(...entries)=>parseRelease({version:1,entries})
+assert.throws(()=>makeRelease({...demo,file:'../public.mp4'}))
+assert.throws(()=>makeRelease({...demo,file:'https://bad.example/test.mp4'}))
+assert.throws(()=>makeRelease(demo,demo))
+assert.throws(()=>makeRelease({...addition,add:{...addition.add,tools:['unknown']}}))
+const proposed=overlay(cat,makeRelease(demo,addition))
+check(proposed.length,cat.length+1)
+check(proposed.find(e=>e.exercise_id==='0243').video_url,"private-demo:v1/squat.mp4")
+check(proposed.find(e=>e.exercise_id==='0054').instructions,['Example'])
+check(proposed.find(e=>e.exercise_id==='0243').exercise_id,'0243')
+check(cat.find(e=>e.exercise_id==='0054').video_url?.startsWith('private-demo:')||false,false)
+check(overlay(cat,makeRelease({...addition,name:'Barbell back squat'})).length,cat.length)
+check(overlay(cat,makeRelease({...demo,name:'Wrong movement'})).find(e=>e.exercise_id==='0054').video_url,cat.find(e=>e.exercise_id==='0054').video_url)
+const {replacements}=load('src/v5/replacements.ts')
+const bench={exercise_id:'bb',name:'Barbell bench press',target:'chest',equipment:'barbell'}
+const swap={...bench,exercise_id:'db',name:'Dumbbell bench press',target:'pectorals',equipment:'dumbbell',previousIds:['old-db']}
+const alt={...swap,exercise_id:'alt',name:'Incline dumbbell bench press',previousIds:[]}
+const others=[bench,swap,alt,{...swap,exercise_id:'hard',difficulty:'advanced'},{...swap,exercise_id:'fly',name:'Chest fly'},{...swap,exercise_id:'deleted',archived:true}]
+check(replacements(bench,others,[bench],[{exercise_id:'old-db',date:'2026-12-24',completed:true}],stock,true).map(x=>x.exercise.exercise_id),['alt','db'])
+check(replacements(bench,others,[bench,{exercise_id:'old-db'}],[],stock,true).map(x=>x.exercise.exercise_id),['alt'])
+check(replacements(bench,others,[bench],[],['body weight'],true),[])
+check(replacements(bench,visible,[],[],stock,true).some(x=>x.exercise.exercise_id==='0046'),true)
 check(visible.filter(e=>e.name.toLowerCase()==='barbell back squat').length,1)
 check(cat.find(e=>e.exercise_id==='0243').duplicateOf,'0054')
 check(visible.filter(e=>/wall plank –/.test(e.name.toLowerCase())).length,2)

@@ -61,3 +61,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.swapChoices > div {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.swapChoices > div + div {border-top:1px solid #dbe1e8}
+.swapChoices button {min-height:44px;padding:10px;border-radius:10px}
+.swapChoices .swapPreview {display:grid;gap:3px;text-align:left;flex:1;min-width:0;background:none;color:inherit;padding-left:0;overflow-wrap:anywhere}
+.swapChoices small {font-size:12px;line-height:1.45;font-weight:450}

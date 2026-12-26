@@ -56,6 +56,7 @@ export type Exercise = {
   has_video?: boolean;
   is_archived?: boolean;
   archived?: boolean;
+  coachingTips?: string[];
   instructions?: string[];
 };
 

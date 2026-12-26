@@ -1,4 +1,6 @@
-import { useState, useMemo } from "react";
+import { supabase } from "../supabaseClient";
+import { mediaBucket, validFile } from "./privateLibrary";
+import { useState, useMemo, useEffect } from "react";
 import { Dumbbell, PlayCircle } from "lucide-react";
 import type { Exercise, WorkoutLog } from "../types";
 import { groups, toolsFor, label } from "./inventory";
@@ -122,11 +124,38 @@ export function KitNote({ e }: { e: Exercise }) {
     </div>
   );
 }
+export function CoachingTips({e}: {e: Exercise}) {
+  return e.coachingTips?.length ? <details><summary>Coaching cues</summary>
+    <ul>{e.coachingTips.map((cue,i)=><li key={i}>{cue}</li>)}</ul>
+  </details> : null;
+}
+
+function PrivateDemo({file,title}: {file:string;title:string}) {
+  const [src,setSrc]=useState("");
+  const [failed,fail]=useState(false);
+  const [attempt,retry]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    if(!validFile(file) || !supabase){fail(true);return;}
+    supabase.storage.from(mediaBucket).createSignedUrl(file,900)
+      .then(({data,error})=>{
+        if (!active) return;
+        if(error || !data?.signedUrl)fail(true);else setSrc(data.signedUrl);
+      }).catch(()=>{if(active)fail(true)});
+    return ()=>{active=false};
+  },[file,attempt]);
+  if(failed)return <div role="status">Demo unavailable. <button onClick={()=>{
+    setSrc("");fail(false);retry(x=>x+1);
+  }}>Retry</button></div>;
+  return src ? <video src={src} aria-label={title} controls muted playsInline loop
+     preload="metadata" onError={()=>fail(true)} /> : <span role="status">Loading demo…</span>;
+}
 export function Demo({ url, title }: { url: string; title: string }) {
   const id = url.match(
     /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})(?:[?&#].*)?$/,
   )?.[1];
   const [error, fail] = useState(false);
+  if (url.startsWith("private-demo:")) return <PrivateDemo key={url} file={url.slice(13)} title={title}/>;
   if (id)
     return (
       <div className="linkedDemo">
