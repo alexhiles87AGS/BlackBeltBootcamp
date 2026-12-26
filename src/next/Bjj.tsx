@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { storage, setStorage } from "../services/cache";
-const lessons = [
+export const lessons = [
   [
     "Escapes",
     "Timing a pin escape",
@@ -37,6 +37,10 @@ const lessons = [
     "getting-back-to-feet-bjj",
     "When does the player choose to stand?",
   ],
+  ["Reflection","Review a round","journal-round","Recall the first exchange. What position did you want and what changed your plan? Write one adjustment for your next coached round."],
+  ["Reflection","Recognise transitions","journal-transition","Sketch the positions you moved through. Mark where you lost control and ask your coach which cue you missed."],
+  ["Reflection","Compare two attempts","journal-attempt","Choose a technique you practised twice. Describe what your partner did differently and which response you want to rehearse."],
+  ["Reflection","Prepare for class","journal-prepare","Read your last two journal entries. Find one recurring problem and turn it into a specific question for your coach."],
 ];
 export function Bjj() {
   const [filter, pick] = useState("All");
@@ -46,7 +50,7 @@ export function Bjj() {
       <section className="tile5">
         <h3>BJJ study room</h3>
         <p>
-          {seen.length} of {lessons.length} reviewed · saved on this device
+          {seen.length} of {lessons.length} reviewed
         </p>
         <progress value={seen.length} max={lessons.length} />
         <p>
@@ -58,7 +62,7 @@ export function Bjj() {
           value={filter}
           onChange={(e) => pick(e.target.value)}
         >
-          {["All", "Escapes", "Guard", "To review"].map((f) => (
+          {["All", "Escapes", "Guard", "Reflection", "To review"].map((f) => (
             <option key={f}>{f}</option>
           ))}
         </select>
@@ -76,15 +80,15 @@ export function Bjj() {
               {seen.includes(id) ? "✓ " : ""}
               {title}
             </summary>
-            <small>{topic} · Grapplearts</small>
+            <small>{topic} · {topic==='Reflection'?'BlackBelt':'Grapplearts'}</small>
             <p>{question}</p>
-            <a
+            {topic!=="Reflection"&&<a
               href={"https://www.grapplearts.com/" + id + "/"}
               target="_blank"
               rel="noreferrer"
             >
               Open lesson ↗
-            </a>
+            </a>}
             <button
               aria-pressed={seen.includes(id)}
               onClick={() => {
@@ -93,6 +97,7 @@ export function Bjj() {
                   : [...seen, id];
                 set(next);
                 setStorage("bjjReviewed", next);
+                window.dispatchEvent(new CustomEvent("reviews56",{detail:next}));
               }}
             >
               {seen.includes(id) ? "Review again" : "Mark reviewed"}

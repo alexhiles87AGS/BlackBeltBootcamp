@@ -1,0 +1,25 @@
+.r56{--ink56:#831738;display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;text-align:left}
+.r56 header,.r56 nav,.r56 .record56{position:static;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:transparent;box-shadow:none;width:auto;height:auto;padding:0;color:inherit}
+.r56 nav{justify-content:flex-start}
+.r56 button,.r56 input,.r56 select{min-height:42px;max-width:100%;min-width:0;border:1px solid #e4dce0;border-radius:12px;background:white;color:#341824;padding:9px 12px;font:inherit;font-size:14px}
+.r56 button{font-weight:650;cursor:pointer;width:auto}
+.r56 button[aria-pressed=true],.r56 button.hot5,.r56 form button{background:var(--ink56);color:white}
+.r56 small{display:block;font-size:12px;line-height:1.55;color:#655660}
+.r56 progress{width:100%;height:8px;accent-color:var(--ink56)}
+.r56 details{border-top:1px solid #ecdee4;padding:10px 0}
+.r56 summary{cursor:pointer;font-weight:650;line-height:1.6;padding:6px 0}
+.r56 details[open]>summary{color:var(--ink56);margin-bottom:10px}
+.r56 form,.r56 label{display:grid;gap:8px;min-width:0}
+.r56 label{font-size:13px;font-weight:600}
+.grid56,.awards56{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:8px}
+.grid56>div,.awards56>div,.win56{padding:12px;border-radius:14px;background:#f8f5f6}
+.grid56 strong{font-size:19px;font-variant-numeric:tabular-nums}
+.r56 .win56{background:#fff4d9;color:#664617;animation:win56 .4s ease-out}
+.bars56{display:flex;gap:4px;height:130px;align-items:stretch}
+.bars56 button{flex:1;display:flex;align-items:end;padding:0;background:#f8f5f6;border:none;overflow:hidden}
+.bars56 button[aria-pressed=true]{background:#f7e7ec}
+.bars56 i{display:block;width:100%;background:#c58598;border-radius:6px}
+.bars56 button[aria-pressed=true] i{background:var(--ink56)}
+.r56 .record56{padding:10px 0;border:0;border-bottom:1px solid #eee;border-radius:0}
+@keyframes win56{from{opacity:.25;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.r56 .win56{animation:none}}

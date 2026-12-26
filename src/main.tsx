@@ -1,3 +1,7 @@
+import {Provider as PerformanceProvider,useStore} from './release/Store'
+import {Outdoor,CalendarOutdoor} from './release/Outdoor'
+import {Progress56,Journal as BjjJournal} from './release/Progress'
+import {Awards} from './release/Awards'
 import {Shortcuts,WidgetOptions,Running} from "./next/Shortcuts"
 import { Bjj } from "./next/Bjj"
 import { prescription } from "./next/split"
@@ -56,7 +60,7 @@ const NAV: { page: Page; label: string; icon: React.ReactNode; roles?: string[];
   { page: 'builder', label: 'Workout Builder', icon: <Dumbbell size={18}/>, group: 'Training' },
   { page: 'library', label: 'Exercise Library', icon: <Library size={18}/>, group: 'Training' },
   {page:'bjj',label:'BJJ study room',group:'Training',icon:<Shield size={18}/>},
-  {page:'run',label:(window as any).outdoors54?'Outdoor activities':'Running',group:'Training',icon:<Activity size={18}/>},
+  {page:'run',label:"Outdoor activities",group:'Training',icon:<Activity size={18}/>},
   { page: 'fma', label: 'FMA Classes', icon: <Shield size={18}/>, group: 'Training' },
   { page: 'nutrition', label: 'Nutrition', icon: <Utensils size={18}/>, group: 'Progress' },
   { page: 'stats', label: 'Progress', icon: <BarChart3 size={18}/>, group: 'Progress' },
@@ -724,7 +728,7 @@ function App() {
   const activeTitle = page === 'session' ? (activeSession?.class_name || activeSession?.type === 'FMA' ? 'Class Session' : 'Complete Workout') : visibleNav.find(n=>n.page===page)?.label || 'Home';
 
   function guard<T>(setter:React.Dispatch<React.SetStateAction<T>>):React.Dispatch<React.SetStateAction<T>>{const owner=currentUser!.id;return value=>{if(userRef.current?.id===owner)setter(value)}}
-  return <Coaching.Provider value={context}><MusicProvider key={currentUser.id}><div className="appShell v4Shell">
+  return <Coaching.Provider value={context}><PerformanceProvider key={currentUser.id} user={currentUser} roster={roster} diary={events} events={visibleEvents} logs={visibleLogs} badges={liveBadges} stamp={lastSynced}><MusicProvider key={currentUser.id}><div className="appShell v4Shell">
     <header className="topbar v4Topbar">
       <button className="iconButton navTrigger" onClick={()=>setDrawerOpen(true)} aria-label="Open menu" aria-expanded={drawerOpen} aria-controls="app-drawer"><Menu size={25}/></button>
       <button className="topBrand" onClick={()=>{setFinishedSummary(null);go('dashboard')}} aria-label="Go home"><Brand/></button>
@@ -744,7 +748,7 @@ function App() {
       <button className="logoutButton" onClick={handleLogout}><LogOut size={18}/> Sign out</button>
     </aside>
 
-    <main className={`pageFrame v4PageFrame page-${page}`}><Shortcuts key={currentUser.id} profile={currentUser.id} events={visibleEvents} go={go} open={openSession}/>{page==='run'&&<Running/>}<SyncBanner key={"sync:"+currentUser.id}/>{syncIssue&&<div className="status" role="alert">{syncIssue}<button onClick={()=>requestSync('retry')} disabled={syncing}>Retry Sync</button></div>}
+    <main className={`pageFrame v4PageFrame page-${page}`}><Shortcuts key={currentUser.id} profile={currentUser.id} events={visibleEvents} go={go} open={openSession}/>{page==='run'&&<>{!(window as any).outdoors56&&<Running/>}<Outdoor/></>}<SyncBanner key={"sync:"+currentUser.id}/>{syncIssue&&<div className="status" role="alert">{syncIssue}<button onClick={()=>requestSync('retry')} disabled={syncing}>Retry Sync</button></div>}
       {['calendar','today','builder','library','fma'].includes(page)&&<nav className="trainingNav" aria-label="Training tools">{([['calendar','Calendar',CalendarDays],['builder','Builder',Dumbbell],['library','Exercises',Library],['fma','Classes',Shield]] as const).map(([id,label,Icon])=><button key={id} aria-current={page===id?'page':undefined} className={page===id?'active':''} onClick={()=>go(id)}><Icon size={17}/>{label}</button>)}</nav>}
       {page!=='dashboard' && page!=='session' && <PageIntro page={page} title={activeTitle} profile={profile} />}
       {page==='dashboard'&&finishedSummary&&<WorkoutSummary summary={finishedSummary} onDone={()=>setFinishedSummary(null)} onProgress={()=>{setFinishedSummary(null);go('stats');focusLift(finishedSummary.lift||null)}}/>}
@@ -769,27 +773,29 @@ function App() {
       {page==='dashboard'&&!finishedSummary&&!coaching&&<Readiness/>}
       {page==='dashboard'&&!finishedSummary&&coach&&!coaching&&<div className="five duo5"><button onClick={()=>go('journal')}>Fight journal</button><button onClick={()=>go('gym')}>My gym</button></div>}
       {page==='journal'&&<Journal {...hub} events={coach?events:visibleEvents} coach={coach} athletes={athletes}/>}
-      {page==='bjj'&&<Bjj/>}
+      {page==='bjj'&&<><Bjj/><BjjJournal/></>}
       {page==='gym'&&<Gym exercises={discoverable} logs={visibleLogs} events={visibleEvents} notes={feed.rows.filter(r=>r.athlete_id===profile.remote_id)} onPlay={e=>setVideo({url:safeVideo(e),title:titleCase(e.name)})}/>}
       {page==='dashboard'&&!finishedSummary&&coach&&!coaching&&<DailyCheck/>}
+      {page==='profile'&&<><Devices/><WidgetOptions/><PhoneSettings/></>}
+      {page==='stats'&&<Progress56>
       {page==='stats' && liftFocus && <Suspense fallback={<section className="panel">Loading progress…</section>}><Stats focus={liftFocus} plans={plans} logs={visibleLogs} events={visibleEvents} profile={profile} metrics={metrics}/></Suspense>}
       {page==='stats'&&<><Insight events={visibleEvents} logs={visibleLogs} catalogue={trainingExercises}/><Pair/></>}
-      {page==='profile'&&<><Devices/><WidgetOptions/><PhoneSettings/></>}
       {page==='stats'&&<Trends/>}
       {page==='stats' && !liftFocus && <Suspense fallback={<section className="panel">Loading progress…</section>}><Stats focus={liftFocus} plans={plans} logs={visibleLogs} events={visibleEvents} profile={profile} metrics={metrics}/></Suspense>}
-      {page==='stats'&&<Milestones {...hub}/>}
+      {page==='stats'&&<Milestones {...hub}/>}</Progress56>}
       {page==='profile'&&<div className="five tile5"><h3>{profile.name} · {profile.belt_rank||'Athlete'}</h3><div className="duo5"><button onClick={()=>go('journal')}>Fight journal</button><button onClick={()=>go('badges')}>Achievements</button><button onClick={()=>{setStorage('night5',!night);setNight(!night)}}>{night?'Light':'Dark'} mode</button><button onClick={handleLogout}>Sign out</button><MusicButton label/></div><Usage/></div>}
       {page==='session'&&activeSession&&feed.rows.filter(r=>r.kind==='Coach'&&r.session_id===(activeSession.remote_id||activeSession.id)).map(r=><p key={r.id} className="five tile5">Coach · {r.title} {r.detail}</p>)}
       {page==='library' && <ExerciseLibrary logs={visibleLogs} exercises={discoverable} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} />}
       {page==='import'&&currentUser.role!=='athlete' && <Importer setExercises={setExercises} reloadSupabase={()=>loadFromSupabase('import')} exercises={exercises} />}
       {page==='builder' && <WorkoutBuilder logs={visibleLogs} exercises={trainingExercises} plans={plans} setPlans={guard(setPlans)} currentUser={currentUser} athletes={athletes} users={users} events={events} setEvents={guard(setEvents)} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} />}
+      {page==='dashboard'&&!finishedSummary&&!coaching&&<Awards compact/>}
       {page==='today' && <Today events={visibleEvents} exercises={trainingExercises} logs={visibleLogs} setLogs={guard(setLogs)} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} openSession={openSession}/>}
       {page==='calendar' && <TrainingCalendar initialDay={calendarDay} events={visibleEvents} allEvents={events} setEvents={guard(setEvents)} openSession={openSession} currentUser={currentUser} profile={profile} plans={plans} syncing={syncing} lastSynced={lastSynced} onRefresh={()=>requestSync('calendar')} />}
       {page==='session' && <SessionWorkout session={activeSession} setSession={guard(setActiveSession)} exercises={trainingExercises} plans={plans} logs={visibleLogs} setLogs={guard(setLogs)} events={events} setEvents={guard(setEvents)} profile={profile} onPlay={(e)=>setVideo({url: safeVideo(e), title: titleCase(e.name)})} onSessionFinished={(summary)=>{if(userRef.current?.id!==currentUser.id)return;setFinishedSummary(summary);setActiveSession(null);go('dashboard')}} onBack={()=>{ setActiveSession(null); go(coach?'today':'dashboard'); }}/>}
       {page==='fma' && <FmaClasses currentUser={currentUser} events={visibleEvents} setEvents={guard(setEvents)} openSession={openSession} profile={profile}/>} 
       {page==='nutrition' && <Nutrition profile={profile} target={targetForProfile} entries={nutritionForProfile} setTargets={guard(setNutritionTargets)} allTargets={nutritionTargets} setEntries={guard(setNutritionEntries)} allEntries={nutritionEntries}/>} 
 
-      {page==='badges' && <Badges badges={liveBadges}/>} 
+      {page==='badges' && <><Awards/><Badges badges={liveBadges}/></>} 
       {page==='profile' && <Profile profile={profile} metrics={metrics} setMetrics={guard(setMetrics)} setProfile={async (p)=>{const owner=currentUser.id;const saved=await saveRemoteProfile(p);if(userRef.current?.id!==owner)return;setProfile(saved);setAthletes(prev=>prev.map(a=>a.id===p.id?saved:a));return saved;}}/>} 
       {page==='admin'&&currentUser.role!=='athlete' && <Admin profile={profile} events={events} setEvents={guard(setEvents)} plans={plans} setPlans={guard(setPlans)} logs={logs} setLogs={guard(setLogs)} exercises={exercises} setExercises={setExercises} users={users} setUsers={guard(setUsers)} athletes={athletes} setAthletes={guard(setAthletes)} metrics={metrics} setMetrics={guard(setMetrics)} dashboardFocusText={dashboardFocusText} setDashboardFocusText={setDashboardFocusText} badgeDefinitions={badgeDefinitions} setBadgeDefinitions={guard(setBadgeDefinitions)}/>} 
     </main>
@@ -803,7 +809,7 @@ function App() {
     </nav>
     <ActionNotice key={currentUser.id}/>
     {video && <VideoModal title={video.title} url={video.url} onClose={()=>setVideo(null)} />}
-  </div></MusicProvider></Coaching.Provider>;
+  </div></MusicProvider></PerformanceProvider></Coaching.Provider>;
 }
 
 function PageIntro({page,title,profile}:{page:Page;title:string;profile:AthleteProfile}){
@@ -952,6 +958,7 @@ function ExerciseCard({e,onPlay}:{e:Exercise;onPlay:(e:Exercise)=>void}) {
 }
 
 function TrainingCalendar({initialDay,events,allEvents,setEvents,openSession,currentUser,profile,plans,syncing,lastSynced,onRefresh}:{initialDay:string;events:CalendarEvent[];allEvents:CalendarEvent[];setEvents:React.Dispatch<React.SetStateAction<CalendarEvent[]>>;openSession:(e:CalendarEvent)=>void;currentUser:AppUser;profile:AthleteProfile;plans:WorkoutPlan[];syncing:boolean;lastSynced:Date|null;onRefresh:()=>void}){
+  const {calendar:outdoorDays}=useStore();
   const [weekOffset,setWeekOffset]=useState(0);
   const baseStart = addDays(startOfWeek(), weekOffset*7);
   const visibleWeek = Array.from({length:7}, (_,i)=>addDays(baseStart, i));
@@ -993,11 +1000,12 @@ function TrainingCalendar({initialDay,events,allEvents,setEvents,openSession,cur
     <section className="featureCard calendarBoard">
       <div className="calendarHeader"><div><p><Cloud size={16}/>{syncing?'Syncing diary…':displaySyncTime(lastSynced)}</p></div><button className="iconButton" onClick={onRefresh} disabled={syncing || !!deletingId}><RefreshCw className={syncing?'spinning':''}/></button></div>
       <div className="weekSelector"><button className="iconButton" aria-label="Previous week" onClick={()=>setWeekOffset(v=>v-1)}><ChevronLeft/></button><strong>{weekLabel}</strong><button className="iconButton" aria-label="Next week" onClick={()=>setWeekOffset(v=>v+1)}><ChevronRight/></button></div>
-      <div className="weekStrip">{visibleWeek.map(d=>{const key=iso(d);const dayEvents=events.filter(e=>dateOnly(e.date)===key);const done=dayEvents.some(e=>e.status==='completed');const planned=dayEvents.some(e=>e.status==='planned');return <button key={key} className={`${selectedDate===key?'selected':''} ${done?'done':planned?'planned':''}`} onClick={()=>setSelectedDate(key)}><span>{dateFromIso(d).toLocaleDateString('en-GB',{weekday:'short'})}</span><b>{dateFromIso(d).getUTCDate()}</b><i>{done?'✓':planned?'•':''}</i></button>})}</div>
+      <div className="weekStrip">{visibleWeek.map(d=>{const key=iso(d);const dayEvents=[...events,...outdoorDays].filter(e=>dateOnly(e.date)===key);const done=dayEvents.some(e=>e.status==='completed');const planned=dayEvents.some(e=>e.status==='planned');return <button key={key} className={`${selectedDate===key?'selected':''} ${done?'done':planned?'planned':''}`} onClick={()=>setSelectedDate(key)}><span>{dateFromIso(d).toLocaleDateString('en-GB',{weekday:'short'})}</span><b>{dateFromIso(d).getUTCDate()}</b><i>{done?'✓':planned?'•':''}</i></button>})}</div>
       <div className="calendarLegend"><span><i className="doneDot">✓</i>Completed</span><span><i className="plannedDot">•</i>Scheduled</span><span><i/>No session</span></div>
     </section>
 
-    <section className="selectedDayPanel"><div className="row between"><div><span className="eyebrow">Selected day</span><h3>{dateFromIso(selectedDate).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h3></div><span>{selectedEvents.length} {selectedEvents.length===1?'session':'sessions'}</span></div>
+    <section className="selectedDayPanel"><div className="row between"><div><span className="eyebrow">Selected day</span><h3>{dateFromIso(selectedDate).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h3></div><span>{selectedEvents.length+outdoorDays.filter(e=>e.date===selectedDate).length} sessions</span></div>
+      <CalendarOutdoor date={selectedDate}/>
       <div className="daySessionList">{selectedEvents.length ? selectedEvents.map(event=>(
         <div className="calendarEntry" key={event.id}>
           <button className={`calendarListCard typeLine-${event.type.toLowerCase()}`} disabled={deletingId===event.id} onClick={()=>openSession(event)}><div className="sessionIcon"><Dumbbell/></div><div><span>{event.time || 'Time TBC'}{event.end_time?` – ${event.end_time}`:''}</span><h4>{event.title}</h4><p>{event.class_name ? 'Class session · attendance tracking' : event.workout_plan_id ? 'Assigned workout · exercise logging' : `${event.type} training session`}</p></div><span className={classNameForType(event.type)}>{event.class_name?'Class':event.type}</span><ChevronRight/></button>
@@ -1007,7 +1015,7 @@ function TrainingCalendar({initialDay,events,allEvents,setEvents,openSession,cur
             <Trash2 size={16}/>{deletingId===event.id?'Deleting…':'Delete session'}
           </button>}
         </div>
-      )) : <div className="emptyCalendarDay"><CalendarDays/><h4>No training planned</h4><p>Add a session below or move to another week.</p></div>}</div>
+      )) : outdoorDays.some(e=>e.date===selectedDate)?null:<div className="emptyCalendarDay"><CalendarDays/><h4>No training planned</h4><p>Add a session below or move to another week.</p></div>}</div>
     </section>
 
 

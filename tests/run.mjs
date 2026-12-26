@@ -188,3 +188,24 @@ await import('./whoop.mjs')
  check(split([],2,"")[0].moves,[])
  console.log("PASS 5 schedule checks")
 }
+
+{
+ const {criteria,day,monday,shift,records,totals,effort}=load('src/release/model.ts')
+ const run={id:'run',kind:'Run',s:1490,m:5010,splits:[300,300,300,300,287],at:Date.parse('2026-12-25T23:59:00Z')}
+ const golf={id:'golf',kind:'Golf',s:7000,m:2000,total:8000,ride:3000,holes:18,at:run.at+90000}
+ check(day(golf.at),'2026-12-26')
+ check(monday('2027-01-01'),'2026-12-28')
+ check(shift('2027-01-01',-1),'2026-12-31')
+ check(totals([run,golf]).distance,7010)
+ check(totals([run,golf]).kcal==null,true)
+ check(effort(run,5),1487)
+ check(effort(golf,1)==null,true)
+ check(records([run,golf]).find(x=>x.label==='Best week').value,7010)
+ const a=criteria([run,golf],[],[],[['a','b','c']],'2026-12-26')
+ check(a.values['Walking rounds'],0)
+ check(a.values['Golf on foot km'],2)
+ check(a.values['5 km under 25 min'],1)
+ check(a.values['5 km under 20 min'],0)
+ check(a.list.length,47)
+ console.log('Outdoor and achievement checks passed')
+}

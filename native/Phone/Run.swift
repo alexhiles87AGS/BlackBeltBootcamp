@@ -135,6 +135,10 @@ struct RunRecord: Codable, Identifiable {
     private var stopped:Date?
     private let speech = AVSpeechSynthesizer()
     @Published var auto = false
+    @Published var miles = false
+    var unitDistance:Double {miles ? 1609.344 : 1000}
+    func displayDistance(_ m:Double)->String {String(format:miles ? "%.2f mi" : "%.2f km",m/unitDistance)}
+    func displayPace(_ t:Double?)->String {t.map{clock($0*unitDistance/1000)+(miles ? " /mi" : " /km")} ?? "–"}
     @Published var waitingMove = false
     @Published var goal = ""
     private var draft:URL? { file?.appendingPathExtension("draft") }
@@ -150,7 +154,7 @@ struct RunRecord: Codable, Identifiable {
         let rows = saved.map { r -> [String:Any] in
             var a:[String:Any] = ["id":r.id.uuidString,"kind":r.kind.rawValue,"at":r.date.timeIntervalSince1970*1000,"m":r.walking,"total":r.metres,"s":r.seconds,"splits":r.splits,"source":"iPhone","ride":r.stats?.ridingTime ?? 0]
             a["hr"] = r.stats?.average
-            a["peak"] = r.stats?.peak
+            if let peak = r.stats?.peak,peak > 0 {a["peak"] = peak}
             a["zones"] = r.stats?.zoneTime
             a["pulse"] = r.pulseLog
             a["kcal"] = r.energy
@@ -160,7 +164,7 @@ struct RunRecord: Codable, Identifiable {
             a["mile"] = r.mile
             a["plan"] = r.plan
             a["name"] = r.title
-            a["notes"] = r.notes
+
             a["holes"] = r.holes
             a["wall"] = r.end?.timeIntervalSince(r.date)
             return a
@@ -263,6 +267,7 @@ struct RunRecord: Codable, Identifiable {
             publish()
             let req = Device.current?.outdoorRequest ?? [:]
             if let id = req["show"] as? String {summary = saved.first{$0.id.uuidString == id}}
+            miles = req["miles"] as? Bool == true
             if let k = req["kind"] as? String, let activity = OutdoorKind(rawValue:k){kind = activity}
             goal = req["goal"] as? String ?? ""
             if let draft,let data = try? Data(contentsOf:draft),let item = try? JSONDecoder().decode(RunRecord.self,from:data),!saved.contains(where:{$0.id == item.id}){
@@ -320,15 +325,16 @@ struct RunRecord: Codable, Identifiable {
         samples.removeAll();livePace = nil;outsideSince = nil;cue = "";bpm = nil;audio.stop()
     }
     func discard(){
+        pause();disconnect()
         if let draft {try? FileManager.default.removeItem(at:draft)}
-        pause();disconnect();waiting = false;active = false;paused = false
+        waiting = false;active = false;paused = false
         message = "Ready for your next activity."
     }
     func finish(){
         pause()
         guard run.metres > 0 else {message = "No distance recorded. Resume or discard.";return}
         run.end = Date()
-        if write([run]+saved) {summary = run;discard();message = "Saved on this iPhone."}
+        if write([run]+saved) {Device.current?.outdoorRequest = [:];goal = "";summary = run;discard();message = "Saved on this iPhone."}
     }
     func locationManagerDidChangeAuthorization(_ manager:CLLocationManager){
         if waiting && manager.authorizationStatus != .notDetermined {start()}
@@ -526,6 +532,7 @@ struct RunScreen: View {
     @State private var locked = false
     @State private var pairing = false
     @State private var importing = false
+    @State private var csv:URL?
 
     var body:some View {
         NavigationStack {
@@ -592,6 +599,7 @@ struct RunScreen: View {
             Label(tracker.waiting ? "Waiting for permission" : "Start "+tracker.kind.rawValue.lowercased(),systemImage:"play.fill")
                 .font(.headline).frame(maxWidth:.infinity,minHeight:44)
         }.buttonStyle(.borderedProminent).disabled(tracker.fileUnavailable || tracker.waiting)
+        Toggle("Show miles during recording",isOn:$tracker.miles)
         Toggle("Auto-pause when stationary",isOn:$tracker.auto)
         Toggle("Announce each kilometre",isOn:$tracker.voice)
         if tracker.kind != .golf {
@@ -607,6 +615,18 @@ struct RunScreen: View {
         Text("GPS continues with the screen off. Routes stay here. Activity summaries sync to your account.").font(.footnote).foregroundStyle(.secondary)
         Button("Restore a private activity backup"){importing = true}
         if !tracker.saved.isEmpty {
+            Button("Prepare activity CSV"){
+                var lines = ["GMT,activity,metres_on_foot,active_seconds,kcal,bpm"]
+                for r in tracker.saved {
+                    let kcal = r.energy.map{String($0)} ?? ""
+                    let bpm = r.stats?.average.map{String($0)} ?? ""
+                    lines.append([r.date.ISO8601Format(),r.kind.rawValue,String(r.walking),String(r.seconds),kcal,bpm].joined(separator:","))
+                }
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".csv")
+                do {try Data(lines.joined(separator:"\n").utf8).write(to:url,options:.completeFileProtection);csv = url}
+                catch {tracker.message = "CSV export unavailable."}
+            }
+            if let csv {ShareLink(item:csv){Text("Share CSV")}}
             Divider()
             Text("Activity history").font(.title2.bold())
             ForEach(tracker.saved) { item in
@@ -687,13 +707,13 @@ struct RunScreen: View {
                 .lineLimit(1).minimumScaleFactor(0.55)
             Divider().overlay(.white.opacity(0.35))
             HStack {
-                metric(golf ? "Total route" : "Distance",distance(tracker.run.metres))
-                metric(golf ? "On foot" : "Current pace",golf ? distance(tracker.run.walking) : paceText(tracker.pace(date)))
+                metric(golf ? "Total route" : "Distance",tracker.displayDistance(tracker.run.metres))
+                metric(golf ? "On foot" : "Current pace",golf ? tracker.displayDistance(tracker.run.walking) : tracker.displayPace(tracker.pace(date)))
             }
-            Text(golf ? "Buggy · "+distance(tracker.run.stats?.buggy ?? 0) : "Avg pace "+paceText(avg)).font(.subheadline.bold())
+            Text(golf ? "Buggy · "+tracker.displayDistance(tracker.run.stats?.buggy ?? 0) : "Avg pace "+tracker.displayPace(avg)).font(.subheadline.bold())
             if tracker.alerts && !golf {
                 let status = tracker.pace(date) == nil ? "–" : tracker.cue
-                Text("Target "+paceText(Double(tracker.target))+" · "+status).font(.caption)
+                Text("Target "+tracker.displayPace(Double(tracker.target))+" · "+status).font(.caption)
             }
         }.padding(16).foregroundStyle(.primary)
         .overlay(alignment:.top){Rectangle().fill(wine).frame(height:4)}
